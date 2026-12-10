@@ -121,7 +121,7 @@ const daysSince=dd=>{const i=dToIso(dd);if(!i)return null;return Math.floor((tod
 /* ---------- language ---------- */
 let LANG=localStorage.getItem('kj-lang')||'en';
 const D={
- dash:['Dashboard','ડેશબોર્ડ'],letters:['Letters','પત્રો'],kjl:['KJ List','KJ યાદી'],reports:['Reports','રિપોર્ટ'],admin:['Settings','સેટિંગ'],
+ dash:['Dashboard','ડેશબોર્ડ'],letters:['Master Prayojana Office','માસ્ટર પ્રયોજના કચેરી'],kjl:['KJ List','KJ યાદી'],reports:['Reports','રિપોર્ટ'],admin:['Settings','સેટિંગ'],
  title:['Kutir Jyot Dashboard','કુટીર જ્યોત ડેશબોર્ડ'],asOn:['Data as on','માહિતી તા.'],login:['Login','લોગીન'],
  pending:['Pending release','રીલીઝ બાકી'],p30:['Pending > 30 days','૩૦ દિવસથી વધુ બાકી'],released:['Released','રીલીઝ થયેલ'],total:['Total beneficiaries','કુલ લાભાર્થી'],
  sdn:['SDN','પેટા વિભાગ'],fy:['FY','નાણાકીય વર્ષ'],status:['Status','સ્થિતિ'],month:['Release month','રીલીઝ માસ'],search:['Search SR no, name or village','SR નં., નામ કે ગામ શોધો'],
@@ -374,7 +374,7 @@ function renderLetters(){
  $('#lS').value=F.sdn;$('#lF').value=F.fy;
  $('#lS').onchange=()=>{F.sdn=$('#lS').value;renderLetters()};$('#lF').onchange=()=>{F.fy=$('#lF').value;renderLetters()};
  let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{LF.q=$('#lQ').value.trim();renderLetters();$('#lQ').focus()},400)};
- $('#lXl').onclick=()=>saveXlsx(`KJ LETTERS ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),fyOf(d.out_date),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'LETTERS');
+ $('#lXl').onclick=()=>saveXlsx(`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),fyOf(d.out_date),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'MASTER PRAYOJANA');
  if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
  $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
  $('#main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>addNames(b.dataset.a));
