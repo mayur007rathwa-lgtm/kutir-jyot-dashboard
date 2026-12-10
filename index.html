@@ -164,7 +164,8 @@ async function boot(){
  const{data:o}=await sb.from('offices').select('*').order('sort');offices=o||[];
  const{data:{session}}=await sb.auth.getSession();
  if(!session)return showLogin();
- const{data:p}=await sb.from('profiles').select('office').eq('user_id',session.user.id).single();
+ const{data:p,error:pe}=await sb.from('profiles').select('office').eq('user_id',session.user.id).maybeSingle();
+ if(pe)return showLogin('Could not read office: '+pe.message);
  if(!p)return showLogin('This login has no office assigned.');
  const off=offices.find(x=>x.code===p.office)||{};
  me={uid:session.user.id,office:p.office,is_division:!!off.is_division,sdn_gu:off.is_division?'':off.name_gu,name:off.name_en};
