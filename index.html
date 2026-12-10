@@ -155,11 +155,17 @@ function derive(){
   b.st=b.rel?'rel':(b.age!=null&&b.age>30?'p30':'pen');
   b.q=[d.name,d.village,d.eurja,d.consumer,d.mobile,b.L.div_out_no,b.L.out_no].join(' ').toLowerCase();
  }
+ /* possible duplicates: same name + village in another letter; the newer letter's row is flagged (old row stays clean) */
+ const nk=v=>String(v||'').replace(/\(.*?\)/g,'').replace(/[\s.]+/g,'').replace(/ભાઇ/g,'ભાઈ');const G={};
+ for(const b of bens){b.pdup=false;b.dupOf=null;if(b.deleted||!b.data.name)continue;const k=nk(b.data.name)+'|'+nk(b.data.village);(G[k]=G[k]||[]).push(b)}
+ for(const k in G){const g=G[k];if(g.length<2)continue;if(new Set(g.map(b=>b.letter_id)).size<2)continue;
+  g.sort((a,c)=>(dToIso(a.L.div_out_date||a.L.out_date)||'9').localeCompare(dToIso(c.L.div_out_date||c.L.out_date)||'9')||num(a.L.sr)-num(c.L.sr));
+  g.slice(1).forEach(b=>{if(b.letter_id!==g[0].letter_id){b.dupOf=g[0];if(!b.dup)b.pdup=true}})}
 }
 const benBase=()=>bens.filter(b=>!b.deleted&&!LX.includes(b.sdn));
 function benFiltered(opt={}){
  return benBase().filter(b=>(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy)&&(opt.noMon||!F.mon||b.data.rep_month===F.mon)
-  &&(opt.noStatus||!F.status||(F.status==='pen'?!b.rel:F.status==='p30'?b.st==='p30':F.status==='rel'?b.rel:F.status==='dup'?b.dup:F.status==='ver'?b.ver:true))
+  &&(opt.noStatus||!F.status||(F.status==='pen'?!b.rel:F.status==='p30'?b.st==='p30':F.status==='rel'?b.rel:F.status==='dup'?(b.dup||b.pdup):F.status==='ver'?b.ver:true))
   &&(!F.q||b.q.includes(F.q.toLowerCase())));
 }
 
@@ -253,7 +259,7 @@ function renderDashBody(){
  if($('#clr'))$('#clr').onclick=e=>{e.preventDefault();F={sdn:isDiv()?'':me.sdn_gu,fy:'',status:'',mon:'',q:''};renderDash()};
  const all=benFiltered({noStatus:true}),list=benFiltered();
  const pen=all.filter(b=>!b.rel).length,p30=all.filter(b=>b.st==='p30').length,rel=all.filter(b=>b.rel).length,tot=all.length;
- const pct=tot?Math.round(rel*100/tot):0;
+ const pct=tot?Math.round(rel*100/tot):0;const dupR=all.filter(b=>b.dup).length,dupP=all.filter(b=>b.pdup).length;
  const kc=(k,l,v,n,c)=>`<button class="card kpi ${F.status===k?'on':''}" data-k="${k}"><span class="l">${l}</span><span class="v" style="color:${c}">${fmt(v)}</span><span class="n">${n}</span></button>`;
  // SDN bars (pending)
  const sdns=[...new Set(all.map(b=>b.sdn))].filter(Boolean);
@@ -268,11 +274,12 @@ function renderDashBody(){
  const benIds=new Set(all.map(b=>b.letter_id));
  const srow=s=>{const a=all.filter(b=>b.sdn===s);const lb=lf.filter(l=>l.sdn===s&&benIds.has(l.id)).reduce((x,l)=>x+num(l.data.ben),0);const r=a.filter(b=>b.rel).length;return[s,lb,a.length,r,a.length-r]};
  const rows=sAll.map(srow).filter(r=>r[2]||r[1]);const tt=rows.reduce((t,r)=>t.map((v,i)=>i?v+r[i]:v),['',0,0,0,0]);
- $('#dBody').innerHTML=`<div class="kpis">
+ $('#dBody').innerHTML=`<div class="kpis kp5">
  ${kc('pen',T('pending'),pen,tot?Math.round(pen*100/tot)+'% of total':'','#b3261e')}
  ${kc('p30',T('p30'),p30,'▲ Needs action','#191919')}
  ${kc('rel',T('released'),rel,pct+'% done','#0a8a1c')}
- ${kc('',T('total'),tot,'Names in KJ List','#191919')}</div>
+ ${kc('',T('total'),tot,'Names in KJ List','#191919')}
+ ${kc('dup',T('dup'),dupR+dupP,`${fmt(dupR)} remarked · ${fmt(dupP)} same name+village`,'#7a5600')}</div>
  <div class="row2"><div class="card"><h2>${T('chSdn')}</h2><div class="bars">${ps.map(([s,v])=>`<div class="bar"><div class="k">${esc(sdnLbl(s))}</div><div class="t"><div class="f" style="width:${v*100/pm}%"></div></div><div class="v">${fmt(v)}</div></div>`).join('')||`<p class="note">${T('noData')}</p>`}</div></div>
  <div class="card"><h2>${T('chMon')}</h2><div class="cols">${mk.map(k=>`<div class="col"><div>${mc[k]}</div><div class="f" style="height:${mc[k]*85/mm}%"></div></div>`).join('')}</div><div class="clab">${mk.map(k=>`<div>${monOfIso(k)}</div>`).join('')}</div><div class="note" style="margin-top:6px">As per Div reporting month of released names.</div></div></div>
  <div class="card" style="margin-top:12px"><h2>${T('sdnSum')}</h2><div class="tw"><table class="t"><thead><tr><th>${T('sdn')}</th><th class="r">${T('letterBen')}</th><th class="r">${T('names')}</th><th class="r">${T('released')}</th><th class="r">${T('pending')}</th><th class="r">%</th></tr></thead>
@@ -282,7 +289,7 @@ function renderDashBody(){
  <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>${T('benList')} (${fmt(list.length)})</h2>
  <div style="display:flex;gap:8px"><button class="btn s" id="dXl">${T('xl')}</button><button class="btn g s" id="dPdf">${T('pdf')}</button></div></div>
  <div class="list">${list.length?list.slice(0,shown).map(b=>`<button class="rec" data-b="${esc(b.id)}"><div class="top"><div class="nm">${esc(b.data.name)}</div>${stBadge(b)}</div>
- <div class="mt">${esc(b.data.village||'')} · ${esc(sdnLbl(b.sdn))} · Div letter ${esc(b.L.div_out_no||b.L.out_no||'-')}${b.data.eurja?' · SR '+esc(b.data.eurja):''}</div>${b.dup?`<div class="mt" style="color:#7a5600">⚠ ${T('dup')}</div>`:''}${b.ver?`<div class="mt" style="color:#7a5600">⚠ ${T('verify')}</div>`:''}</button>`).join(''):`<div class="card">${T('noData')}</div>`}</div>
+ <div class="mt">${esc(b.data.village||'')} · ${esc(sdnLbl(b.sdn))} · Div letter ${esc(b.L.div_out_no||b.L.out_no||'-')}${b.data.eurja?' · SR '+esc(b.data.eurja):''}</div>${b.dup?`<div class="mt" style="color:#7a5600">⚠ ${T('dup')}</div>`:''}${b.pdup?`<div class="mt" style="color:#7a5600">⚠ Possible duplicate: same name & village in Div letter ${esc(b.dupOf.L.div_out_no||b.dupOf.L.out_no||b.dupOf.letter_id)} (Sr ${esc(b.dupOf.n)})</div>`:''}${b.ver?`<div class="mt" style="color:#7a5600">⚠ ${T('verify')}</div>`:''}</button>`).join(''):`<div class="card">${T('noData')}</div>`}</div>
  ${list.length>shown?`<div style="text-align:center;margin-top:10px"><button class="btn g" id="dMore">${T('more')} (${fmt(list.length-shown)})</button></div>`:''}`;
  $('#dBody').querySelectorAll('.kpi').forEach(k=>k.onclick=()=>{F.status=F.status===k.dataset.k?'':k.dataset.k;shown=60;renderDash()});
  $('#dBody').querySelectorAll('.rec').forEach(r=>r.onclick=()=>openBen(r.dataset.b));
