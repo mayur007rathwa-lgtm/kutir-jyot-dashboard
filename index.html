@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
 :root{--bg:#f9f9f9;--card:#fff;--tx:#191919;--tx2:#666;--grid:#e7e7e7;--blue:#257de0;--orange:#f47230;--aqua:#00b894;--ok:#0a8a1c;--okbg:#e3f6e6;--warn:#7a5600;--warnbg:#fff4d6;--bad:#b3261e;--badbg:#fde8e8}
 *{box-sizing:border-box}
@@ -380,6 +381,25 @@ function masterPivot(){
  <tfoot><tr><td>TOTAL</td>${colT.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}<td class="r">${fmt(colT.reduce((a,b)=>a+b,0))}</td></tr></tfoot></table></div>
  <div class="note" style="margin-top:6px">Sum of beneficiaries as per letters (same as SUMIFS of FY SUMMARY). Tap a figure to see those letters below.</div></div>
  <h2 style="margin:16px 0 0">Letter register</h2>`}
+/* ---------- SDN forwarding letter (Word template letter-template.docx, same as old portal) ---------- */
+let tplBuf=null;
+const toGu=s=>String(s??'').replace(/[0-9]/g,d=>'૦૧૨૩૪૫૬૭૮૯'[d]);
+const xe=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function fwdLetter(id,btn){
+ const l=letters.find(x=>x.id===id);if(!l)return;const r=l.data;
+ if(!window.JSZip){toast('Letter tool could not load. Please refresh the page.');return}
+ if(btn)btn.disabled=true;
+ try{
+  if(!tplBuf){const res=await fetch('letter-template.docx',{cache:'no-cache'});if(!res.ok)throw new Error('template not found');tplBuf=await res.arrayBuffer()}
+  const z=await JSZip.loadAsync(tplBuf);let x=await z.file('word/document.xml').async('string');
+  const val={YEAR:toGu(new Date().getFullYear()),SDN:l.sdn,REF:`${r.out_no||''}  તા-${toGu(r.out_date||'')}`,VIL:r.villages??'',BEN:r.ben??'',VLIST:r.vlist?', '+r.vlist:'',DOC:r.doc||''};
+  x=x.replace(/\{\{(\w+)\}\}/g,(m,k)=>xe(val[k]??''));z.file('word/document.xml',x);
+  const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`KJ_Forwarding_Letter_${sdnEn(l.sdn)}_SR${r.sr}.docx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  toast('Letter downloaded: SR '+r.sr);
+ }catch(e){toast('Letter not created: '+(e.message||e))}
+ if(btn)btn.disabled=false;
+}
 function renderLetters(){
  const fys=[...new Set(letters.map(lFy))].filter(Boolean).sort().reverse();
  const sdns=[...new Set(letters.map(l=>l.sdn))].filter(Boolean).sort();
@@ -389,8 +409,8 @@ function renderLetters(){
  <label>${T('fy')}<select id="lF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
  <label>Search letter no, village<input id="lQ" type="search" value="${esc(LF.q)}"></label></div>
  <div class="fbar">${isDiv()?`<button class="btn" id="lAdd">+ New letter</button>`:''}<button class="btn g" id="lXl">${T('xl')}</button><span class="note">${fmt(rows.length)} letters</span></div>
- <div class="tw card" style="margin-top:10px"><table class="t mt"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>Proj. Admin off. outward no</th><th>Proj. Admin off. outward date</th><th>Division out no</th><th>Division out date</th><th class="r">Vill.</th><th class="r">Benef.</th><th>TDO letter</th><th>Taluka</th><th>Village list</th><th>Document</th><th>FY</th><th>Remarks</th><th class="r">Names</th><th class="r">Released</th><th>Check</th><th></th></tr></thead>
- <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td class="r">${c.r?fmt(c.r):'—'}</td><td>${!c.n?'<span class="st w">Names not entered</span>':diff?`<span class="st w">Letter ${num(d.ben)} vs names ${c.n}</span>`:'<span class="st ok">✓ Match</span>'}</td><td>${isDiv()?`<button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="18" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
+ <div class="tw card" style="margin-top:10px"><table class="t mt"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>Proj. Admin off. outward no</th><th>Proj. Admin off. outward date</th><th>Division out no</th><th>Division out date</th><th class="r">Vill.</th><th class="r">Benef.</th><th>TDO letter</th><th>Taluka</th><th>Village list</th><th>Document</th><th>FY</th><th>Remarks</th><th class="r">Names</th><th></th></tr></thead>
+ <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td style="white-space:nowrap"><button class="btn s" data-wl="${esc(l.id)}" title="SDN forwarding letter (Word)">Letter</button>${isDiv()?` <button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="16" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
  <div class="fbar" id="mPg"><span class="note">${fmt(rows.length)} letters · page ${LP+1} of ${pages}</span><button class="btn g s" id="mPrev" ${LP?'':'disabled'}>‹ Prev</button><button class="btn g s" id="mNext" ${LP<pages-1?'':'disabled'}>Next ›</button></div>`;
  $('#lS').value=F.sdn;$('#lF').value=F.fy;
  $('#mPrev').onclick=()=>{LP--;renderLetters();$('#mPg').scrollIntoView({block:'end'})};$('#mNext').onclick=()=>{LP++;renderLetters();$('#mPg').scrollIntoView({block:'end'})};
@@ -401,6 +421,7 @@ function renderLetters(){
  if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
  $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
  $('#main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>addNames(b.dataset.a));
+ $('#main').querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>fwdLetter(b.dataset.wl,b));
 }
 function editLetter(id){
  const l=id?letters.find(x=>x.id===id):null;const d=l?l.data:{sr:Math.max(0,...letters.map(x=>num(x.data.sr)))+1,sdn:offices.find(o=>!o.is_division).name_gu};
