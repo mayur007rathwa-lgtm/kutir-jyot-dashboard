@@ -88,6 +88,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .kp5{margin-top:0}
 .kf .kwide{grid-column:1/-1}
 @media(min-width:760px){.kp5{grid-template-columns:repeat(5,minmax(0,1fr))}.kf{grid-template-columns:1fr 2fr 1fr 1.5fr}.kf .kwide{grid-column:auto}}
+.mt td.wr{white-space:normal;min-width:140px}.mt td.vl{min-width:260px}.mt td{vertical-align:top}
 #print{display:none}
 @media print{
  body>*:not(#print){display:none!important}
@@ -359,6 +360,7 @@ function letterRows(){
  return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn)&&(!F.fy||lFy(l)===F.fy)&&(!LF.q||JSON.stringify(l.data).toLowerCase().includes(LF.q.toLowerCase())))
   .map(l=>({l,c:cnt[l.id]||{n:0,r:0}})).sort((a,b)=>num(b.l.data.sr)-num(a.l.data.sr));
 }
+let LP=0;const MPG=20;
 function lFy(l){return l.data.fy||fyOf(l.data.out_date)}
 function masterPivot(){
  const mine=letters.filter(l=>isDiv()||l.sdn===me.sdn_gu);
@@ -381,19 +383,20 @@ function masterPivot(){
 function renderLetters(){
  const fys=[...new Set(letters.map(lFy))].filter(Boolean).sort().reverse();
  const sdns=[...new Set(letters.map(l=>l.sdn))].filter(Boolean).sort();
- const rows=letterRows();
+ const rows=letterRows();const pages=Math.max(1,Math.ceil(rows.length/MPG));LP=Math.max(0,Math.min(LP,pages-1));const view=rows.slice(LP*MPG,LP*MPG+MPG);
  $('#main').innerHTML=masterPivot()+`<div class="filters">
  <label>${T('sdn')}<select id="lS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
  <label>${T('fy')}<select id="lF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
  <label>Search letter no, village<input id="lQ" type="search" value="${esc(LF.q)}"></label></div>
  <div class="fbar">${isDiv()?`<button class="btn" id="lAdd">+ New letter</button>`:''}<button class="btn g" id="lXl">${T('xl')}</button><span class="note">${fmt(rows.length)} letters</span></div>
- <div class="tw card" style="margin-top:10px"><table class="t"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>FY</th><th>Proj. Admin no / date</th><th>Div no / date</th><th class="r">Ben (letter)</th><th class="r">Names</th><th class="r">Released</th><th>Check</th><th></th></tr></thead>
- <tbody>${rows.slice(0,300).map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td>${lFy(l)}</td><td>${esc(d.out_no)}<br><span class="note">${esc(d.out_date)}</span></td><td>${esc(d.div_out_no||'')}<br><span class="note">${esc(d.div_out_date||'')}</span></td><td class="r">${fmt(d.ben)}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td class="r">${c.r?fmt(c.r):'—'}</td><td>${!c.n?'<span class="st w">Names not entered</span>':diff?`<span class="st w">Letter ${num(d.ben)} vs names ${c.n}</span>`:'<span class="st ok">✓ Match</span>'}</td><td>${isDiv()?`<button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join('')}</tbody></table>
- ${rows.length>300?'<p class="note">First 300 shown. Use search or filters.</p>':''}</div>`;
+ <div class="tw card" style="margin-top:10px"><table class="t mt"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>Proj. Admin off. outward no</th><th>Proj. Admin off. outward date</th><th>Division out no</th><th>Division out date</th><th class="r">Vill.</th><th class="r">Benef.</th><th>TDO letter</th><th>Taluka</th><th>Village list</th><th>Document</th><th>FY</th><th>Remarks</th><th class="r">Names</th><th class="r">Released</th><th>Check</th><th></th></tr></thead>
+ <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td class="r">${c.r?fmt(c.r):'—'}</td><td>${!c.n?'<span class="st w">Names not entered</span>':diff?`<span class="st w">Letter ${num(d.ben)} vs names ${c.n}</span>`:'<span class="st ok">✓ Match</span>'}</td><td>${isDiv()?`<button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="18" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
+ <div class="fbar" id="mPg"><span class="note">${fmt(rows.length)} letters · page ${LP+1} of ${pages}</span><button class="btn g s" id="mPrev" ${LP?'':'disabled'}>‹ Prev</button><button class="btn g s" id="mNext" ${LP<pages-1?'':'disabled'}>Next ›</button></div>`;
  $('#lS').value=F.sdn;$('#lF').value=F.fy;
- $('#main').querySelectorAll('[data-ps]').forEach(c=>c.onclick=()=>{if(isDiv())F.sdn=c.dataset.ps;F.fy=c.dataset.pf;renderLetters();$('#lQ').scrollIntoView({behavior:'smooth',block:'center'})});
- $('#lS').onchange=()=>{F.sdn=$('#lS').value;renderLetters()};$('#lF').onchange=()=>{F.fy=$('#lF').value;renderLetters()};
- let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{LF.q=$('#lQ').value.trim();renderLetters();$('#lQ').focus()},400)};
+ $('#mPrev').onclick=()=>{LP--;renderLetters();$('#mPg').scrollIntoView({block:'end'})};$('#mNext').onclick=()=>{LP++;renderLetters();$('#mPg').scrollIntoView({block:'end'})};
+ $('#main').querySelectorAll('[data-ps]').forEach(c=>c.onclick=()=>{if(isDiv())F.sdn=c.dataset.ps;F.fy=c.dataset.pf;LP=0;renderLetters();$('#lQ').scrollIntoView({behavior:'smooth',block:'center'})});
+ $('#lS').onchange=()=>{F.sdn=$('#lS').value;LP=0;renderLetters()};$('#lF').onchange=()=>{F.fy=$('#lF').value;LP=0;renderLetters()};
+ let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{LF.q=$('#lQ').value.trim();LP=0;renderLetters();$('#lQ').focus()},400)};
  $('#lXl').onclick=()=>saveXlsx(`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'MASTER PRAYOJANA');
  if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
  $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
