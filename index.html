@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kutir Jyot Dashboard · MGVCL Bodeli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f9f9f9;--card:#fff;--tx:#191919;--tx2:#666;--grid:#e7e7e7;--blue:#257de0;--orange:#f47230;--aqua:#00b894;--ok:#0a8a1c;--okbg:#e3f6e6;--warn:#7a5600;--warnbg:#fff4d6;--bad:#b3261e;--badbg:#fde8e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 'Noto Sans','Noto Sans Gujarati',sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit}
+input,select,textarea{font-size:16px;border:1px solid #c9c9c9;border-radius:8px;padding:0 10px;height:44px;background:#fff;color:var(--tx);width:100%}
+textarea{height:auto;padding:8px 10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--tx2)}
+.btn{height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.g{background:#fff;color:var(--blue)}
+.btn.s{height:36px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+a{color:var(--blue)}
+.hidden{display:none!important}
+header{background:#fff;border-bottom:1px solid var(--grid);padding:12px 16px}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-size:12px;font-weight:600;color:var(--blue);letter-spacing:.5px}
+h1{margin:0;font-size:20px}
+h2{margin:0;font-size:16px}
+.sub{font-size:13px;color:var(--tx2)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:#fff;border-bottom:1px solid var(--grid)}
+nav button{height:40px;border:none;background:none;padding:0 12px;border-radius:8px;font-weight:600;color:var(--tx2);cursor:pointer;white-space:nowrap}
+nav button.on{background:#e3effc;color:var(--blue)}
+main{max-width:1320px;margin:0 auto;padding:12px 16px 40px}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:10px;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.kpi.on{outline:2px solid var(--blue)}
+.kpi .l{font-size:12px;color:var(--tx2)}.kpi .v{font-size:28px;font-weight:700}.kpi .n{font-size:12px;color:var(--tx2)}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.fbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;background:#e3effc;padding:6px 10px;border-radius:16px}
+.row2{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.bars{display:flex;flex-direction:column;gap:8px;font-size:13px;margin-top:10px}
+.bar{display:flex;align-items:center;gap:8px}.bar .k{width:104px;flex:none}.bar .t{flex:1;height:18px;background:#f1f1f1;border-radius:3px}.bar .f{height:18px;background:var(--blue);border-radius:3px}.bar .v{width:44px;text-align:right}
+.cols{display:flex;align-items:flex-end;gap:6px;height:170px;border-bottom:1px solid var(--grid);margin-top:10px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:11px;height:100%}
+.col .f{width:100%;background:var(--aqua);border-radius:3px 3px 0 0;min-height:1px}
+.clab{display:flex;gap:6px;font-size:11px;color:var(--tx2)}.clab div{flex:1;text-align:center}
+.tw{overflow-x:auto;margin-top:10px}
+table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.t th,.t td{padding:8px 6px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+.t th{font-weight:600;color:var(--tx2)}
+.t .r{text-align:right}
+.t tfoot td{font-weight:700;border-top:2px solid var(--tx);border-bottom:none}
+.list{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.rec{background:#fff;border:1px solid var(--grid);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;text-align:left}
+.rec .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rec .nm{font-weight:600;font-size:15px}
+.rec .mt{font-size:13px;color:var(--tx2)}
+.st{font-size:12px;font-weight:600;padding:3px 8px;border-radius:12px;white-space:nowrap}
+.st.ok{color:var(--ok);background:var(--okbg)}.st.w{color:var(--warn);background:var(--warnbg)}.st.b{color:var(--bad);background:var(--badbg)}
+.note{font-size:12px;color:var(--tx2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#191919;color:#fff;padding:10px 16px;border-radius:8px;z-index:99;max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:center;overflow:auto;z-index:50;padding:16px}
+.mbox{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
+.fgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.lock{background:#f3f3f3;border-radius:8px;padding:10px;font-size:13px}
+.login{max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#e3effc;color:var(--blue)}
+@media(min-width:760px){
+ .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .filters{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .row2{grid-template-columns:1fr 1fr}
+ .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fgrid{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1100px){.list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#print{display:none}
+@media print{
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+ #print table{width:100%;border-collapse:collapse;font-size:10px}
+ #print th,#print td{border:1px solid #999;padding:3px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<script>
+const SUPA_URL='https://ffqftuvfrbmwkevdzzgn.supabase.co';
+const SUPA_KEY='sb_publishable_Mv1u1109JQAmSRDZKhsdJA_Y-jZt35n';
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('en-IN');
+const num=v=>typeof v==='number'?v:(parseFloat(v)||0);
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dToIso=v=>{const m=/^(\d{1,2})[-.\/](\d{1,2})[-.\/](\d{4})$/.exec(String(v||'').trim());return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:''};
+const isoToD=v=>{if(!v)return'';const[y,m,d]=v.split('-');return`${d}-${m}-${y}`};
+const fyOf=dd=>{const i=dToIso(dd);if(!i)return'';const y=+i.slice(0,4),mo=+i.slice(5,7);const s=mo>=4?y:y-1;return`${s}-${String(s+1).slice(2)}`};
+const monKey=s=>{const m=/^([A-Za-z]{3})-(\d{2})$/.exec(s||'');if(!m)return'';const i=MON.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());return i<0?'':`20${m[2]}-${String(i+1).padStart(2,'0')}`};
+const monOfIso=iso=>iso?`${MON[+iso.slice(5,7)-1]}-${iso.slice(2,4)}`:'';
+const today=new Date();const todayD=`${String(today.getDate()).padStart(2,'0')}-${String(today.getMonth()+1).padStart(2,'0')}-${today.getFullYear()}`;
+const daysSince=dd=>{const i=dToIso(dd);if(!i)return null;return Math.floor((today-new Date(i+'T00:00:00'))/864e5)};
+
+/* ---------- language ---------- */
+let LANG=localStorage.getItem('kj-lang')||'en';
+const D={
+ dash:['Dashboard','ડેશબોર્ડ'],letters:['Letters','પત્રો'],reports:['Reports','રિપોર્ટ'],admin:['Settings','સેટિંગ'],
+ title:['Kutir Jyot Dashboard','કુટીર જ્યોત ડેશબોર્ડ'],asOn:['Data as on','માહિતી તા.'],login:['Login','લોગીન'],
+ pending:['Pending release','રીલીઝ બાકી'],p30:['Pending > 30 days','૩૦ દિવસથી વધુ બાકી'],released:['Released','રીલીઝ થયેલ'],total:['Total beneficiaries','કુલ લાભાર્થી'],
+ sdn:['SDN','પેટા વિભાગ'],fy:['FY','નાણાકીય વર્ષ'],status:['Status','સ્થિતિ'],month:['Release month','રીલીઝ માસ'],search:['Search SR no, name or village','SR નં., નામ કે ગામ શોધો'],
+ all:['All','બધા'],allSdn:['All SDN','બધા SDN'],clear:['Clear filters','ફિલ્ટર દૂર કરો'],
+ chSdn:['Which SDN has most pending?','કયા SDN માં વધુ બાકી?'],chMon:['Monthly release (connections)','માસવાર રીલીઝ (કનેક્શન)'],
+ sdnSum:['SDN-wise summary','SDN વાર સારાંશ'],benList:['Beneficiary list','લાભાર્થી યાદી'],
+ xl:['Download Excel','Excel ડાઉનલોડ'],pdf:['Download PDF','PDF ડાઉનલોડ'],more:['Show more','વધુ બતાવો'],
+ dup:['Duplicate','ડુપ્લીકેટ'],verify:['To verify (ખરાઈ બાકી)','ખરાઈ બાકી'],logout:['Logout','લોગઆઉટ'],
+ save:['Save','સેવ કરો'],close:['Close','બંધ કરો'],days:['days','દિવસ'],letterBen:['As per letters','પત્ર મુજબ'],names:['Names entered','નામ દાખલ'],
+ noData:['No record for these filters. Change SDN, FY or Status filter.','આ ફિલ્ટરમાં કોઈ રેકોર્ડ નથી. SDN, વર્ષ કે સ્થિતિ ફિલ્ટર બદલો.']
+};
+const T=k=>(D[k]||[k,k])[LANG==='gu'?1:0];
+
+/* ---------- state ---------- */
+let IMSG='',me=null,offices=[],letters=[],bens=[],LMAP={},F={sdn:'',fy:'',status:'',mon:'',q:''},view='dash',shown=60;
+const LX=['કોસીન્દ્રા'];
+const FILL=[['eurja','E URJA SR NO','t'],['consumer','Consumer No','t'],['rel_date','Release Date','d'],['rep_month','Div reporting month (e.g. Dec-26)','t'],['mobile','Mobile No.','t'],['doc_status','Document Status','s:|OK|Incomplete|Letter write for Document'],['doc_letter_no','Document Letter No.','t'],['doc_letter_date','Document Letter Date','d'],['arrears','Arrears Status','s:|No Arrears|Arrears Pending'],['arrears_amt','Arrears Amt.','n'],['gamtal','Gamtal','t'],['survey_cat','Physical survey cat','s:|A|B|C|D'],['ht','HT Line','n'],['lt','LT Line','n'],['tc','TC','t'],['ts','TS Amount','n'],['feeder','Feeder','t'],['fdr_cat','FDR Category','s:|JGY|AG'],['meter','Meter No','t'],['remark','Remark','t']];
+const MF=[['sr','SR','n'],['sdn','SDN','sdn'],['out_no','Proj. Admin outward no','t'],['out_date','Proj. Admin outward date','d'],['div_out_no','Division out no','t'],['div_out_date','Division out date','d'],['villages','Villages (count)','n'],['ben','Beneficiary (as per letter)','n'],['tdo','TDO letter no','t'],['taluka','Taluka','t'],['doc','Document','s:|ડોકયુમેંટ સાથે|ડોકયુમેંટ વગર|ડોકયુમેંટ સાથે/ડોકયુમેંટ વગર'],['vlist','Village list','w'],['remarks','Remarks','w']];
+const isDiv=()=>me&&me.is_division;
+const sdnEn=gu=>{const o=offices.find(x=>x.name_gu===gu);return o?o.name_en:gu};
+const sdnLbl=gu=>LANG==='gu'?gu:sdnEn(gu);
+
+function derive(){
+ LMAP=Object.fromEntries(letters.map(l=>[l.id,l]));
+ for(const b of bens){
+  const L=LMAP[b.letter_id]||{data:{}};const d=b.data;
+  b.L=L.data||{};b.fy=fyOf(b.L.out_date);
+  b.rel=!!(d.rel_date||d.eurja);
+  const ref=b.L.div_out_date||b.L.out_date;b.age=daysSince(ref);
+  const rm=String(d.remark||'');b.dup=rm.includes('ડુપ્લીકેટ');b.ver=rm.includes('ખરાઈ');
+  b.st=b.rel?'rel':(b.age!=null&&b.age>30?'p30':'pen');
+  b.q=[d.name,d.village,d.eurja,d.consumer,d.mobile,b.L.div_out_no,b.L.out_no].join(' ').toLowerCase();
+ }
+}
+const benBase=()=>bens.filter(b=>!b.deleted&&!LX.includes(b.sdn));
+function benFiltered(opt={}){
+ return benBase().filter(b=>(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy)&&(opt.noMon||!F.mon||b.data.rep_month===F.mon)
+  &&(opt.noStatus||!F.status||(F.status==='pen'?!b.rel:F.status==='p30'?b.st==='p30':F.status==='rel'?b.rel:F.status==='dup'?b.dup:F.status==='ver'?b.ver:true))
+  &&(!F.q||b.q.includes(F.q.toLowerCase())));
+}
+
+/* ---------- data load ---------- */
+async function loadAll(tbl){let out=[],from=0;for(;;){const{data,error}=await sb.from(tbl).select('*').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000}return out}
+async function loadData(){
+ $('#main').innerHTML='<p class="note">Loading data…</p>';
+ try{[letters,bens]=await Promise.all([loadAll('letters'),loadAll('beneficiaries')]);}catch(e){$('#main').innerHTML=`<div class="card">Data could not be loaded: ${esc(e.message)}. Please refresh the page.</div>`;return}
+ letters=letters.filter(l=>!l.deleted);derive();render();
+}
+
+/* ---------- login ---------- */
+async function boot(){
+ const{data:o}=await sb.from('offices').select('*').order('sort');offices=o||[];
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session)return showLogin();
+ const{data:p}=await sb.from('profiles').select('office').eq('user_id',session.user.id).single();
+ if(!p)return showLogin('This login has no office assigned.');
+ const off=offices.find(x=>x.code===p.office)||{};
+ me={uid:session.user.id,office:p.office,is_division:!!off.is_division,sdn_gu:off.is_division?'':off.name_gu,name:off.name_en};
+ if(!isDiv())F.sdn=me.sdn_gu;
+ shell();loadData();
+}
+function showLogin(msg){
+ const opts=[['DIV','Bodeli Division (all SDN)'],['BODELI','Bodeli SDN'],['CHHOTAUDEPUR','Chhotaudepur SDN'],['TEJGADH','Tejgadh SDN'],['KAWANT','Kawant SDN'],['NASWADI','Naswadi SDN'],['PAVIJETPUR','Pavi Jetpur SDN']];
+ $('#app').innerHTML=`<div class="login card">
+ <div class="brand">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1>
+ <label>Office<select id="lgO">${opts.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>
+ <label>Password<input id="lgP" type="password" autocomplete="current-password"></label>
+ <button class="btn" id="lgB">Login</button><div id="lgM" class="note" style="color:#b3261e">${esc(msg||'')}</div>
+ <div class="note">Forgot password? Contact Division office.</div></div>`;
+ const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;
+ const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
+  const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+'@kj-bodeli.in',password:$('#lgP').value});
+  $('#lgB').disabled=false;if(error){$('#lgM').textContent='Wrong password for this office. Please check and try again.';return}
+  localStorage.setItem('kj-last-office',c);boot()};
+ $('#lgB').onclick=go;$('#lgP').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+
+/* ---------- shell ---------- */
+function shell(){
+ $('#app').innerHTML=`<header><div class="hrow"><div style="flex:1;min-width:200px"><div class="brand">MGVCL · BODELI DIVISION</div>
+ <h1 id="hT"></h1><div class="sub" id="hS"></div></div>
+ <div style="display:flex;gap:6px"><button class="btn g s" id="lgL">ગુજરાતી / EN</button><button class="btn g s" id="lgOut"></button></div></div></header>
+ <nav id="nav"></nav><main id="main"></main>`;
+ $('#lgL').onclick=()=>{LANG=LANG==='gu'?'en':'gu';localStorage.setItem('kj-lang',LANG);render()};
+ $('#lgOut').onclick=async()=>{await sb.auth.signOut();me=null;showLogin()};
+}
+function render(){
+ $('#hT').textContent=T('title');
+ $('#hS').textContent=`${T('asOn')} ${todayD} · ${T('login')}: ${isDiv()?'Division (All SDN)':me.name+' SDN'}`;
+ $('#lgOut').textContent=T('logout');
+ const tabs=[['dash',T('dash')],['letters',T('letters')],['reports',T('reports')],['admin',T('admin')]];
+ $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${view===k?'on':''}" data-v="${k}">${l}</button>`).join('');
+ $('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;shown=60;render()}};
+ ({dash:renderDash,letters:renderLetters,reports:renderReports,admin:renderAdmin})[view]();
+}
+
+/* ---------- dashboard ---------- */
+function filterBar(){
+ const sdns=[...new Set(benBase().map(b=>b.sdn))].filter(Boolean).sort();
+ const fys=[...new Set(benBase().map(b=>b.fy))].filter(Boolean).sort().reverse();
+ const mons=[...new Set(benBase().map(b=>b.data.rep_month).filter(Boolean))].sort((a,b)=>monKey(b).localeCompare(monKey(a)));
+ const st=[['',T('all')],['pen',T('pending')],['p30',T('p30')],['rel',T('released')],['dup',T('dup')],['ver',T('verify')]];
+ return `<div class="filters">
+ <label>${T('sdn')}<select id="fS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
+ <label>${T('fy')}<select id="fF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
+ <label>${T('status')}<select id="fT">${st.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
+ <label>${T('month')}<select id="fM"><option value="">${T('all')}</option>${mons.map(m=>`<option>${m}</option>`).join('')}</select></label>
+ <label>${T('search')}<input id="fQ" type="search" value="${esc(F.q)}"></label></div>`;
+}
+function bindFilters(){
+ $('#fS').value=F.sdn;$('#fF').value=F.fy;$('#fT').value=F.status;$('#fM').value=F.mon;
+ const on=()=>{F.sdn=$('#fS').value;F.fy=$('#fF').value;F.status=$('#fT').value;F.mon=$('#fM').value;shown=60;renderDash()};
+ ['#fS','#fF','#fT','#fM'].forEach(s=>$(s).onchange=on);
+ let tm;$('#fQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=$('#fQ').value.trim();shown=60;renderDashBody()},250)};
+}
+function renderDash(){
+ $('#main').innerHTML=filterBar()+`<div class="fbar" id="chips"></div><div id="dBody"></div>`;
+ bindFilters();renderDashBody();
+}
+function stBadge(b){
+ if(b.rel)return`<span class="st ok">✓ ${T('released')}${b.data.rel_date?' '+esc(b.data.rel_date):''}</span>`;
+ if(b.age==null)return`<span class="st w">! ${T('pending')}</span>`;
+ return b.age>30?`<span class="st b">● ${T('pending')} ${b.age} ${T('days')}</span>`:`<span class="st w">! ${T('pending')} ${b.age} ${T('days')}</span>`;
+}
+function renderDashBody(){
+ const chips=[];if(F.sdn&&isDiv())chips.push(sdnLbl(F.sdn));if(F.fy)chips.push('FY '+F.fy);if(F.status)chips.push($('#fT').selectedOptions[0].text);if(F.mon)chips.push(F.mon);if(F.q)chips.push('"'+F.q+'"');
+ $('#chips').innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')+(chips.length?`<a href="#" id="clr">${T('clear')}</a>`:'');
+ if($('#clr'))$('#clr').onclick=e=>{e.preventDefault();F={sdn:isDiv()?'':me.sdn_gu,fy:'',status:'',mon:'',q:''};renderDash()};
+ const all=benFiltered({noStatus:true}),list=benFiltered();
+ const pen=all.filter(b=>!b.rel).length,p30=all.filter(b=>b.st==='p30').length,rel=all.filter(b=>b.rel).length,tot=all.length;
+ const pct=tot?Math.round(rel*100/tot):0;
+ const kc=(k,l,v,n,c)=>`<button class="card kpi ${F.status===k?'on':''}" data-k="${k}"><span class="l">${l}</span><span class="v" style="color:${c}">${fmt(v)}</span><span class="n">${n}</span></button>`;
+ // SDN bars (pending)
+ const sdns=[...new Set(all.map(b=>b.sdn))].filter(Boolean);
+ const ps=sdns.map(s=>[s,all.filter(b=>b.sdn===s&&!b.rel).length]).sort((a,b)=>b[1]-a[1]);const pm=Math.max(1,...ps.map(x=>x[1]));
+ // months (released, last 12 with data)
+ const relAll=benFiltered({noStatus:true,noMon:true}).filter(b=>b.rel&&b.data.rep_month);
+ const mc={};relAll.forEach(b=>{const k=monKey(b.data.rep_month);if(k)mc[k]=(mc[k]||0)+1});
+ const mk=Object.keys(mc).sort().slice(-12);const mm=Math.max(1,...mk.map(k=>mc[k]));
+ // SDN table (letters ben as per letter + names)
+ const lf=letters.filter(l=>!LX.includes(l.sdn)&&(!F.fy||fyOf(l.data.out_date)===F.fy)&&(isDiv()?(!F.sdn||l.sdn===F.sdn):l.sdn===me.sdn_gu));
+ const sAll=[...new Set([...sdns,...new Set(lf.map(l=>l.sdn))])].filter(Boolean).sort();
+ const benIds=new Set(all.map(b=>b.letter_id));
+ const srow=s=>{const a=all.filter(b=>b.sdn===s);const lb=lf.filter(l=>l.sdn===s&&benIds.has(l.id)).reduce((x,l)=>x+num(l.data.ben),0);const r=a.filter(b=>b.rel).length;return[s,lb,a.length,r,a.length-r]};
+ const rows=sAll.map(srow).filter(r=>r[2]||r[1]);const tt=rows.reduce((t,r)=>t.map((v,i)=>i?v+r[i]:v),['',0,0,0,0]);
+ $('#dBody').innerHTML=`<div class="kpis">
+ ${kc('pen',T('pending'),pen,tot?Math.round(pen*100/tot)+'% of total':'','#b3261e')}
+ ${kc('p30',T('p30'),p30,'▲ Needs action','#191919')}
+ ${kc('rel',T('released'),rel,pct+'% done','#0a8a1c')}
+ ${kc('',T('total'),tot,'Names in KJ List','#191919')}</div>
+ <div class="row2"><div class="card"><h2>${T('chSdn')}</h2><div class="bars">${ps.map(([s,v])=>`<div class="bar"><div class="k">${esc(sdnLbl(s))}</div><div class="t"><div class="f" style="width:${v*100/pm}%"></div></div><div class="v">${fmt(v)}</div></div>`).join('')||`<p class="note">${T('noData')}</p>`}</div></div>
+ <div class="card"><h2>${T('chMon')}</h2><div class="cols">${mk.map(k=>`<div class="col"><div>${mc[k]}</div><div class="f" style="height:${mc[k]*85/mm}%"></div></div>`).join('')}</div><div class="clab">${mk.map(k=>`<div>${monOfIso(k)}</div>`).join('')}</div><div class="note" style="margin-top:6px">As per Div reporting month of released names.</div></div></div>
+ <div class="card" style="margin-top:12px"><h2>${T('sdnSum')}</h2><div class="tw"><table class="t"><thead><tr><th>${T('sdn')}</th><th class="r">${T('letterBen')}</th><th class="r">${T('names')}</th><th class="r">${T('released')}</th><th class="r">${T('pending')}</th><th class="r">%</th></tr></thead>
+ <tbody>${rows.map(r=>`<tr><th>${esc(sdnLbl(r[0]))}</th><td class="r">${fmt(r[1])}</td><td class="r">${fmt(r[2])}</td><td class="r">${fmt(r[3])}</td><td class="r">${fmt(r[4])}</td><td class="r">${r[2]?Math.round(r[3]*100/r[2]):0}%</td></tr>`).join('')}</tbody>
+ <tfoot><tr><td>Total</td><td class="r">${fmt(tt[1])}</td><td class="r">${fmt(tt[2])}</td><td class="r">${fmt(tt[3])}</td><td class="r">${fmt(tt[4])}</td><td class="r">${tt[2]?Math.round(tt[3]*100/tt[2]):0}%</td></tr></tfoot></table></div>
+ <div class="note">"${T('letterBen')}" = beneficiary count written in letters whose names are entered.</div></div>
+ <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>${T('benList')} (${fmt(list.length)})</h2>
+ <div style="display:flex;gap:8px"><button class="btn s" id="dXl">${T('xl')}</button><button class="btn g s" id="dPdf">${T('pdf')}</button></div></div>
+ <div class="list">${list.length?list.slice(0,shown).map(b=>`<button class="rec" data-b="${esc(b.id)}"><div class="top"><div class="nm">${esc(b.data.name)}</div>${stBadge(b)}</div>
+ <div class="mt">${esc(b.data.village||'')} · ${esc(sdnLbl(b.sdn))} · Div letter ${esc(b.L.div_out_no||b.L.out_no||'-')}${b.data.eurja?' · SR '+esc(b.data.eurja):''}</div>${b.dup?`<div class="mt" style="color:#7a5600">⚠ ${T('dup')}</div>`:''}${b.ver?`<div class="mt" style="color:#7a5600">⚠ ${T('verify')}</div>`:''}</button>`).join(''):`<div class="card">${T('noData')}</div>`}</div>
+ ${list.length>shown?`<div style="text-align:center;margin-top:10px"><button class="btn g" id="dMore">${T('more')} (${fmt(list.length-shown)})</button></div>`:''}`;
+ $('#dBody').querySelectorAll('.kpi').forEach(k=>k.onclick=()=>{F.status=F.status===k.dataset.k?'':k.dataset.k;shown=60;renderDash()});
+ $('#dBody').querySelectorAll('.rec').forEach(r=>r.onclick=()=>openBen(r.dataset.b));
+ if($('#dMore'))$('#dMore').onclick=()=>{shown+=60;renderDashBody()};
+ $('#dXl').onclick=()=>exportRelease(list,'KJ LIST');
+ $('#dPdf').onclick=()=>printList(list);
+}
+
+/* ---------- beneficiary edit ---------- */
+function field(k,l,t,v,ro){
+ v=v??'';const dis=ro?'disabled':'';
+ if(t==='d')return`<label>${esc(l)}<input type="date" data-f="${k}" value="${esc(dToIso(v))}" ${dis}></label>`;
+ if(t==='n')return`<label>${esc(l)}<input type="number" step="any" inputmode="decimal" data-f="${k}" value="${esc(v)}" ${dis}></label>`;
+ if(t==='w')return`<label style="grid-column:1/-1">${esc(l)}<textarea rows="3" data-f="${k}" ${dis}>${esc(v)}</textarea></label>`;
+ if(t==='sdn')return`<label>${esc(l)}<select data-f="${k}" ${dis}>${offices.filter(o=>!o.is_division).map(o=>`<option value="${esc(o.name_gu)}" ${o.name_gu===v?'selected':''}>${esc(o.name_en)} (${esc(o.name_gu)})</option>`).join('')}<option value="${esc(v)}" ${offices.some(o=>o.name_gu===v)?'':'selected'}>${esc(v)}</option></select></label>`;
+ if(t.startsWith('s:'))return`<label>${esc(l)}<select data-f="${k}" ${dis}>${t.slice(2).split('|').map(o=>`<option value="${esc(o)}" ${o===String(v)?'selected':''}>${esc(o||'—')}</option>`).join('')}</select></label>`;
+ return`<label>${esc(l)}<input data-f="${k}" value="${esc(v)}" ${dis}></label>`;
+}
+function readForm(box,defs){const o={};for(const[k,,t]of defs){const el=box.querySelector(`[data-f="${k}"]`);if(!el||el.disabled)continue;let v=el.value.trim();if(t==='d')v=isoToD(v);if(t==='n')v=v===''?'':Number(v);o[k]=v}return o}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox">${html}</div>`;document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};return m}
+function openBen(id){
+ const b=bens.find(x=>x.id===id);if(!b)return;const d=b.data;
+ const m=modal(`<div style="display:flex;justify-content:space-between;gap:8px"><div><h2>${esc(d.name)}</h2><div class="sub">${esc(d.village||'')} · ${esc(sdnLbl(b.sdn))} · ${esc(b.id)}</div></div>${stBadge(b)}</div>
+ <div class="lock">Letter: Div out ${esc(b.L.div_out_no||'-')} dt ${esc(b.L.div_out_date||'-')} · Proj. Admin ${esc(b.L.out_no||'-')} dt ${esc(b.L.out_date||'-')}${isDiv()?'':'<br>🔒 Name, village and letter are locked for SDN login. Contact Division for correction.'}</div>
+ <div class="fgrid" id="bF">${isDiv()?field('name','Name','t',d.name)+field('village','Village','t',d.village):''}${FILL.map(([k,l,t])=>field(k,l,t,d[k])).join('')}</div>
+ <div class="note" id="bMsg"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">${isDiv()?`<button class="btn g" id="bDel" style="color:#b3261e;border-color:#b3261e">Remove name</button>`:''}<button class="btn g" id="bX">${T('close')}</button><button class="btn" id="bS">Save details</button></div>`);
+ m.querySelector('#bX').onclick=()=>m.remove();
+ m.querySelector('#bS').onclick=async()=>{
+  const defs=[...(isDiv()?[['name','','t'],['village','','t']]:[]),...FILL];const ch=readForm(m.querySelector('#bF'),defs);
+  if(ch.rep_month&&!monKey(ch.rep_month)){m.querySelector('#bMsg').textContent='Reporting month should be like Dec-26.';return}
+  if(ch.mobile&&!/^\d{10}$/.test(String(ch.mobile))){m.querySelector('#bMsg').textContent='Mobile no. should have 10 digits.';return}
+  if(ch.rel_date&&!ch.rep_month){const i=dToIso(ch.rel_date);ch.rep_month=monOfIso(i)}
+  const nd={...d,...ch,updated:new Date().toISOString()};
+  m.querySelector('#bS').disabled=true;
+  const{error}=await sb.from('beneficiaries').update({data:nd}).eq('id',b.id);
+  m.querySelector('#bS').disabled=false;
+  if(error){m.querySelector('#bMsg').textContent='Not saved: '+error.message;return}
+  b.data=nd;derive();m.remove();toast('Saved: '+(nd.name||b.id));render();
+ };
+ if(m.querySelector('#bDel'))m.querySelector('#bDel').onclick=async()=>{
+  if(!confirm('Remove this name from KJ List? It stays in the database as removed.'))return;
+  const{error}=await sb.from('beneficiaries').update({deleted:true}).eq('id',b.id);if(error){toast(error.message);return}
+  b.deleted=true;m.remove();toast('Name removed');render()};
+}
+
+/* ---------- exports ---------- */
+function saveXlsx(name,head,rows,sheet){
+ const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map((h,c)=>({wch:Math.min(45,Math.max(8,...[h,...rows.map(r=>r[c])].map(v=>String(v??'').length+2)))}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(sheet||'Sheet1').slice(0,31));XLSX.writeFile(wb,name);
+}
+const RH=['SR NO','SDN','E URJA SR NO','NAME','VILLAGE','TALUKA','PROJ. ADMIN OFF. OUTWARD NO','PROJ. ADMIN OFF. OUTWARD DATE','DIVISION OUT NO','DIVISION OUT DATE','Document Status','Document Letter No.','Document Letter Date','Arrears Status','Arrears Amt.','MOBILE NO.','GAMTAL','PHYSICAL SURVEY CAT','HT Line','LT Line','TC','TS AMOUNT','FEEDER','FDR CATEGORY (AG/JGY)','Release Date','Meter No','Consumer No','DIV REPORTING MONTH','REMARK','STATUS','PENDING DAYS'];
+function exportRelease(list,tag){
+ const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,d.name,d.village,L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age].map(v=>v??'')});
+ saveXlsx(`${tag} ${isDiv()?(F.sdn?sdnEn(F.sdn):'DIVISION'):me.name} ${todayD}.xlsx`,RH,rows,'RELEASE CONNECTION');
+}
+function printList(list,title){
+ $('#print').innerHTML=`<h3>MGVCL Bodeli Division · ${esc(title||'Kutir Jyot beneficiary list')} · ${esc(isDiv()?(F.sdn?sdnEn(F.sdn):'All SDN'):me.name)} · Data as on ${todayD}</h3>
+ <table><thead><tr><th>#</th><th>Name</th><th>Village</th><th>SDN</th><th>Div letter</th><th>E-Urja SR</th><th>Release date</th><th>Status</th></tr></thead><tbody>${list.map((b,i)=>`<tr><td>${i+1}</td><td>${esc(b.data.name)}</td><td>${esc(b.data.village)}</td><td>${esc(sdnEn(b.sdn))}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.data.eurja||'')}</td><td>${esc(b.data.rel_date||'')}</td><td>${b.rel?'Released':'Pending '+(b.age??'')+' days'}</td></tr>`).join('')}</tbody></table>`;
+ window.print();
+}
+
+/* ---------- letters ---------- */
+let LF={q:''};
+function letterRows(){
+ const cnt={};for(const b of benBase()){const c=cnt[b.letter_id]||(cnt[b.letter_id]={n:0,r:0});c.n++;if(b.rel)c.r++}
+ return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn)&&(!F.fy||fyOf(l.data.out_date)===F.fy)&&(!LF.q||JSON.stringify(l.data).toLowerCase().includes(LF.q.toLowerCase())))
+  .map(l=>({l,c:cnt[l.id]||{n:0,r:0}})).sort((a,b)=>num(b.l.data.sr)-num(a.l.data.sr));
+}
+function renderLetters(){
+ const fys=[...new Set(letters.map(l=>fyOf(l.data.out_date)))].filter(Boolean).sort().reverse();
+ const sdns=[...new Set(letters.map(l=>l.sdn))].filter(Boolean).sort();
+ const rows=letterRows();
+ $('#main').innerHTML=`<div class="filters">
+ <label>${T('sdn')}<select id="lS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
+ <label>${T('fy')}<select id="lF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
+ <label>Search letter no, village<input id="lQ" type="search" value="${esc(LF.q)}"></label></div>
+ <div class="fbar">${isDiv()?`<button class="btn" id="lAdd">+ New letter</button>`:''}<button class="btn g" id="lXl">${T('xl')}</button><span class="note">${fmt(rows.length)} letters</span></div>
+ <div class="tw card" style="margin-top:10px"><table class="t"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>FY</th><th>Proj. Admin no / date</th><th>Div no / date</th><th class="r">Ben (letter)</th><th class="r">Names</th><th class="r">Released</th><th>Check</th><th></th></tr></thead>
+ <tbody>${rows.slice(0,300).map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td>${fyOf(d.out_date)}</td><td>${esc(d.out_no)}<br><span class="note">${esc(d.out_date)}</span></td><td>${esc(d.div_out_no||'')}<br><span class="note">${esc(d.div_out_date||'')}</span></td><td class="r">${fmt(d.ben)}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td class="r">${c.r?fmt(c.r):'—'}</td><td>${!c.n?'<span class="st w">Names not entered</span>':diff?`<span class="st w">Letter ${num(d.ben)} vs names ${c.n}</span>`:'<span class="st ok">✓ Match</span>'}</td><td>${isDiv()?`<button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join('')}</tbody></table>
+ ${rows.length>300?'<p class="note">First 300 shown. Use search or filters.</p>':''}</div>`;
+ $('#lS').value=F.sdn;$('#lF').value=F.fy;
+ $('#lS').onchange=()=>{F.sdn=$('#lS').value;renderLetters()};$('#lF').onchange=()=>{F.fy=$('#lF').value;renderLetters()};
+ let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{LF.q=$('#lQ').value.trim();renderLetters();$('#lQ').focus()},400)};
+ $('#lXl').onclick=()=>saveXlsx(`KJ LETTERS ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),fyOf(d.out_date),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'LETTERS');
+ if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
+ $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
+ $('#main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>addNames(b.dataset.a));
+}
+function editLetter(id){
+ const l=id?letters.find(x=>x.id===id):null;const d=l?l.data:{sr:Math.max(0,...letters.map(x=>num(x.data.sr)))+1,sdn:offices.find(o=>!o.is_division).name_gu};
+ const m=modal(`<h2>${l?'Edit letter SR '+esc(d.sr):'New letter'}</h2><div class="fgrid" id="eF">${MF.map(([k,lb,t])=>field(k,lb,t,d[k])).join('')}</div><div class="note" id="eM"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" id="eX">${T('close')}</button><button class="btn" id="eS">Save letter</button></div>`);
+ m.querySelector('#eX').onclick=()=>m.remove();
+ m.querySelector('#eS').onclick=async()=>{
+  const ch=readForm(m.querySelector('#eF'),MF);if(!ch.sdn||!ch.out_no){m.querySelector('#eM').textContent='SDN and outward no are required.';return}
+  const dupL=letters.find(x=>x.id!==id&&String(x.data.out_no).trim()===String(ch.out_no).trim()&&x.sdn===ch.sdn);
+  if(dupL&&!confirm(`Warning: letter ${ch.out_no} already exists (SR ${dupL.data.sr}). Save anyway?`))return;
+  const nid=id||('w'+Date.now().toString(36));const nd={...d,...ch,id:nid};
+  const{error}=await sb.from('letters').upsert({id:nid,sdn:ch.sdn,data:nd,deleted:false});
+  if(error){m.querySelector('#eM').textContent='Not saved: '+error.message;return}
+  if(l){l.data=nd;l.sdn=ch.sdn;bens.filter(b=>b.letter_id===nid).forEach(b=>b.sdn=ch.sdn)}else letters.push({id:nid,sdn:ch.sdn,data:nd});
+  derive();m.remove();toast('Letter saved: SR '+nd.sr);render()};
+}
+function addNames(id){
+ const l=letters.find(x=>x.id===id);const ex=bens.filter(b=>b.letter_id===id);const next=Math.max(0,...ex.map(b=>b.n||0))+1;
+ const m=modal(`<h2>Add names · Letter SR ${esc(l.data.sr)} (${esc(sdnLbl(l.sdn))})</h2>
+ <div class="note">One name per line. Write village after a comma: <b>રાઠવા રમેશભાઈ કાળુભાઈ, ઝેર</b>. Names will be numbered from ${next}.</div>
+ <label>Default village (used when a line has no village)<input id="aV"></label><textarea id="aT" rows="10"></textarea><div class="note" id="aM"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" id="aX">${T('close')}</button><button class="btn" id="aS">Add names</button></div>`);
+ m.querySelector('#aX').onclick=()=>m.remove();
+ m.querySelector('#aS').onclick=async()=>{
+  const dv=m.querySelector('#aV').value.trim();
+  const lines=m.querySelector('#aT').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!lines.length)return;
+  const names=new Map(benBase().map(b=>[String(b.data.name).replace(/\s+/g,' ').trim()+'|'+b.data.village,b]));
+  const rows=lines.map((s,i)=>{const[nm,vl]=s.split(/[,،]/).map(x=>x&&x.trim());const n=next+i;return{id:`${id}-${String(n).padStart(3,'0')}`,letter_id:id,sdn:l.sdn,n,data:{name:nm,village:vl||dv},deleted:false}});
+  const dups=rows.filter(r=>names.has(r.data.name+'|'+r.data.village));
+  if(dups.length&&!confirm(`${dups.length} name(s) already exist in another letter (same name and village):\n${dups.slice(0,8).map(r=>r.data.name).join('\n')}\nAdd anyway?`))return;
+  const{error}=await sb.from('beneficiaries').insert(rows);if(error){m.querySelector('#aM').textContent='Not saved: '+error.message;return}
+  bens.push(...rows);derive();m.remove();toast(rows.length+' names added');render()};
+}
+
+/* ---------- reports ---------- */
+function renderReports(){
+ const fys=[...new Set(letters.map(l=>fyOf(l.data.out_date)))].filter(Boolean).sort();
+ $('#main').innerHTML=`<div class="card"><h2>One-click reports</h2><p class="note">Reports follow the SDN and FY filters chosen on the Dashboard${F.sdn||F.fy?` (now: ${esc([F.sdn&&sdnLbl(F.sdn),F.fy].filter(Boolean).join(', '))})`:''}.</p>
+ <div class="fgrid" style="margin-top:10px">
+ <button class="btn g" id="r1">SDN × FY pivot (letters) · Excel</button>
+ <button class="btn g" id="r2">Letter-wise status · Excel</button>
+ <button class="btn g" id="r3">Monthly release list · Excel</button>
+ <button class="btn g" id="r4">Pending &gt; 30 days list · Excel</button>
+ <button class="btn g" id="r5">Duplicate + ખરાઈ બાકી list · Excel</button>
+ <button class="btn g" id="r6">Pending &gt; 30 days · PDF</button></div>
+ <label style="margin-top:12px">Month for monthly release list<input id="rM" placeholder="e.g. Nov-26" value="${esc(F.mon||monOfIso(new Date(today.getFullYear(),today.getMonth()-1,15).toISOString().slice(0,10)))}"></label></div>`;
+ const sdnOK=l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn);
+ $('#r1').onclick=()=>{const L=letters.filter(sdnOK);const sd=[...new Set(L.map(l=>l.sdn))].sort();
+  const rows=sd.map(s=>[sdnEn(s),...fys.map(f=>L.filter(l=>l.sdn===s&&fyOf(l.data.out_date)===f).reduce((a,l)=>a+num(l.data.ben),0))]);rows.forEach(r=>r.push(r.slice(1).reduce((a,b)=>a+b,0)));
+  rows.push(['TOTAL',...fys.map((f,i)=>rows.reduce((a,r)=>a+r[i+1],0)),rows.reduce((a,r)=>a+r[r.length-1],0)]);
+  saveXlsx(`KJ SDN x FY PIVOT ${todayD}.xlsx`,['SDN',...fys,'TOTAL'],rows,'PIVOT')};
+ $('#r2').onclick=()=>{const rs=letterRows();saveXlsx(`KJ LETTER-WISE STATUS ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','DATE','DIVISION OUT NO','DATE','BEN (LETTER)','NAMES ENTERED','RELEASED','PENDING','DIFFERENCE'],rs.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),fyOf(d.out_date),d.out_no,d.out_date,d.div_out_no,d.div_out_date,num(d.ben),c.n,c.r,c.n-c.r,c.n?num(d.ben)-c.n:''].map(v=>v??'')}),'LETTER STATUS')};
+ const scope=()=>benBase().filter(b=>(isDiv()||b.sdn===me.sdn_gu)&&(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy));
+ $('#r3').onclick=()=>{const m=$('#rM').value.trim();const l=scope().filter(b=>b.rel&&b.data.rep_month===m);if(!l.length){toast('No release found for '+m);return}exportRelease(l,'KJ RELEASE '+m)};
+ $('#r4').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);exportRelease(l,'KJ PENDING OVER 30 DAYS')};
+ $('#r5').onclick=()=>{const l=scope().filter(b=>b.dup||b.ver);exportRelease(l,'KJ DUPLICATE AND VERIFY')};
+ $('#r6').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);printList(l,'Pending more than 30 days')};
+}
+
+/* ---------- settings ---------- */
+function renderAdmin(){
+ $('#main').innerHTML=`<div class="card" style="max-width:520px"><h2>Change password</h2><p class="note">Password for ${esc(isDiv()?'Division':me.name+' SDN')} login. Minimum 8 characters.</p>
+ <label>New password<input id="pw1" type="password" autocomplete="new-password"></label><label style="margin-top:8px">Repeat new password<input id="pw2" type="password" autocomplete="new-password"></label>
+ <div style="margin-top:10px"><button class="btn" id="pwS">Change password</button></div><div class="note" id="pwM"></div></div>
+ ${isDiv()?`<div class="card" style="max-width:520px;margin-top:12px"><h2>Import full backup from old portal</h2><p class="note">Choose the KJ_FULL_BACKUP_*.json file downloaded from the old Kutir Jyot Portal. Existing records with the same ID are updated; nothing is deleted.</p>
+ <input type="file" id="imF" accept=".json,application/json" style="padding-top:8px"><div style="margin-top:10px"><button class="btn" id="imB">Import</button></div><div class="note" id="imM" style="white-space:pre-line">${esc(IMSG)}</div></div>
+ <div class="card" style="max-width:520px;margin-top:12px"><h2>Data check</h2><div class="note" id="dc"></div></div>`:''}`;
+ $('#pwS').onclick=async()=>{const a=$('#pw1').value,b=$('#pw2').value;if(a.length<8){$('#pwM').textContent='Use at least 8 characters.';return}if(a!==b){$('#pwM').textContent='Both passwords are not same.';return}
+  const{error}=await sb.auth.updateUser({password:a});$('#pwM').textContent=error?'Not changed: '+error.message:'Password changed. Use the new password from next login.'};
+ if(!isDiv())return;
+ const bb=bens.filter(b=>!b.deleted);const ids=new Set(letters.map(l=>l.id));
+ const orphan=bb.filter(b=>!ids.has(b.letter_id)).length;const noDate=letters.filter(l=>!dToIso(l.data.out_date)).length;
+ const sr=new Map();bb.forEach(b=>{if(b.data.eurja){sr.set(b.data.eurja,(sr.get(b.data.eurja)||0)+1)}});const dupSr=[...sr.values()].filter(v=>v>1).length;
+ $('#dc').textContent=`Letters: ${fmt(letters.length)} · Names: ${fmt(bb.length)} (removed: ${fmt(bens.length-bb.length)})\nNames without letter: ${orphan} · Letters without valid outward date: ${noDate} · E-Urja SR no used more than once: ${dupSr}`;
+ $('#dc').style.whiteSpace='pre-line';
+ $('#imB').onclick=async()=>{
+  const f=$('#imF').files[0];if(!f){$('#imM').textContent='Choose the backup file first.';return}
+  let j;try{j=JSON.parse((await f.text()).replace(/^﻿/,''))}catch(e){$('#imM').textContent='This is not a valid backup file.';return}
+  if(!Array.isArray(j.letters)||!j.kj_list){$('#imM').textContent='Backup file does not have letters / KJ List data.';return}
+  $('#imB').disabled=true;const log=s=>$('#imM').textContent=s;
+  const clean=o=>{const x={...o};delete x._id;return x};
+  const L=j.letters.filter(r=>r&&r.id).map(r=>{const d=clean(r);return{id:String(r.id),sdn:d.sdn||null,data:d,deleted:!!d.deleted}});
+  const sdnOf=Object.fromEntries(L.map(l=>[l.id,l.sdn]));
+  const B=Object.entries(j.kj_list).map(([id,v])=>{const d=clean(v);const lid=d.kjId||id.split('-')[0];const del=!!d.deleted;const n=num(d.n)||null;delete d.kjId;delete d.n;delete d.deleted;return{id,letter_id:lid,sdn:sdnOf[lid]||null,n,data:d,deleted:del}});
+  const R=[];for(const[k,col]of Object.entries(j.rep||{}))for(const[id,v]of Object.entries(col||{})){const d=clean(v);R.push({id:k+'-'+id,kind:k,sdn:null,data:d})}
+  const up=async(t,rows)=>{for(let i=0;i<rows.length;i+=400){log(`Importing ${t}: ${Math.min(i+400,rows.length)} / ${rows.length}`);const{error}=await sb.from(t).upsert(rows.slice(i,i+400));if(error)throw new Error(t+': '+error.message)}};
+  try{await up('letters',L);await up('beneficiaries',B);if(R.length)await up('mis_rows',R);
+   IMSG=`Import done.\nLetters: ${L.length} (removed ${L.filter(x=>x.deleted).length})\nKJ List names: ${B.length} (removed ${B.filter(x=>x.deleted).length})\nOld MIS rows: ${R.length}\nNames without letter SDN: ${B.filter(x=>!x.sdn).length}`;
+   view='admin';await loadData();
+  }catch(e){log('Import stopped: '+e.message+'\nRecords imported so far are kept. Fix and import again (safe to repeat).')}
+  $('#imB').disabled=false};
+}
+
+sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null}});
+boot();
+</script>
+</body>
+</html>
