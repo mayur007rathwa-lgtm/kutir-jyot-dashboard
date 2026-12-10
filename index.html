@@ -356,25 +356,45 @@ function printList(list,title){
 let LF={q:''};
 function letterRows(){
  const cnt={};for(const b of benBase()){const c=cnt[b.letter_id]||(cnt[b.letter_id]={n:0,r:0});c.n++;if(b.rel)c.r++}
- return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn)&&(!F.fy||fyOf(l.data.out_date)===F.fy)&&(!LF.q||JSON.stringify(l.data).toLowerCase().includes(LF.q.toLowerCase())))
+ return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn)&&(!F.fy||lFy(l)===F.fy)&&(!LF.q||JSON.stringify(l.data).toLowerCase().includes(LF.q.toLowerCase())))
   .map(l=>({l,c:cnt[l.id]||{n:0,r:0}})).sort((a,b)=>num(b.l.data.sr)-num(a.l.data.sr));
 }
+function lFy(l){return l.data.fy||fyOf(l.data.out_date)}
+function masterPivot(){
+ const mine=letters.filter(l=>isDiv()||l.sdn===me.sdn_gu);
+ const fys=[...new Set(mine.map(lFy))].filter(Boolean).sort();
+ const ord=offices.filter(o=>!o.is_division).map(o=>o.name_gu);
+ const sd=[...new Set(mine.map(l=>l.sdn))].filter(Boolean).sort((a,b)=>{const i=ord.indexOf(a),j=ord.indexOf(b);return(i<0?99:i)-(j<0?99:j)||a.localeCompare(b)});
+ const cell={};for(const l of mine){const k=l.sdn+'|'+lFy(l);cell[k]=(cell[k]||0)+num(l.data.ben)}
+ let mx=1;sd.forEach(s=>fys.forEach(f=>mx=Math.max(mx,cell[s+'|'+f]||0)));
+ const shade=v=>v?`background:rgba(37,125,224,${(.08+v/mx*.55).toFixed(2)});${v/mx>.6?'color:#fff;':''}`:'color:#999';
+ const colT=fys.map(f=>sd.reduce((t,x)=>t+(cell[x+'|'+f]||0),0));
+ const cur=fyOf(todayD),cy=mine.filter(l=>lFy(l)===cur),sum=(a,k)=>a.reduce((t,l)=>t+num(l.data[k]),0);
+ const kp=[[mine.length,'Letters (records)'],[sum(mine,'villages'),'Villages'],[sum(mine,'ben'),'Beneficiaries, all years'],[sum(cy,'ben'),'Beneficiaries in FY '+cur],[cy.length,'Letters in FY '+cur]];
+ return`<h2 style="margin:4px 0 10px;font-size:18px;font-weight:600">KJ Master – SDN / FY wise beneficiaries</h2>
+ <div class="kpis kp5">${kp.map(([v,l])=>`<div class="card kpi" style="cursor:default;min-height:80px"><span class="l">${esc(l)}</span><span class="v">${fmt(v)}</span></div>`).join('')}</div>
+ <div class="card" style="margin-top:12px"><div class="tw" style="margin-top:0"><table class="t piv"><thead><tr><th>${T('sdn')}</th>${fys.map(f=>`<th class="r">${esc(f)}</th>`).join('')}<th class="r">TOTAL</th></tr></thead><tbody>
+ ${sd.map(s=>{const v=fys.map(f=>cell[s+'|'+f]||0);return`<tr><td>${esc(sdnLbl(s))}</td>${v.map((x,i)=>`<td class="r" style="${shade(x)};cursor:${x?'pointer':'default'}" ${x?`data-ps="${esc(s)}" data-pf="${esc(fys[i])}"`:''}>${fmt(x)}</td>`).join('')}<td class="r"><b>${fmt(v.reduce((a,b)=>a+b,0))}</b></td></tr>`}).join('')}</tbody>
+ <tfoot><tr><td>TOTAL</td>${colT.map(x=>`<td class="r">${fmt(x)}</td>`).join('')}<td class="r">${fmt(colT.reduce((a,b)=>a+b,0))}</td></tr></tfoot></table></div>
+ <div class="note" style="margin-top:6px">Sum of beneficiaries as per letters (same as SUMIFS of FY SUMMARY). Tap a figure to see those letters below.</div></div>
+ <h2 style="margin:16px 0 0">Letter register</h2>`}
 function renderLetters(){
- const fys=[...new Set(letters.map(l=>fyOf(l.data.out_date)))].filter(Boolean).sort().reverse();
+ const fys=[...new Set(letters.map(lFy))].filter(Boolean).sort().reverse();
  const sdns=[...new Set(letters.map(l=>l.sdn))].filter(Boolean).sort();
  const rows=letterRows();
- $('#main').innerHTML=`<div class="filters">
+ $('#main').innerHTML=masterPivot()+`<div class="filters">
  <label>${T('sdn')}<select id="lS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
  <label>${T('fy')}<select id="lF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
  <label>Search letter no, village<input id="lQ" type="search" value="${esc(LF.q)}"></label></div>
  <div class="fbar">${isDiv()?`<button class="btn" id="lAdd">+ New letter</button>`:''}<button class="btn g" id="lXl">${T('xl')}</button><span class="note">${fmt(rows.length)} letters</span></div>
  <div class="tw card" style="margin-top:10px"><table class="t"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>FY</th><th>Proj. Admin no / date</th><th>Div no / date</th><th class="r">Ben (letter)</th><th class="r">Names</th><th class="r">Released</th><th>Check</th><th></th></tr></thead>
- <tbody>${rows.slice(0,300).map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td>${fyOf(d.out_date)}</td><td>${esc(d.out_no)}<br><span class="note">${esc(d.out_date)}</span></td><td>${esc(d.div_out_no||'')}<br><span class="note">${esc(d.div_out_date||'')}</span></td><td class="r">${fmt(d.ben)}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td class="r">${c.r?fmt(c.r):'—'}</td><td>${!c.n?'<span class="st w">Names not entered</span>':diff?`<span class="st w">Letter ${num(d.ben)} vs names ${c.n}</span>`:'<span class="st ok">✓ Match</span>'}</td><td>${isDiv()?`<button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join('')}</tbody></table>
+ <tbody>${rows.slice(0,300).map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td>${lFy(l)}</td><td>${esc(d.out_no)}<br><span class="note">${esc(d.out_date)}</span></td><td>${esc(d.div_out_no||'')}<br><span class="note">${esc(d.div_out_date||'')}</span></td><td class="r">${fmt(d.ben)}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td class="r">${c.r?fmt(c.r):'—'}</td><td>${!c.n?'<span class="st w">Names not entered</span>':diff?`<span class="st w">Letter ${num(d.ben)} vs names ${c.n}</span>`:'<span class="st ok">✓ Match</span>'}</td><td>${isDiv()?`<button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join('')}</tbody></table>
  ${rows.length>300?'<p class="note">First 300 shown. Use search or filters.</p>':''}</div>`;
  $('#lS').value=F.sdn;$('#lF').value=F.fy;
+ $('#main').querySelectorAll('[data-ps]').forEach(c=>c.onclick=()=>{if(isDiv())F.sdn=c.dataset.ps;F.fy=c.dataset.pf;renderLetters();$('#lQ').scrollIntoView({behavior:'smooth',block:'center'})});
  $('#lS').onchange=()=>{F.sdn=$('#lS').value;renderLetters()};$('#lF').onchange=()=>{F.fy=$('#lF').value;renderLetters()};
  let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{LF.q=$('#lQ').value.trim();renderLetters();$('#lQ').focus()},400)};
- $('#lXl').onclick=()=>saveXlsx(`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),fyOf(d.out_date),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'MASTER PRAYOJANA');
+ $('#lXl').onclick=()=>saveXlsx(`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'MASTER PRAYOJANA');
  if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
  $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
  $('#main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>addNames(b.dataset.a));
@@ -568,7 +588,7 @@ function renderReports(){
   const rows=sd.map(s=>[sdnEn(s),...fys.map(f=>L.filter(l=>l.sdn===s&&fyOf(l.data.out_date)===f).reduce((a,l)=>a+num(l.data.ben),0))]);rows.forEach(r=>r.push(r.slice(1).reduce((a,b)=>a+b,0)));
   rows.push(['TOTAL',...fys.map((f,i)=>rows.reduce((a,r)=>a+r[i+1],0)),rows.reduce((a,r)=>a+r[r.length-1],0)]);
   saveXlsx(`KJ SDN x FY PIVOT ${todayD}.xlsx`,['SDN',...fys,'TOTAL'],rows,'PIVOT')};
- $('#r2').onclick=()=>{const rs=letterRows();saveXlsx(`KJ LETTER-WISE STATUS ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','DATE','DIVISION OUT NO','DATE','BEN (LETTER)','NAMES ENTERED','RELEASED','PENDING','DIFFERENCE'],rs.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),fyOf(d.out_date),d.out_no,d.out_date,d.div_out_no,d.div_out_date,num(d.ben),c.n,c.r,c.n-c.r,c.n?num(d.ben)-c.n:''].map(v=>v??'')}),'LETTER STATUS')};
+ $('#r2').onclick=()=>{const rs=letterRows();saveXlsx(`KJ LETTER-WISE STATUS ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','DATE','DIVISION OUT NO','DATE','BEN (LETTER)','NAMES ENTERED','RELEASED','PENDING','DIFFERENCE'],rs.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,num(d.ben),c.n,c.r,c.n-c.r,c.n?num(d.ben)-c.n:''].map(v=>v??'')}),'LETTER STATUS')};
  const scope=()=>benBase().filter(b=>(isDiv()||b.sdn===me.sdn_gu)&&(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy));
  $('#r3').onclick=()=>{const m=$('#rM').value.trim();const l=scope().filter(b=>b.rel&&b.data.rep_month===m);if(!l.length){toast('No release found for '+m);return}exportRelease(l,'KJ RELEASE '+m)};
  $('#r4').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);exportRelease(l,'KJ PENDING OVER 30 DAYS')};
