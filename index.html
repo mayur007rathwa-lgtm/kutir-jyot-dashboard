@@ -90,6 +90,48 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .kf .kwide{grid-column:1/-1}
 @media(min-width:760px){.kp5{grid-template-columns:repeat(5,minmax(0,1fr))}.kf{grid-template-columns:1fr 2fr 1fr 1.5fr}.kf .kwide{grid-column:auto}}
 .mt td.wr{white-space:normal;min-width:140px}.mt td.vl{min-width:260px}.mt td{vertical-align:top}
+
+/* ---- theme: header, side bar, login ---- */
+body{background:linear-gradient(180deg,#eef4fc 0,#f6f8fb 260px)}
+header.top{background:linear-gradient(120deg,#0b4f9c,#257de0);color:#fff;padding:12px 16px 10px;border:none;box-shadow:0 2px 10px rgba(11,79,156,.25);position:sticky;top:0;z-index:40}
+header.top h1{font-size:19px;color:#fff;line-height:1.2}
+.hrow{display:flex;align-items:center;gap:10px}
+.brand2{font-size:11px;font-weight:700;letter-spacing:1px;color:#ffd666}
+.hsub{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn.w{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.6);color:#fff}
+.prep{font-size:15px;font-weight:500}
+.prep.hp{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25);color:#fff;opacity:.95}
+.logo{width:48px;height:48px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15);flex:none}
+.logo.sm{width:38px;height:38px;border-radius:10px}
+.hamb{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;flex:none}
+.hamb span{display:block;width:20px;height:2px;background:#fff;border-radius:2px}
+.scrim{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:60}
+.side{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:85vw;background:#fff;z-index:70;transform:translateX(-105%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:4px 0 20px rgba(0,0,0,.18)}
+.side.open{transform:none}
+.shead{display:flex;align-items:center;gap:10px;padding:16px;background:linear-gradient(120deg,#0b4f9c,#257de0);color:#fff;font-size:17px}
+.side nav{display:flex;flex-direction:column;gap:4px;padding:12px;background:none;border:none;overflow:auto;flex:1}
+.side nav button{height:auto;min-height:48px;text-align:left;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--tx);white-space:normal;padding:8px 12px;border-radius:10px}
+.side nav button.on{background:#e3effc;color:#0b4f9c;box-shadow:inset 4px 0 0 #257de0}
+.side .ic,.ptitle .ic{font-size:18px;width:24px;text-align:center}
+.prep.sp{padding:12px 16px;border-top:1px solid var(--grid);color:var(--tx2);font-size:14px}
+.ptitle{max-width:1320px;margin:14px auto 0;padding:0 16px;font-size:18px;font-weight:700;color:#0b4f9c;display:flex;align-items:center;gap:8px}
+main{padding-top:10px}
+.card{border-radius:12px;box-shadow:0 1px 3px rgba(16,40,80,.06),0 4px 14px rgba(16,40,80,.05);border-color:#e3e8ef}
+.kpi{border-top:4px solid #257de0}
+.kpi[data-k="pen"]{border-top-color:#dc3c3d}.kpi[data-k="p30"]{border-top-color:#f18a59}.kpi[data-k="rel"]{border-top-color:#0aac23}.kpi[data-k="dup"]{border-top-color:#fbb315}
+.btn{border-radius:10px}
+.lgwrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px;background:linear-gradient(160deg,#0b4f9c 0,#257de0 45%,#eef4fc 45.1%)}
+.lghero{color:#fff;text-align:center;padding:40px 0 22px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lghero h1{font-size:26px;color:#fff}.lgsub{opacity:.9;font-size:14px}
+.login{margin:0 auto;width:100%;max-width:400px;padding:22px;box-shadow:0 10px 30px rgba(11,79,156,.2)}
+.btn.big{height:48px;font-size:16px}
+footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
+.kt .st3{position:sticky;left:216px;background:#fff;z-index:1;min-width:120px;max-width:160px;white-space:normal;box-shadow:1px 0 0 var(--grid)}
+.kt .st2{width:170px;min-width:170px;max-width:170px;box-shadow:none}
+.kt th.st3{z-index:3;background:#f4f6f9}
+.kt tr.krel td.st1,.kt tr.krel td.st2,.kt tr.krel td.st3{background:var(--okbg)}
+@media(max-width:600px){header.top{position:static}.kt .st3{min-width:90px!important;max-width:110px!important}.hbtn .btn{padding:0 8px;font-size:12px;height:34px}.logo.sm{display:none}header.top h1{font-size:17px}.prep.hp{font-size:14px}.kt .st2{width:130px;min-width:130px;max-width:130px}.kt .st3{left:176px;min-width:100px}}
 #print{display:none}
 @media print{
  body>*:not(#print){display:none!important}
@@ -123,7 +165,7 @@ const daysSince=dd=>{const i=dToIso(dd);if(!i)return null;return Math.floor((tod
 /* ---------- language ---------- */
 let LANG=localStorage.getItem('kj-lang')||'en';
 const D={
- dash:['Dashboard','ડેશબોર્ડ'],letters:['Master Prayojana Office','માસ્ટર પ્રયોજના કચેરી'],kjl:['KJ List','KJ યાદી'],reports:['Reports','રિપોર્ટ'],admin:['Settings','સેટિંગ'],
+ dash:['Dashboard FY 2025-26 & 2026-27','ડેશબોર્ડ FY 2025-26 & 2026-27'],letters:['Master Prayojana Office','માસ્ટર પ્રયોજના કચેરી'],kjl:['LIST FY 2025-26 & 2026-27','યાદી FY 2025-26 & 2026-27'],reports:['Reports','રિપોર્ટ'],admin:['Settings','સેટિંગ'],
  title:['Kutir Jyot Dashboard','કુટીર જ્યોત ડેશબોર્ડ'],asOn:['Data as on','માહિતી તા.'],login:['Login','લોગીન'],
  pending:['Pending release','રીલીઝ બાકી'],p30:['Pending > 30 days','૩૦ દિવસથી વધુ બાકી'],released:['Released','રીલીઝ થયેલ'],total:['Total beneficiaries','કુલ લાભાર્થી'],
  sdn:['SDN','પેટા વિભાગ'],fy:['FY','નાણાકીય વર્ષ'],status:['Status','સ્થિતિ'],month:['Release month','રીલીઝ માસ'],search:['Search SR no, name or village','SR નં., નામ કે ગામ શોધો'],
@@ -192,14 +234,18 @@ async function boot(){
  if(!isDiv())F.sdn=me.sdn_gu;
  shell();loadData();
 }
+const PREP='Prepared by- Mayur Rathava (JE Tech) Bodeli Division';
+const BOLT='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#fbb315" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
 function showLogin(msg){
  const opts=[['DIV','Bodeli Division (all SDN)'],['BODELI','Bodeli SDN'],['CHHOTAUDEPUR','Chhotaudepur SDN'],['TEJGADH','Tejgadh SDN'],['KAWANT','Kawant SDN'],['NASWADI','Naswadi SDN'],['PAVIJETPUR','Pavi Jetpur SDN']];
- $('#app').innerHTML=`<div class="login card">
- <div class="brand">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1>
+ $('#app').innerHTML=`<div class="lgwrap"><div class="lghero"><div class="logo">${BOLT}</div><div class="brand2">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1><div class="lgsub">કુટીર જ્યોત યોજના · Division & SDN progress</div></div>
+ <div class="login card">
+ <h2 style="font-size:18px">Login</h2>
  <label>Office<select id="lgO">${opts.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>
  <label>Password<input id="lgP" type="password" autocomplete="current-password"></label>
- <button class="btn" id="lgB">Login</button><div id="lgM" class="note" style="color:#b3261e">${esc(msg||'')}</div>
- <div class="note">Forgot password? Contact Division office.</div></div>`;
+ <button class="btn big" id="lgB">Login</button><div id="lgM" class="note" style="color:#b3261e">${esc(msg||'')}</div>
+ <div class="note">Forgot password? Contact Division office.</div></div>
+ <footer class="prep">${PREP}</footer></div>`;
  const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;
  const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
   const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+'@kj-bodeli.in',password:$('#lgP').value});
@@ -208,12 +254,22 @@ function showLogin(msg){
  $('#lgB').onclick=go;$('#lgP').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 
-/* ---------- shell ---------- */
+/* ---------- shell (header + side bar menu) ---------- */
+const ICO={dash:'📊',kjl:'📋',letters:'🗂️',reports:'📑',admin:'⚙️'};
 function shell(){
- $('#app').innerHTML=`<header><div class="hrow"><div style="flex:1;min-width:200px"><div class="brand">MGVCL · BODELI DIVISION</div>
- <h1 id="hT"></h1><div class="sub" id="hS"></div></div>
- <div style="display:flex;gap:6px"><button class="btn g s" id="lgL">ગુજરાતી / EN</button><button class="btn g s" id="lgOut"></button></div></div></header>
- <nav id="nav"></nav><main id="main"></main>`;
+ $('#app').innerHTML=`<header class="top"><div class="hrow">
+ <button class="hamb" id="mnu" aria-label="Menu"><span></span><span></span><span></span></button>
+ <div class="logo sm">${BOLT}</div>
+ <div style="flex:1;min-width:0"><div class="brand2">MGVCL · BODELI DIVISION</div><h1 id="hT"></h1><div class="hsub" id="hS"></div></div>
+ <div class="hbtn"><button class="btn w s" id="lgL">ગુજરાતી / EN</button><button class="btn w s" id="lgOut"></button></div></div>
+ <div class="prep hp">${PREP}</div></header>
+ <div class="scrim hidden" id="scrim"></div>
+ <aside class="side" id="side"><div class="shead"><div class="logo sm">${BOLT}</div><b>Kutir Jyot</b></div><nav id="nav"></nav><div class="prep sp">${PREP}</div></aside>
+ <div class="ptitle" id="pT"></div><main id="main"></main>`;
+ const close=()=>{$('#side').classList.remove('open');$('#scrim').classList.add('hidden')};
+ $('#mnu').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.remove('hidden')};
+ $('#scrim').onclick=close;
+ $('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;shown=60;close();render();window.scrollTo(0,0)}};
  $('#lgL').onclick=()=>{LANG=LANG==='gu'?'en':'gu';localStorage.setItem('kj-lang',LANG);render()};
  $('#lgOut').onclick=async()=>{await sb.auth.signOut();me=null;showLogin()};
 }
@@ -221,9 +277,9 @@ function render(){
  $('#hT').textContent=T('title');
  $('#hS').textContent=`${T('asOn')} ${todayD} · ${T('login')}: ${isDiv()?'Division (All SDN)':me.name+' SDN'}`;
  $('#lgOut').textContent=T('logout');
- const tabs=[['dash',T('dash')],['letters',T('letters')],['kjl',T('kjl')],['reports',T('reports')],['admin',T('admin')]];
- $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${view===k?'on':''}" data-v="${k}">${l}</button>`).join('');
- $('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;shown=60;render()}};
+ const tabs=[['dash',T('dash')],['kjl',T('kjl')],['letters',T('letters')],['reports',T('reports')],['admin',T('admin')]];
+ $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${view===k?'on':''}" data-v="${k}"><span class="ic">${ICO[k]}</span>${esc(l)}</button>`).join('');
+ $('#pT').innerHTML=`<span class="ic">${ICO[view]}</span>${esc((tabs.find(t=>t[0]===view)||[])[1]||'')}`;
  ({dash:renderDash,letters:renderLetters,kjl:renderKjl,reports:renderReports,admin:renderAdmin})[view]();
 }
 
@@ -409,8 +465,8 @@ function renderLetters(){
  <label>${T('fy')}<select id="lF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
  <label>Search letter no, village<input id="lQ" type="search" value="${esc(LF.q)}"></label></div>
  <div class="fbar">${isDiv()?`<button class="btn" id="lAdd">+ New letter</button>`:''}<button class="btn g" id="lXl">${T('xl')}</button><span class="note">${fmt(rows.length)} letters</span></div>
- <div class="tw card" style="margin-top:10px"><table class="t mt"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>Proj. Admin off. outward no</th><th>Proj. Admin off. outward date</th><th>Division out no</th><th>Division out date</th><th class="r">Vill.</th><th class="r">Benef.</th><th>TDO letter</th><th>Taluka</th><th>Village list</th><th>Document</th><th>FY</th><th>Remarks</th><th class="r">Names</th><th></th></tr></thead>
- <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td class="r">${c.n?fmt(c.n):'—'}</td><td style="white-space:nowrap"><button class="btn s" data-wl="${esc(l.id)}" title="SDN forwarding letter (Word)">Letter</button>${isDiv()?` <button class="btn g s" data-e="${esc(l.id)}">Edit</button> <button class="btn g s" data-a="${esc(l.id)}">+ Names</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="16" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
+ <div class="tw card" style="margin-top:10px"><table class="t mt"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>Proj. Admin off. outward no</th><th>Proj. Admin off. outward date</th><th>Division out no</th><th>Division out date</th><th class="r">Vill.</th><th class="r">Benef.</th><th>TDO letter</th><th>Taluka</th><th>Village list</th><th>Document</th><th>FY</th><th>Remarks</th><th></th></tr></thead>
+ <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td style="white-space:nowrap"><button class="btn s" data-wl="${esc(l.id)}" title="SDN forwarding letter (Word)">Letter</button>${isDiv()?` <button class="btn g s" data-e="${esc(l.id)}">Edit</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="15" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
  <div class="fbar" id="mPg"><span class="note">${fmt(rows.length)} letters · page ${LP+1} of ${pages}</span><button class="btn g s" id="mPrev" ${LP?'':'disabled'}>‹ Prev</button><button class="btn g s" id="mNext" ${LP<pages-1?'':'disabled'}>Next ›</button></div>`;
  $('#lS').value=F.sdn;$('#lF').value=F.fy;
  $('#mPrev').onclick=()=>{LP--;renderLetters();$('#mPg').scrollIntoView({block:'end'})};$('#mNext').onclick=()=>{LP++;renderLetters();$('#mPg').scrollIntoView({block:'end'})};
@@ -460,7 +516,7 @@ function addNames(id){
 /* ---------- KJ List (beneficiary-wise, like old portal) ---------- */
 let KL={let:'',mon:'',q:'',page:0},UP=[];const KPG=100;
 const kMonIso=s=>{const k=monKey(s);return k||''};
-function klLetters(){return letters.filter(l=>!LX.includes(l.sdn)&&(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn))}
+function klLetters(){return letters.filter(l=>['2025-26','2026-27'].includes(lFy(l))&&!LX.includes(l.sdn)&&(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn))}
 function klBen(){const ids=new Set(klLetters().map(l=>l.id));return benBase().filter(b=>ids.has(b.letter_id))}
 function klRows(){const q=KL.q.toLowerCase();return klBen().filter(b=>(!KL.let||b.letter_id===KL.let)&&(!KL.mon||b.data.rep_month===KL.mon)&&(!q||[b.data.name,b.data.village,b.data.eurja,b.data.consumer].join(' ').toLowerCase().includes(q)))
  .sort((a,b)=>String(a.letter_id).localeCompare(String(b.letter_id))||num(a.n)-num(b.n))}
@@ -479,11 +535,7 @@ function renderKjl(){
  const offs=[...new Set(ben.map(b=>b.sdn))].sort();
  const S=offs.map(g=>{const B=ben.filter(b=>b.sdn===g);const r=B.filter(b=>b.rel).length;return[g,lets.filter(l=>l.sdn===g&&cnt[l.id]).reduce((s,l)=>s+num(l.data.ben),0),B.length,r,B.length-r,KL.mon?B.filter(b=>b.rel&&b.data.rep_month===KL.mon).length:null]});
  const tt=S.reduce((t,r)=>[0,t[1]+r[1],t[2]+r[2],t[3]+r[3],t[4]+r[4],t[5]+(r[5]||0)],[0,0,0,0,0,0]);
- $('#main').innerHTML=`<div class="kpis kp5">${[[lets.filter(l=>cnt[l.id]).length,'Letters with names'],[totBen,'Beneficiaries as per letters'],[ben.length,'Names in list'],[rel,'Connections released'],[ben.length-rel,'Pending in list']].map(([v,l])=>`<div class="card kpi" style="cursor:default;min-height:80px"><span class="l">${l}</span><span class="v">${fmt(v)}</span></div>`).join('')}</div>
- <div class="card" style="margin-top:12px"><h2>${T('sdnSum')}</h2><div class="tw"><table class="t"><thead><tr><th>${T('sdn')}</th><th class="r">Benef. as per letters</th><th class="r">Names in list</th><th class="r">Released</th><th class="r">Pending</th><th class="r">Released in ${esc(KL.mon||'month')}</th></tr></thead>
- <tbody>${S.map(r=>`<tr><td>${esc(sdnLbl(r[0]))}</td><td class="r">${fmt(r[1])}</td><td class="r">${fmt(r[2])}</td><td class="r" style="color:var(--ok);font-weight:600">${fmt(r[3])}</td><td class="r" style="color:var(--warn);font-weight:600">${fmt(r[4])}</td><td class="r">${r[5]==null?'–':fmt(r[5])}</td></tr>`).join('')}</tbody>
- <tfoot><tr><td>Total</td><td class="r">${fmt(tt[1])}</td><td class="r">${fmt(tt[2])}</td><td class="r">${fmt(tt[3])}</td><td class="r">${fmt(tt[4])}</td><td class="r">${KL.mon?fmt(tt[5]):'–'}</td></tr></tfoot></table></div></div>
- <div class="filters kf">
+ $('#main').innerHTML=` <div class="filters kf">
  <label>${T('sdn')}<select id="kS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
  <label class="kwide">Letter (Division out no)<select id="kL"><option value="">All letters</option>${letOpts.map(l=>{const d=l.data;return`<option value="${esc(l.id)}">${esc(fyOf(d.out_date))} · ${esc(sdnLbl(l.sdn))} · Div ${esc(d.div_out_no||'-')} · ${esc(d.out_no)} · ${fmt(d.ben)} benef.${cnt[l.id]?' · '+cnt[l.id]+' listed':''}</option>`}).join('')}</select></label>
  <label>Reporting month<select id="kM"><option value="">${T('all')}</option>${mons.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
@@ -512,8 +564,8 @@ function renderKTable(){
  $('#kHead').innerHTML=L?`<div class="card khead"><div><span class="note">SDN</span><b>${esc(sdnLbl(L.sdn))}</b></div><div><span class="note">Taluka</span><b>${esc(L.data.taluka||'-')}</b></div><div><span class="note">Proj. Admin out no / date</span><b>${esc(L.data.out_no)} · ${esc(L.data.out_date||'')}</b></div><div><span class="note">Division out no / date</span><b>${L.data.div_out_no?esc(L.data.div_out_no)+' · '+esc(L.data.div_out_date||''):'<span style="color:var(--warn)">Not entered</span>'}</b></div><div><span class="note">Villages / beneficiaries</span><b>${esc(L.data.villages||'')} / ${esc(L.data.ben||'')} · ${esc(L.data.vlist||'')}</b></div></div>`:'';
  const all=klRows(),pages=Math.max(1,Math.ceil(all.length/KPG));KL.page=Math.max(0,Math.min(KL.page,pages-1));const off=KL.page*KPG,rows=all.slice(off,off+KPG);
  $('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
- $('#kT').innerHTML=`<thead><tr><th class="r st1">Sr</th><th class="st2">Name</th><th>Village</th>${L?'':'<th>SDN</th><th>Proj. Admin out no</th><th>Div letter no</th><th>Div out date</th>'}${FILL.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th></th></tr></thead><tbody>`+
- (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(b.data.name)}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td>${esc(b.data.village||'')}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
+ $('#kT').innerHTML=`<thead><tr><th class="r st1">Sr</th><th class="st2">Name</th><th class="st3">Village</th>${L?'':'<th>SDN</th><th>Proj. Admin out no</th><th>Div letter no</th><th>Div out date</th>'}${FILL.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th></th></tr></thead><tbody>`+
+ (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(b.data.name)}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td class="st3">${esc(b.data.village||'')}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
  :`<tr><td colspan="${FILL.length+8}" class="note" style="padding:16px">${KL.let?'No names for this letter yet.'+(isDiv()?' Use “+ Add beneficiaries”.':''):'No names for these filters. Change SDN, letter, month or search.'}</td></tr>`)+'</tbody>';
 }
 async function kSaveCell(e){const el=e.target.closest('[data-kb]');if(!el)return;const b=bens.find(x=>x.id===el.dataset.kb);if(!b)return;
