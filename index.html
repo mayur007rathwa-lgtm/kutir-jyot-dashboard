@@ -231,6 +231,8 @@ async function boot(){
  const{data:o}=await sb.from('offices').select('*').order('sort');offices=o||[];
  const{data:{session}}=await sb.auth.getSession();
  if(!session)return showLogin();
+ if(idleOver()){await sb.auth.signOut();return showLogin(IDLE_MSG)}
+ touchIdle(true);
  const{data:p,error:pe}=await sb.from('profiles').select('office').eq('user_id',session.user.id).maybeSingle();
  if(pe)return showLogin('Could not read office: '+pe.message);
  if(!p)return showLogin('This login has no office assigned.');
@@ -256,7 +258,7 @@ function showLogin(msg){
  const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
   const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+'@kj-bodeli.in',password:$('#lgP').value});
   $('#lgB').disabled=false;if(error){$('#lgM').textContent='Wrong password for this office. Please check and try again.';return}
-  localStorage.setItem('kj-last-office',c);boot()};
+  localStorage.setItem('kj-last-office',c);touchIdle(true);boot()};
  $('#lgB').onclick=go;$('#lgP').onkeydown=e=>{if(e.key==='Enter')go()};
  $('#lgE').onclick=()=>{const p=$('#lgP'),sh=p.type==='password';p.type=sh?'text':'password';$('#lgE').textContent=sh?'🙈':'👁';$('#lgE').setAttribute('aria-label',sh?'Hide password':'Show password');p.focus()};
 }
@@ -716,6 +718,15 @@ function renderAdmin(){
 }
 
 sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null}});
+/* ---------- auto logout after 15 minutes of no use ---------- */
+const IDLE_MS=15*60*1000,IDLE_MSG='Logged out after 15 minutes of no use. Please login again.';
+let idleT=0;
+const lastAct=()=>+localStorage.getItem('kj-last-act')||0;
+const idleOver=()=>{const l=lastAct();return l&&Date.now()-l>IDLE_MS};
+function touchIdle(force){const n=Date.now();if(force||n-idleT>15000){idleT=n;localStorage.setItem('kj-last-act',String(n))}}
+['pointerdown','keydown','scroll','touchstart','wheel','mousemove'].forEach(ev=>addEventListener(ev,()=>{if(me)touchIdle()},{passive:true,capture:true}));
+setInterval(async()=>{if(me&&idleOver()){me=null;document.querySelectorAll('.modal').forEach(m=>m.remove());await sb.auth.signOut();showLogin(IDLE_MSG)}},20000);
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&me&&idleOver()){me=null;await sb.auth.signOut();showLogin(IDLE_MSG)}});
 boot();
 </script>
 </body>
