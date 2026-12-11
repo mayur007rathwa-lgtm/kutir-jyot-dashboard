@@ -135,7 +135,7 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .pwd{position:relative;display:block}.pwd input{padding-right:52px}.eye{position:absolute;right:4px;top:4px;width:44px;height:36px;border:none;background:none;font-size:20px;cursor:pointer}
 .row2.one{grid-template-columns:1fr!important}
 .kt input:disabled,.kt select:disabled,.fgrid input:disabled,.fgrid select:disabled{background:#eef1f5;color:#333;border-color:#d5dbe3;cursor:not-allowed}
-footer.prep{font-size:16px;font-weight:600}
+.lgprep{font-size:16px;font-weight:600;color:#0b4f9c;text-align:center;padding-top:4px}
 #print{display:none}
 @media print{
  body>*:not(#print){display:none!important}
@@ -250,8 +250,8 @@ function showLogin(msg){
  <label>Office<select id="lgO">${opts.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>
  <label>Password<span class="pwd"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="eye" id="lgE" aria-label="Show password" title="Show / hide password">👁</button></span></label>
  <button class="btn big" id="lgB">Login</button><div id="lgM" class="note" style="color:#b3261e">${esc(msg||'')}</div>
- <div class="note">Forgot password? Contact Division office.</div></div>
- <footer class="prep">${PREP}</footer></div>`;
+ <div class="prep lgprep">${PREP}</div>
+ <div class="note">Forgot password? Contact Division office.</div></div></div>`;
  const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;
  const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
   const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+'@kj-bodeli.in',password:$('#lgP').value});
