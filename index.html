@@ -202,7 +202,7 @@ function derive(){
   const ref=b.L.div_out_date||b.L.out_date;b.age=daysSince(ref);
   const rm=String(d.remark||'');b.dup=rm.includes('ડુપ્લીકેટ');b.ver=rm.includes('ખરાઈ');
   b.st=b.rel?'rel':(b.age!=null&&b.age>30?'p30':'pen');
-  b.q=[d.name,d.village,d.eurja,d.consumer,d.mobile,b.L.div_out_no,b.L.out_no].join(' ').toLowerCase();
+  b.q=[d.name,d.village,d.eurja,d.consumer,d.mobile,b.L.div_out_no,b.L.out_no].join(' ').toLowerCase();b.sk=null;
  }
  /* possible duplicates: same name + village in another letter; the newer letter's row is flagged (old row stays clean) */
  const nk=v=>String(v||'').replace(/\(.*?\)/g,'').replace(/[\s.]+/g,'').replace(/ભાઇ/g,'ભાઈ');const G={};
@@ -211,11 +211,17 @@ function derive(){
   g.sort((a,c)=>(dToIso(a.L.div_out_date||a.L.out_date)||'9').localeCompare(dToIso(c.L.div_out_date||c.L.out_date)||'9')||num(a.L.sr)-num(c.L.sr));
   g.slice(1).forEach(b=>{if(b.letter_id!==g[0].letter_id){b.dupOf=g[0];if(!b.dup)b.pdup=true}})}
 }
+/* search: every word of the search must be found (any order); spelling-tolerant, Gujarati or English */
+const wSk=w=>/[\u0A80-\u0AFF]/.test(w)?skFin(guSk(w.replace(/(ભાઈ|ભાઇ|બેન|બહેન)$/,''))):skFin(enSk(w.replace(/(bhai|bhaai|ben|behen)$/i,'')));
+function qMatch(b,q){const t=b.q;const ws=String(q).toLowerCase().split(/\s+/).filter(Boolean);
+ if(!b.sk)b.sk=[b.data.name,b.data.village].join(' ').split(/[\s(),]+/).filter(Boolean).map(wSk).filter(Boolean);
+ return ws.every(w=>{if(t.includes(w))return true;if(/^\d+$/.test(w))return false;const k=wSk(w);if(k.length<2)return false;
+  return b.sk.some(x=>x===k||(k.length>=3&&x.startsWith(k))||(k.length>=4&&simS(k,x)>=.75))})}
 const benBase=()=>bens.filter(b=>!b.deleted&&!LX.includes(b.sdn));
 function benFiltered(opt={}){
  return benBase().filter(b=>(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy)&&(opt.noMon||!F.mon||b.data.rep_month===F.mon)
   &&(opt.noStatus||!F.status||(F.status==='pen'?!b.rel:F.status==='p30'?b.st==='p30':F.status==='rel'?b.rel:F.status==='dup'?(b.dup||b.pdup):F.status==='ver'?b.ver:true))
-  &&(!F.q||b.q.includes(F.q.toLowerCase())));
+  &&(!F.q||qMatch(b,F.q)));
 }
 
 /* ---------- data load ---------- */
@@ -527,7 +533,7 @@ let KL={let:'',mon:'',q:'',page:0},UP=[];const KPG=100;
 const kMonIso=s=>{const k=monKey(s);return k||''};
 function klLetters(){return letters.filter(l=>['2025-26','2026-27'].includes(lFy(l))&&!LX.includes(l.sdn)&&(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn))}
 function klBen(){const ids=new Set(klLetters().map(l=>l.id));return benBase().filter(b=>ids.has(b.letter_id))}
-function klRows(){const q=KL.q.toLowerCase();return klBen().filter(b=>(!KL.let||b.letter_id===KL.let)&&(!KL.mon||b.data.rep_month===KL.mon)&&(!q||[b.data.name,b.data.village,b.data.eurja,b.data.consumer].join(' ').toLowerCase().includes(q)))
+function klRows(){const q=KL.q.toLowerCase();return klBen().filter(b=>(!KL.let||b.letter_id===KL.let)&&(!KL.mon||b.data.rep_month===KL.mon)&&(!q||qMatch(b,q)))
  .sort((a,b)=>String(a.letter_id).localeCompare(String(b.letter_id))||num(a.n)-num(b.n))}
 const isLocked=(d,k)=>!isDiv()&&d[k]!=null&&String(d[k]).trim()!=='';
 function kCell(b,[k,,t]){const v=b.data[k];const a=`data-kb="${esc(b.id)}" data-k="${k}" data-t="${k==='rep_month'?'m':t}"${isLocked(b.data,k)?' disabled title="Filled – locked for SDN. Contact Division for correction."':''}`;
@@ -615,14 +621,17 @@ function parseMis(rows,fname){const hi=rows.findIndex(r=>r&&r.some(c=>String(c??
   const mob=String(g('mob')).trim().split(/\s+/).filter(x=>/^\d{10}$/.test(x)&&x!=='9999999999').pop()||'';const rel=xDate(g('rel'));
   out.push({file:fname,sr:String(g('sr')).trim(),cons:String(g('cons')).trim(),name:String(g('name')).trim(),village:parts[parts.length-1]||'',mob,cat:String(g('cat')).trim(),ts:g('ts'),ht:g('ht'),lt:g('lt'),tc:String(g('tc')).trim(),fdr:String(g('fdr')).trim(),rel,mon:rel?monOfIso(dToIso(rel)):''})}
  return out}
-function matchUp(){const pool=klBen().map(b=>({b,T:guToks(b.data.name),V:skFin(guSk(vilBase(b.data.village)))}));const taken={};
+/* surname = first word; match uses given name + father's name inside the same village */
+const splitSur=T=>T.length>=2?[T[0],T.slice(1)]:['',T];
+function matchUp(){const pool=klBen().map(b=>{const[S,G]=splitSur(guToks(b.data.name));return{b,S,G,V:skFin(guSk(vilBase(b.data.village)))}});const taken={};
  const bySr={};for(const b of benBase())if(b.data.eurja)bySr[String(b.data.eurja).trim()]=b.id;
  for(const u of UP){const A=enToks(u.name),V=skFin(enSk(u.village));
-  const sc=pool.map(p=>{const n=nameScore(A,p.T),v=simS(V,p.V);return{id:p.b.id,n,v,t:n*.75+v*.25}}).sort((a,b)=>b.t-a.t).slice(0,5);
+  const[AS,AG]=splitSur(A);
+  const sc=pool.map(p=>{const n=nameScore(AG,p.G),v=simS(V,p.V),sn=(AS&&p.S)?simS(AS,p.S):1;return{id:p.b.id,n,v,sn,t:n*.65+v*.25+sn*.1}}).sort((a,b)=>b.t-a.t).slice(0,5);
   u.cands=sc;const best=sc[0];
   if(bySr[u.sr]){u.status='done';u.pick=bySr[u.sr];continue}
-  if(best&&best.n>=.85&&best.v>=.7&&(!sc[1]||best.t-sc[1].t>=.04)){u.status='ok';u.pick=best.id}
-  else if(best&&best.n>=.7&&best.v>=.5){u.status='chk';u.pick=best.id}else{u.status='no';u.pick=''}
+  if(best&&best.n>=.8&&best.v>=.7&&best.sn>=.5&&(!sc[1]||best.t-sc[1].t>=.04)){u.status='ok';u.pick=best.id}
+  else if(best&&best.n>=.65&&best.v>=.5){u.status='chk';u.pick=best.id}else{u.status='no';u.pick=''}
   if(u.pick&&u.status!=='done'){if(taken[u.pick])u.status='chk';taken[u.pick]=1}}}
 const UPST={ok:['મેચ થયેલ','ok'],chk:['ચકાસો','w'],no:['KJ List માં મળેલ નથી','b'],done:['પહેલેથી ભરેલ','']};
 async function kUpload(e){const fs=[...e.target.files];if(!fs.length)return;UP=[];
