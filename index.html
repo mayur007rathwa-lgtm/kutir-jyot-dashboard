@@ -192,6 +192,8 @@ const MF=[['sr','SR','n'],['sdn','SDN','sdn'],['out_no','Proj. Admin outward no'
 const isDiv=()=>me&&me.is_division;
 const sdnEn=gu=>{const o=offices.find(x=>x.name_gu===gu);return o?o.name_en:gu};
 const sdnLbl=gu=>LANG==='gu'?gu:sdnEn(gu);
+const nmOf=d=>(LANG==='en'&&d&&d.name_en)?d.name_en:((d&&d.name)||'');
+const vlOf=d=>(LANG==='en'&&d&&d.village_en)?d.village_en:((d&&d.village)||'');
 
 function derive(){
  LMAP=Object.fromEntries(letters.map(l=>[l.id,l]));
@@ -202,7 +204,7 @@ function derive(){
   const ref=b.L.div_out_date||b.L.out_date;b.age=daysSince(ref);
   const rm=String(d.remark||'');b.dup=rm.includes('ડુપ્લીકેટ');b.ver=rm.includes('ખરાઈ');
   b.st=b.rel?'rel':(b.age!=null&&b.age>30?'p30':'pen');
-  b.q=[d.name,d.village,d.eurja,d.consumer,d.mobile,b.L.div_out_no,b.L.out_no].join(' ').toLowerCase();b.sk=null;
+  b.q=[d.name,d.village,d.name_en,d.village_en,d.eurja,d.consumer,d.mobile,b.L.div_out_no,b.L.out_no].join(' ').toLowerCase();b.sk=null;
  }
  /* possible duplicates: same name + village in another letter; the newer letter's row is flagged (old row stays clean) */
  const nk=v=>String(v||'').replace(/\(.*?\)/g,'').replace(/[\s.]+/g,'').replace(/ભાઇ/g,'ભાઈ');const G={};
@@ -214,7 +216,7 @@ function derive(){
 /* search: every word of the search must be found (any order); spelling-tolerant, Gujarati or English */
 const wSk=w=>/[\u0A80-\u0AFF]/.test(w)?skFin(guSk(w.replace(/(ભાઈ|ભાઇ|બેન|બહેન)$/,''))):skFin(enSk(w.replace(/(bhai|bhaai|ben|behen)$/i,'')));
 function qMatch(b,q){const t=b.q;const ws=String(q).toLowerCase().split(/\s+/).filter(Boolean);
- if(!b.sk)b.sk=[b.data.name,b.data.village].join(' ').split(/[\s(),]+/).filter(Boolean).map(wSk).filter(Boolean);
+ if(!b.sk)b.sk=[b.data.name,b.data.village,b.data.name_en,b.data.village_en].join(' ').split(/[\s(),]+/).filter(Boolean).map(wSk).filter(Boolean);
  return ws.every(w=>{if(t.includes(w))return true;if(/^\d+$/.test(w))return false;const k=wSk(w);if(k.length<2)return false;
   return b.sk.some(x=>x===k||(k.length>=3&&x.startsWith(k))||(k.length>=4&&simS(k,x)>=.75))})}
 const benBase=()=>bens.filter(b=>!b.deleted&&!LX.includes(b.sdn));
@@ -361,8 +363,8 @@ function renderDashBody(){
  <div class="note">"${T('letterBen')}" = beneficiary count written in letters whose names are entered.</div></div>
  <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>${T('benList')} (${fmt(list.length)})</h2>
  <div style="display:flex;gap:8px"><button class="btn s" id="dXl">${T('xl')}</button><button class="btn g s" id="dPdf">${T('pdf')}</button></div></div>
- <div class="list">${list.length?list.slice(0,shown).map(b=>`<button class="rec" data-b="${esc(b.id)}"><div class="top"><div class="nm">${esc(b.data.name)}</div>${stBadge(b)}</div>
- <div class="mt">${esc(b.data.village||'')} · ${esc(sdnLbl(b.sdn))} · Div letter ${esc(b.L.div_out_no||b.L.out_no||'-')}${b.L.div_out_date?' · D-'+esc(ddmmyy(b.L.div_out_date)):''}${b.data.eurja?' · SR '+esc(b.data.eurja):''}</div>${b.dup?`<div class="mt" style="color:#7a5600">⚠ ${T('dup')}</div>`:''}${b.pdup?`<div class="mt" style="color:#7a5600">⚠ Possible duplicate: same name & village in Div letter ${esc(b.dupOf.L.div_out_no||b.dupOf.L.out_no||b.dupOf.letter_id)} (Sr ${esc(b.dupOf.n)})</div>`:''}${b.ver?`<div class="mt" style="color:#7a5600">⚠ ${T('verify')}</div>`:''}</button>`).join(''):`<div class="card">${T('noData')}</div>`}</div>
+ <div class="list">${list.length?list.slice(0,shown).map(b=>`<button class="rec" data-b="${esc(b.id)}"><div class="top"><div class="nm">${esc(nmOf(b.data))}</div>${stBadge(b)}</div>
+ <div class="mt">${esc(vlOf(b.data))} · ${esc(sdnLbl(b.sdn))} · Div letter ${esc(b.L.div_out_no||b.L.out_no||'-')}${b.L.div_out_date?' · D-'+esc(ddmmyy(b.L.div_out_date)):''}${b.data.eurja?' · SR '+esc(b.data.eurja):''}</div>${b.dup?`<div class="mt" style="color:#7a5600">⚠ ${T('dup')}</div>`:''}${b.pdup?`<div class="mt" style="color:#7a5600">⚠ Possible duplicate: same name & village in Div letter ${esc(b.dupOf.L.div_out_no||b.dupOf.L.out_no||b.dupOf.letter_id)} (Sr ${esc(b.dupOf.n)})</div>`:''}${b.ver?`<div class="mt" style="color:#7a5600">⚠ ${T('verify')}</div>`:''}</button>`).join(''):`<div class="card">${T('noData')}</div>`}</div>
  ${list.length>shown?`<div style="text-align:center;margin-top:10px"><button class="btn g" id="dMore">${T('more')} (${fmt(list.length-shown)})</button></div>`:''}`;
  $('#dBody').querySelectorAll('.kpi').forEach(k=>k.onclick=()=>{F.status=F.status===k.dataset.k?'':k.dataset.k;shown=60;renderDash()});
  $('#dBody').querySelectorAll('.rec').forEach(r=>r.onclick=()=>openBen(r.dataset.b));
@@ -385,23 +387,23 @@ function readForm(box,defs){const o={};for(const[k,,t]of defs){const el=box.quer
 function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="mbox">${html}</div>`;document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};return m}
 function openBen(id){
  const b=bens.find(x=>x.id===id);if(!b)return;const d=b.data;
- const m=modal(`<div style="display:flex;justify-content:space-between;gap:8px"><div><h2>${esc(d.name)}</h2><div class="sub">${esc(d.village||'')} · ${esc(sdnLbl(b.sdn))} · ${esc(b.id)}</div></div>${stBadge(b)}</div>
+ const m=modal(`<div style="display:flex;justify-content:space-between;gap:8px"><div><h2>${esc(nmOf(d))}</h2><div class="sub">${esc(vlOf(d))} · ${esc(sdnLbl(b.sdn))} · ${esc(b.id)}</div></div>${stBadge(b)}</div>
  <div class="lock">Letter: Div out ${esc(b.L.div_out_no||'-')} dt ${esc(b.L.div_out_date||'-')} · Proj. Admin ${esc(b.L.out_no||'-')} dt ${esc(b.L.out_date||'-')}${isDiv()?'':'<br>🔒 Name, village and letter are locked for SDN login. Contact Division for correction.'}</div>
- <div class="fgrid" id="bF">${isDiv()?field('name','Name','t',d.name)+field('village','Village','t',d.village):''}${FILL.map(([k,l,t])=>field(k,l,t,d[k],isLocked(d,k))).join('')}</div>
+ <div class="fgrid" id="bF">${isDiv()?field('name','Name','t',d.name)+field('village','Village','t',d.village)+field('name_en','Name (English)','t',d.name_en)+field('village_en','Village (English)','t',d.village_en):''}${FILL.map(([k,l,t])=>field(k,l,t,d[k],isLocked(d,k))).join('')}</div>
  <div class="note" id="bMsg"></div>
  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">${isDiv()?`<button class="btn g" id="bDel" style="color:#b3261e;border-color:#b3261e">Remove name</button>`:''}<button class="btn g" id="bX">${T('close')}</button><button class="btn" id="bS">Save details</button></div>`);
  m.querySelector('#bX').onclick=()=>m.remove();
  m.querySelector('#bS').onclick=async()=>{
-  const defs=[...(isDiv()?[['name','','t'],['village','','t']]:[]),...FILL];const ch=readForm(m.querySelector('#bF'),defs);
+  const defs=[...(isDiv()?[['name','','t'],['village','','t'],['name_en','','t'],['village_en','','t']]:[]),...FILL];const ch=readForm(m.querySelector('#bF'),defs);
   if(ch.rep_month&&!monKey(ch.rep_month)){m.querySelector('#bMsg').textContent='Reporting month should be like Dec-26.';return}
   if(ch.mobile&&!/^\d{10}$/.test(String(ch.mobile))){m.querySelector('#bMsg').textContent='Mobile no. should have 10 digits.';return}
   if(ch.rel_date&&!ch.rep_month){const i=dToIso(ch.rel_date);ch.rep_month=monOfIso(i)}
   const nd={...d,...ch,updated:new Date().toISOString()};
   m.querySelector('#bS').disabled=true;
-  const{error}=await sb.from('beneficiaries').update({data:nd}).eq('id',b.id);
+  const{data:rw,error}=await sb.from('beneficiaries').update({data:nd}).eq('id',b.id).select('data').maybeSingle();
   m.querySelector('#bS').disabled=false;
   if(error){m.querySelector('#bMsg').textContent='Not saved: '+error.message;return}
-  b.data=nd;derive();m.remove();toast('Saved: '+(nd.name||b.id));render();
+  b.data=(rw&&rw.data)||nd;derive();m.remove();toast('Saved: '+(nd.name||b.id));render();
  };
  if(m.querySelector('#bDel'))m.querySelector('#bDel').onclick=async()=>{
   if(!confirm('Remove this name from KJ List? It stays in the database as removed.'))return;
@@ -416,12 +418,12 @@ function saveXlsx(name,head,rows,sheet){
 }
 const RH=['SR NO','SDN','E URJA SR NO','NAME','VILLAGE','TALUKA','PROJ. ADMIN OFF. OUTWARD NO','PROJ. ADMIN OFF. OUTWARD DATE','DIVISION OUT NO','DIVISION OUT DATE','Document Status','Document Letter No.','Document Letter Date','Arrears Status','Arrears Amt.','MOBILE NO.','GAMTAL','PHYSICAL SURVEY CAT','HT Line','LT Line','TC','TS AMOUNT','FEEDER','FDR CATEGORY (AG/JGY)','Release Date','Meter No','Consumer No','DIV REPORTING MONTH','REMARK','STATUS','PENDING DAYS'];
 function exportRelease(list,tag){
- const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,d.name,d.village,L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age].map(v=>v??'')});
+ const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,nmOf(d),vlOf(d),L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age].map(v=>v??'')});
  saveXlsx(`${tag} ${isDiv()?(F.sdn?sdnEn(F.sdn):'DIVISION'):me.name} ${todayD}.xlsx`,RH,rows,'RELEASE CONNECTION');
 }
 function printList(list,title){
  $('#print').innerHTML=`<h3>MGVCL Bodeli Division · ${esc(title||'Kutir Jyot beneficiary list')} · ${esc(isDiv()?(F.sdn?sdnEn(F.sdn):'All SDN'):me.name)} · Data as on ${todayD}</h3>
- <table><thead><tr><th>#</th><th>Name</th><th>Village</th><th>SDN</th><th>Div letter</th><th>E-Urja SR</th><th>Release date</th><th>Status</th></tr></thead><tbody>${list.map((b,i)=>`<tr><td>${i+1}</td><td>${esc(b.data.name)}</td><td>${esc(b.data.village)}</td><td>${esc(sdnEn(b.sdn))}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.data.eurja||'')}</td><td>${esc(b.data.rel_date||'')}</td><td>${b.rel?'Released':'Pending '+(b.age??'')+' days'}</td></tr>`).join('')}</tbody></table>`;
+ <table><thead><tr><th>#</th><th>Name</th><th>Village</th><th>SDN</th><th>Div letter</th><th>E-Urja SR</th><th>Release date</th><th>Status</th></tr></thead><tbody>${list.map((b,i)=>`<tr><td>${i+1}</td><td>${esc(nmOf(b.data))}</td><td>${esc(vlOf(b.data))}</td><td>${esc(sdnEn(b.sdn))}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.data.eurja||'')}</td><td>${esc(b.data.rel_date||'')}</td><td>${b.rel?'Released':'Pending '+(b.age??'')+' days'}</td></tr>`).join('')}</tbody></table>`;
  window.print();
 }
 
@@ -581,7 +583,7 @@ function renderKTable(){
  const all=klRows(),pages=Math.max(1,Math.ceil(all.length/KPG));KL.page=Math.max(0,Math.min(KL.page,pages-1));const off=KL.page*KPG,rows=all.slice(off,off+KPG);
  $('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
  $('#kT').innerHTML=`<thead><tr><th class="r st1">Sr</th><th class="st2">Name</th><th class="st3">Village</th>${L?'':'<th>SDN</th><th>Proj. Admin out no</th><th>Div letter no</th><th>Div out date</th>'}${FILL.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th></th></tr></thead><tbody>`+
- (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(b.data.name)}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td class="st3">${esc(b.data.village||'')}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
+ (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(nmOf(b.data))}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td class="st3">${esc(vlOf(b.data))}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
  :`<tr><td colspan="${FILL.length+8}" class="note" style="padding:16px">${KL.let?'No names for this letter yet.'+(isDiv()?' Use “+ Add beneficiaries”.':''):'No names for these filters. Change SDN, letter, month or search.'}</td></tr>`)+'</tbody>';
 }
 async function kSaveCell(e){const el=e.target.closest('[data-kb]');if(!el)return;const b=bens.find(x=>x.id===el.dataset.kb);if(!b)return;
@@ -640,7 +642,7 @@ async function kUpload(e){const fs=[...e.target.files];if(!fs.length)return;UP=[
  if(!UP.length){toast('No data rows found in the sheet');return}
  matchUp();renderUp()}
 function renderUp(){const box=$('#kUp');box.classList.remove('hidden');const cnt=k=>UP.filter(u=>u.status===k).length;
- const lab=id=>{const b=bens.find(x=>x.id===id);if(!b)return id;return`${b.data.name} · ${b.data.village||''} · Div ${b.L.div_out_no||b.letter_id} #${b.n}`};
+ const lab=id=>{const b=bens.find(x=>x.id===id);if(!b)return id;return`${nmOf(b.data)} · ${vlOf(b.data)} · Div ${b.L.div_out_no||b.letter_id} #${b.n}`};
  box.innerHTML=`<div class="card" style="margin-top:10px"><h2>Release MIS Upload – result</h2>
  <p class="note">e-Urja નામ અને ગામ પરથી KJ List માં શોધેલ છે. ✔ કરેલ rows જ Save થશે. "ચકાસો" વાળી rows માં KJ List નું નામ જોઈ ખરું હોય તો ✔ કરો અથવા યાદીમાંથી બીજું નામ પસંદ કરો.</p>
  <div class="kpis kp5" style="margin-top:8px">${[[UP.length,'Rows in sheet'],[cnt('ok'),'મેચ થયેલ'],[cnt('chk'),'ચકાસો'],[cnt('no'),'મળેલ નથી'],[cnt('done'),'પહેલેથી ભરેલ']].map(([v,l])=>`<div class="card kpi" style="cursor:default;min-height:70px"><span class="l">${l}</span><span class="v">${fmt(v)}</span></div>`).join('')}</div>
@@ -653,7 +655,7 @@ function renderUp(){const box=$('#kUp');box.classList.remove('hidden');const cnt
   if(e.target.id==='upAll')box.querySelectorAll('[data-uc]:not(:disabled)').forEach(c=>{c.checked=e.target.checked&&!!UP[+c.dataset.uc].pick})};
  box.onclick=async e=>{const id=e.target.id;
   if(id==='upC'){box.classList.add('hidden');return}
-  if(id==='upX'){saveXlsx(`RELEASE MIS MATCH ${todayD}.xlsx`,['Sr','FILE','STATUS','SR NUMBER','CONSUMER NO','NAME (e-Urja)','VILLAGE (e-Urja)','RELEASE DATE','KJ LIST NAME','KJ LIST VILLAGE','KJ LIST ROW','SCORE %'],UP.map((u,i)=>{const b=(bens.find(x=>x.id===u.pick)||{data:{}}).data;const x=u.cands.find(c=>c.id===u.pick);return[i+1,u.file,UPST[u.status][0],u.sr,u.cons,u.name,u.village,u.rel,b.name||'',b.village||'',u.pick||'',x?Math.round(x.t*100):'']}),'MATCH');return}
+  if(id==='upX'){saveXlsx(`RELEASE MIS MATCH ${todayD}.xlsx`,['Sr','FILE','STATUS','SR NUMBER','CONSUMER NO','NAME (e-Urja)','VILLAGE (e-Urja)','RELEASE DATE','KJ LIST NAME','KJ LIST VILLAGE','KJ LIST ROW','SCORE %'],UP.map((u,i)=>{const b=(bens.find(x=>x.id===u.pick)||{data:{}}).data;const x=u.cands.find(c=>c.id===u.pick);return[i+1,u.file,UPST[u.status][0],u.sr,u.cons,u.name,u.village,u.rel,nmOf(b),vlOf(b),u.pick||'',x?Math.round(x.t*100):'']}),'MATCH');return}
   if(id==='upOk')box.querySelectorAll('[data-uc]:not(:disabled)').forEach(c=>{const u=UP[+c.dataset.uc];c.checked=u.status==='ok'&&!!u.pick});
   if(id!=='upSave'&&id!=='upOk')return;
   const sel=[...box.querySelectorAll('[data-uc]:checked')].map(c=>UP[+c.dataset.uc]).filter(u=>u.pick&&u.status!=='done');
