@@ -196,7 +196,7 @@ const nmOf=d=>(LANG==='en'&&d&&d.name_en)?d.name_en:((d&&d.name)||'');
 const vlOf=d=>(LANG==='en'&&d&&d.village_en)?d.village_en:((d&&d.village)||'');
 
 function derive(){
- LMAP=Object.fromEntries(letters.map(l=>[l.id,l]));
+ LMAP=Object.fromEntries(letters.map(l=>[l.id,l]));for(const l of letters)l._q=null;
  for(const b of bens){
   const L=LMAP[b.letter_id]||{data:{}};const d=b.data;
   b.L=L.data||{};b.fy=fyOf(b.L.out_date);
@@ -429,9 +429,12 @@ function printList(list,title){
 
 /* ---------- letters ---------- */
 let LF={q:''};
+function lqMatch(l){const ws=LF.q.toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return true;
+ if(!l._q){const vs=new Set();for(const b of bens)if(b.letter_id===l.id&&!b.deleted){if(b.data.village_en)vs.add(b.data.village_en);if(b.data.village)vs.add(b.data.village)}l._q=(JSON.stringify(l.data)+' '+l.sdn+' '+sdnEn(l.sdn)+' '+[...vs].join(' ')).toLowerCase()}
+ return ws.every(w=>l._q.includes(w))}
 function letterRows(){
  const cnt={};for(const b of benBase()){const c=cnt[b.letter_id]||(cnt[b.letter_id]={n:0,r:0});c.n++;if(b.rel)c.r++}
- return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn)&&(!F.fy||lFy(l)===F.fy)&&(!LF.q||JSON.stringify(l.data).toLowerCase().includes(LF.q.toLowerCase())))
+ return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn)&&(!F.fy||lFy(l)===F.fy)&&lqMatch(l))
   .map(l=>({l,c:cnt[l.id]||{n:0,r:0}})).sort((a,b)=>num(b.l.data.sr)-num(a.l.data.sr));
 }
 let LP=0;const MPG=20;
@@ -489,7 +492,7 @@ function renderLetters(){
  $('#mPrev').onclick=()=>{LP--;renderLetters();$('#mPg').scrollIntoView({block:'end'})};$('#mNext').onclick=()=>{LP++;renderLetters();$('#mPg').scrollIntoView({block:'end'})};
  $('#main').querySelectorAll('[data-ps]').forEach(c=>c.onclick=()=>{if(isDiv())F.sdn=c.dataset.ps;F.fy=c.dataset.pf;LP=0;renderLetters();$('#lQ').scrollIntoView({behavior:'smooth',block:'center'})});
  $('#lS').onchange=()=>{F.sdn=$('#lS').value;LP=0;renderLetters()};$('#lF').onchange=()=>{F.fy=$('#lF').value;LP=0;renderLetters()};
- let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{LF.q=$('#lQ').value.trim();LP=0;renderLetters();$('#lQ').focus()},400)};
+ let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const el=$('#lQ'),pos=el.selectionStart;LF.q=el.value;LP=0;renderLetters();const n=$('#lQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}},400)};
  $('#lXl').onclick=()=>saveXlsx(`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'MASTER PRAYOJANA');
  if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
  $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
