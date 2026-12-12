@@ -130,6 +130,7 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .kt .st3{position:sticky;left:216px;background:#fff;z-index:1;min-width:120px;max-width:160px;white-space:normal;box-shadow:1px 0 0 var(--grid)}
 .kt .st2{width:170px;min-width:170px;max-width:170px;box-shadow:none}
 .kt th.st3{z-index:3;background:#f4f6f9}
+.clrw{display:flex;align-items:flex-end}.btn.clr{width:100%;min-height:44px;background:#fff;color:#dc3c3d;border:2px solid #dc3c3d;font-weight:700}.btn.clr:disabled{color:#9c9c9c;border-color:#d0d0d0;background:#f4f4f4;cursor:default}
 .vsel{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border:1px solid #c9c9c9;border-radius:8px;background:#fff;font:inherit;font-size:16px;color:var(--tx);text-align:left;cursor:pointer}.vsel span{color:#666;font-size:12px}.cfl .pv{cursor:pointer}
 .cfb{border:1px solid var(--grid);background:#fff;border-radius:6px;min-width:30px;height:30px;margin-left:4px;cursor:pointer;font-size:12px;color:#666;vertical-align:middle}.cfb.on{background:#257de0;color:#fff;border-color:#257de0}
 .cfl{max-height:46vh;overflow:auto;border:1px solid var(--grid);border-radius:8px;margin:8px 0}.cfl label{display:flex!important;flex-direction:row!important;justify-content:flex-start;text-align:left;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #f0f0f0;font-size:14px;min-height:40px;margin:0;font-weight:400}.cfl input[type=checkbox]{width:20px;height:20px;flex:none}.cfl .cfm{background:#f4f6f9;font-weight:600}.cfl .cfd{padding-left:34px}.cfl .tg{margin-left:auto;border:0;background:none;font-size:16px;min-width:36px;min-height:36px;cursor:pointer}
@@ -190,7 +191,7 @@ const T=k=>(D[k]||[k,k])[LANG==='gu'?1:0];
 /* ---------- state ---------- */
 let IMSG='',me=null,offices=[],letters=[],bens=[],LMAP={},F={sdn:'',fy:'',status:'',mon:'',vil:'',q:''},view='dash',shown=60;
 const LX=['કોસીન્દ્રા'];
-const FILL=[['eurja','E URJA SR NO','t'],['consumer','Consumer No','t'],['rel_date','Release Date','d'],['rep_month','Div reporting month (e.g. Dec-26)','t'],['mobile','Mobile No.','t'],['doc_status','Document Status','s:|OK|Incomplete|Letter write for Document'],['doc_letter_no','Document Letter No.','t'],['doc_letter_date','Document Letter Date','d'],['arrears','Arrears Status','s:|No Arrears|Arrears Pending'],['arrears_amt','Arrears Amt.','n'],['gamtal','Gamtal','t'],['survey_cat','Physical survey cat','s:|A|B|C|D'],['ht','HT Line','n'],['lt','LT Line','n'],['tc','TC','t'],['ts','TS Amount','n'],['feeder','Feeder','t'],['fdr_cat','FDR Category','s:|JGY|AG'],['meter','Meter No','t'],['remark','Remark','t']];
+const FILL=[['eurja','E URJA SR NO','t'],['consumer','Consumer No','t'],['rel_date','Release Date','d'],['rep_month','Div reporting month (e.g. Dec-26)','t'],['mobile','Mobile No.','t'],['doc_status','Current Status','s:|Documents OK|Documents Pending|Documents incomplete|Arrears pending|Letter write for Documents/Arrears etc..|Already Connection Exist|Applicant not agree for AG Feeder'],['doc_letter_no','Letter No.','t'],['doc_letter_date','Letter Date','d'],['arrears_amt','Arrears Amt.','n'],['gamtal','Gamtal','s:|Gamtal|Out side Gamtal'],['survey_cat','Physical survey cat','s:|A|B|C|D'],['ht','HT Line','n'],['lt','LT Line','n'],['tc','TC','t'],['ts','TS Amount','n'],['feeder','Feeder','t'],['fdr_cat','FDR Category','s:|JGY|AG'],['meter','Meter No','t'],['remark','Remark','t']];
 const MF=[['sr','SR','n'],['sdn','SDN','sdn'],['out_no','Proj. Admin outward no','t'],['out_date','Proj. Admin outward date','d'],['div_out_no','Division out no','t'],['div_out_date','Division out date','d'],['villages','Villages (count)','n'],['ben','Beneficiary (as per letter)','n'],['tdo','TDO letter no','t'],['taluka','Taluka','t'],['doc','Document','s:|ડોકયુમેંટ સાથે|ડોકયુમેંટ વગર|ડોકયુમેંટ સાથે/ડોકયુમેંટ વગર'],['vlist','Village list','w'],['remarks','Remarks','w']];
 const isDiv=()=>me&&me.is_division;
 const sdnEn=gu=>{const o=offices.find(x=>x.name_gu===gu);return o?o.name_en:gu};
@@ -249,8 +250,8 @@ async function boot(){
  if(!p)return showLogin('This login has no office assigned.');
  const off=offices.find(x=>x.code===p.office)||{};
  me={uid:session.user.id,office:p.office,is_division:!!off.is_division,sdn_gu:off.is_division?'':off.name_gu,name:off.name_en};
- F={sdn:'',fy:'',status:'',mon:'',q:''};view='dash';shown=60;
- if(!isDiv())F.sdn=me.sdn_gu;
+ F={sdn:'',fy:'',status:'',mon:'',vil:'',q:''};view='dash';shown=60;LF={q:'',sdn:'',fy:''};LP=0;KL={sdn:'',let:'',mon:'',vil:'',q:'',page:0,cf:{}};
+ if(!isDiv()){F.sdn=me.sdn_gu;LF.sdn=me.sdn_gu;KL.sdn=me.sdn_gu}
  shell();loadData();
 }
 const PREP='Prepared by- Mayur Rathava (JE Tech) Bodeli Division';
@@ -324,7 +325,8 @@ function filterBar(){
  <label>${T('status')}<select id="fT">${st.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
  <label>${T('month')}<select id="fM"><option value="">${T('all')}</option>${mons.map(m=>`<option>${m}</option>`).join('')}</select></label>
  <label>Village${vilBtn('fV',F.vil,vilList(benBase().filter(b=>!F.sdn||b.sdn===F.sdn)))}</label>
- <label>${T('search')}<input id="fQ" type="search" value="${esc(F.q)}"></label></div>`;
+ <label>${T('search')}<input id="fQ" type="search" value="${esc(F.q)}"></label>
+ <div class="clrw"><button class="btn clr" id="clr" type="button">✕ Clear filters</button></div></div>`;
 }
 function bindFilters(){
  $('#fS').value=F.sdn;$('#fF').value=F.fy;$('#fT').value=F.status;$('#fM').value=F.mon;
@@ -344,8 +346,8 @@ function stBadge(b){
 }
 function renderDashBody(){
  const chips=[];if(F.sdn&&isDiv())chips.push(sdnLbl(F.sdn));if(F.fy)chips.push('FY '+F.fy);if(F.status)chips.push($('#fT').selectedOptions[0].text);if(F.mon)chips.push(F.mon);if(F.vil)chips.push(vlOf({village:F.vil,village_en:(bens.find(b=>b.data.village===F.vil&&b.data.village_en)||{data:{}}).data.village_en}));if(F.q)chips.push('"'+F.q+'"');
- $('#chips').innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')+(chips.length?`<a href="#" id="clr">${T('clear')}</a>`:'');
- if($('#clr'))$('#clr').onclick=e=>{e.preventDefault();F={sdn:isDiv()?'':me.sdn_gu,fy:'',status:'',mon:'',vil:'',q:''};renderDash()};
+ $('#chips').innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')+'';
+ $('#clr').disabled=!chips.length;$('#clr').onclick=()=>{F={sdn:isDiv()?'':me.sdn_gu,fy:'',status:'',mon:'',vil:'',q:''};shown=60;renderDash()};
  const all=benFiltered({noStatus:true}),list=benFiltered();
  const pen=all.filter(b=>!b.rel).length,p30=all.filter(b=>b.st==='p30').length,rel=all.filter(b=>b.rel).length,tot=all.length;
  const pct=tot?Math.round(rel*100/tot):0;const dupR=all.filter(b=>b.dup).length,dupP=all.filter(b=>b.pdup).length;
@@ -388,13 +390,14 @@ function renderDashBody(){
 }
 
 /* ---------- beneficiary edit ---------- */
+function sOpts(t,v){const o=t.slice(2).split('|');v=String(v??'');if(v&&!o.includes(v))o.push(v);return o}
 function field(k,l,t,v,ro){
  v=v??'';const dis=ro?'disabled':'';
  if(t==='d')return`<label>${esc(l)}<input type="date" data-f="${k}" value="${esc(dToIso(v))}" ${dis}></label>`;
  if(t==='n')return`<label>${esc(l)}<input type="number" step="any" inputmode="decimal" data-f="${k}" value="${esc(v)}" ${dis}></label>`;
  if(t==='w')return`<label style="grid-column:1/-1">${esc(l)}<textarea rows="3" data-f="${k}" ${dis}>${esc(v)}</textarea></label>`;
  if(t==='sdn')return`<label>${esc(l)}<select data-f="${k}" ${dis}>${offices.filter(o=>!o.is_division).map(o=>`<option value="${esc(o.name_gu)}" ${o.name_gu===v?'selected':''}>${esc(o.name_en)} (${esc(o.name_gu)})</option>`).join('')}<option value="${esc(v)}" ${offices.some(o=>o.name_gu===v)?'':'selected'}>${esc(v)}</option></select></label>`;
- if(t.startsWith('s:'))return`<label>${esc(l)}<select data-f="${k}" ${dis}>${t.slice(2).split('|').map(o=>`<option value="${esc(o)}" ${o===String(v)?'selected':''}>${esc(o||'—')}</option>`).join('')}</select></label>`;
+ if(t.startsWith('s:'))return`<label>${esc(l)}<select data-f="${k}" ${dis}>${sOpts(t,v).map(o=>`<option value="${esc(o)}" ${o===String(v)?'selected':''}>${esc(o||'—')}</option>`).join('')}</select></label>`;
  return`<label>${esc(l)}<input data-f="${k}" value="${esc(v)}" ${dis}></label>`;
 }
 function readForm(box,defs){const o={};for(const[k,,t]of defs){const el=box.querySelector(`[data-f="${k}"]`);if(!el||el.disabled)continue;let v=el.value.trim();if(t==='d')v=isoToD(v);if(t==='n')v=v===''?'':Number(v);o[k]=v}return o}
@@ -430,10 +433,26 @@ function saveXlsx(name,head,rows,sheet){
  const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map((h,c)=>({wch:Math.min(45,Math.max(8,...[h,...rows.map(r=>r[c])].map(v=>String(v??'').length+2)))}));
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(sheet||'Sheet1').slice(0,31));XLSX.writeFile(wb,name);
 }
-const RH=['SR NO','SDN','E URJA SR NO','NAME','VILLAGE','TALUKA','PROJ. ADMIN OFF. OUTWARD NO','PROJ. ADMIN OFF. OUTWARD DATE','DIVISION OUT NO','DIVISION OUT DATE','Document Status','Document Letter No.','Document Letter Date','Arrears Status','Arrears Amt.','MOBILE NO.','GAMTAL','PHYSICAL SURVEY CAT','HT Line','LT Line','TC','TS AMOUNT','FEEDER','FDR CATEGORY (AG/JGY)','Release Date','Meter No','Consumer No','DIV REPORTING MONTH','REMARK','STATUS','PENDING DAYS'];
+const RH=['SR NO','SDN','E URJA SR NO','NAME','VILLAGE','TALUKA','PROJ. ADMIN OFF. OUTWARD NO','PROJ. ADMIN OFF. OUTWARD DATE','DIVISION OUT NO','DIVISION OUT DATE','CURRENT STATUS','LETTER NO.','LETTER DATE','Arrears Amt.','MOBILE NO.','GAMTAL','PHYSICAL SURVEY CAT','HT Line','LT Line','TC','TS AMOUNT','FEEDER','FDR CATEGORY (AG/JGY)','Release Date','Meter No','Consumer No','DIV REPORTING MONTH','REMARK','STATUS','PENDING DAYS'];
 function exportRelease(list,tag){
- const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,nmOf(d),vlOf(d),L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age].map(v=>v??'')});
- saveXlsx(`${tag} ${isDiv()?(F.sdn?sdnEn(F.sdn):'DIVISION'):me.name} ${todayD}.xlsx`,RH,rows,'RELEASE CONNECTION');
+ const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,nmOf(d),vlOf(d),L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age].map(v=>v??'')});
+ const fn=`${tag} ${isDiv()?(F.sdn?sdnEn(F.sdn):'DIVISION'):me.name} ${todayD}.xlsx`;
+ if(isDiv())saveXlsx(fn,RH,rows,'RELEASE CONNECTION');else saveLocked(fn,RH,rows,'RELEASE CONNECTION',[1,2,4,5,6,7,8,9,10]);
+}
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+u));document.head.appendChild(s)});
+async function saveLocked(name,head,rows,sheet,lockCols){const LK=new Set(lockCols);
+ try{if(!window.ExcelJS)await loadJs('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+ const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(String(sheet).slice(0,31),{views:[{state:'frozen',xSplit:5,ySplit:1}]});
+ ws.addRow(head);rows.forEach(r=>ws.addRow(r));
+ ws.columns.forEach((c,ci)=>{c.width=Math.min(45,Math.max(8,...[head[ci],...rows.map(r=>r[ci])].map(v=>String(v??'').length+2)))});
+ const grey={type:'pattern',pattern:'solid',fgColor:{argb:'FFE7E7E7'}};
+ ws.getRow(1).eachCell(c=>{c.font={bold:true};c.fill=grey});
+ for(let r=2;r<=rows.length+1;r++){const row=ws.getRow(r);for(let c=1;c<=head.length;c++){const cell=row.getCell(c);if(LK.has(c))cell.fill=grey;else cell.protection={locked:false}}}
+ for(let r=rows.length+2;r<=rows.length+200;r++)for(let c=1;c<=head.length;c++)if(!LK.has(c))ws.getRow(r).getCell(c).protection={locked:false};
+ await ws.protect('kjBodeli#lock',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true});
+ ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
+ const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ toast('Downloaded. Grey columns (SR, SDN, name, village, taluka, letter no/date) are locked.')}catch(e){toast('Excel not made: '+e.message)}
 }
 function printList(list,title){
  $('#print').innerHTML=`<h3>MGVCL Bodeli Division · ${esc(title||'Kutir Jyot beneficiary list')} · ${esc(isDiv()?(F.sdn?sdnEn(F.sdn):'All SDN'):me.name)} · Data as on ${todayD}</h3>
@@ -442,13 +461,13 @@ function printList(list,title){
 }
 
 /* ---------- letters ---------- */
-let LF={q:''};
+let LF={q:'',sdn:'',fy:''};
 function lqMatch(l){const ws=LF.q.toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return true;
  if(!l._q){const vs=new Set();for(const b of bens)if(b.letter_id===l.id&&!b.deleted){if(b.data.village_en)vs.add(b.data.village_en);if(b.data.village)vs.add(b.data.village)}l._q=(JSON.stringify(l.data)+' '+l.sdn+' '+sdnEn(l.sdn)+' '+[...vs].join(' ')).toLowerCase()}
  return ws.every(w=>l._q.includes(w))}
 function letterRows(){
  const cnt={};for(const b of benBase()){const c=cnt[b.letter_id]||(cnt[b.letter_id]={n:0,r:0});c.n++;if(b.rel)c.r++}
- return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn)&&(!F.fy||lFy(l)===F.fy)&&lqMatch(l))
+ return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!LF.sdn||l.sdn===LF.sdn)&&(!LF.fy||lFy(l)===LF.fy)&&lqMatch(l))
   .map(l=>({l,c:cnt[l.id]||{n:0,r:0}})).sort((a,b)=>num(b.l.data.sr)-num(a.l.data.sr));
 }
 let LP=0;const MPG=20;
@@ -497,15 +516,17 @@ function renderLetters(){
  $('#main').innerHTML=masterPivot()+`<div class="filters">
  <label>${T('sdn')}<select id="lS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
  <label>${T('fy')}<select id="lF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
- <label>Search letter no, village<input id="lQ" type="search" value="${esc(LF.q)}"></label></div>
+ <label>Search letter no, village<input id="lQ" type="search" value="${esc(LF.q)}"></label>
+ <div class="clrw"><button class="btn clr" id="lClr" type="button" ${LF.q||LF.fy||(isDiv()&&LF.sdn)?'':'disabled'}>✕ Clear filters</button></div></div>
  <div class="fbar">${isDiv()?`<button class="btn" id="lAdd">+ New letter</button>`:''}<button class="btn g" id="lXl">${T('xl')}</button><span class="note">${fmt(rows.length)} letters</span></div>
  <div class="tw card" style="margin-top:10px"><table class="t mt"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>Proj. Admin off. outward no</th><th>Proj. Admin off. outward date</th><th>Division out no</th><th>Division out date</th><th class="r">Vill.</th><th class="r">Benef.</th><th>TDO letter</th><th>Taluka</th><th>Village list</th><th>Document</th><th>FY</th><th>Remarks</th><th></th></tr></thead>
  <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td style="white-space:nowrap"><button class="btn s" data-wl="${esc(l.id)}" title="SDN forwarding letter (Word)">Letter</button>${isDiv()?` <button class="btn g s" data-e="${esc(l.id)}">Edit</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="15" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
  <div class="fbar" id="mPg"><span class="note">${fmt(rows.length)} letters · page ${LP+1} of ${pages}</span><button class="btn g s" id="mPrev" ${LP?'':'disabled'}>‹ Prev</button><button class="btn g s" id="mNext" ${LP<pages-1?'':'disabled'}>Next ›</button></div>`;
- $('#lS').value=F.sdn;$('#lF').value=F.fy;
+ $('#lS').value=LF.sdn;$('#lF').value=LF.fy;
  $('#mPrev').onclick=()=>{LP--;renderLetters();$('#mPg').scrollIntoView({block:'end'})};$('#mNext').onclick=()=>{LP++;renderLetters();$('#mPg').scrollIntoView({block:'end'})};
- $('#main').querySelectorAll('[data-ps]').forEach(c=>c.onclick=()=>{if(isDiv())F.sdn=c.dataset.ps;F.fy=c.dataset.pf;LP=0;renderLetters();$('#lQ').scrollIntoView({behavior:'smooth',block:'center'})});
- $('#lS').onchange=()=>{F.sdn=$('#lS').value;LP=0;renderLetters()};$('#lF').onchange=()=>{F.fy=$('#lF').value;LP=0;renderLetters()};
+ $('#main').querySelectorAll('[data-ps]').forEach(c=>c.onclick=()=>{if(isDiv())LF.sdn=c.dataset.ps;LF.fy=c.dataset.pf;LP=0;renderLetters();$('#lQ').scrollIntoView({behavior:'smooth',block:'center'})});
+ $('#lS').onchange=()=>{LF.sdn=$('#lS').value;LP=0;renderLetters()};$('#lF').onchange=()=>{LF.fy=$('#lF').value;LP=0;renderLetters()};
+ if($('#lClr'))$('#lClr').onclick=()=>{LF={q:'',sdn:isDiv()?'':me.sdn_gu,fy:''};LP=0;renderLetters()};
  let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const el=$('#lQ'),pos=el.selectionStart;LF.q=el.value;LP=0;renderLetters();const n=$('#lQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}},400)};
  $('#lXl').onclick=()=>saveXlsx(`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'MASTER PRAYOJANA');
  if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
@@ -548,9 +569,9 @@ function addNames(id){
 
 /* ---------- reports ---------- */
 /* ---------- KJ List (beneficiary-wise, like old portal) ---------- */
-let KL={let:'',mon:'',vil:'',q:'',page:0,cf:{}},UP=[];const KPG=100;
+let KL={sdn:'',let:'',mon:'',vil:'',q:'',page:0,cf:{}},UP=[];const KPG=100;
 const kMonIso=s=>{const k=monKey(s);return k||''};
-function klLetters(){return letters.filter(l=>['2025-26','2026-27'].includes(lFy(l))&&!LX.includes(l.sdn)&&(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn))}
+function klLetters(){return letters.filter(l=>['2025-26','2026-27'].includes(lFy(l))&&!LX.includes(l.sdn)&&(isDiv()||l.sdn===me.sdn_gu)&&(!KL.sdn||l.sdn===KL.sdn))}
 function klBen(){const ids=new Set(klLetters().map(l=>l.id));return benBase().filter(b=>ids.has(b.letter_id))}
 const KCOLS=()=>[['name','Name'],['village','Village'],['sdn','SDN'],['out_no','Proj. Admin out no'],['out_date','Proj. Admin out date','d'],['div_out_no','Div letter no'],['div_out_date','Div out date','d'],...FILL.map(([k,l,t])=>[k,l,t==='d'?'d':''])];
 function cVal(b,k){if(k==='name')return nmOf(b.data);if(k==='village')return vlOf(b.data);if(k==='sdn')return sdnLbl(b.sdn);if(['out_no','out_date','div_out_no','div_out_date'].includes(k))return String(b.L[k]??'').trim();return String(b.data[k]??'').trim()}
@@ -561,7 +582,7 @@ function klRows(){return klPre(null)
 const isLocked=(d,k)=>!isDiv()&&d[k]!=null&&String(d[k]).trim()!=='';
 function kCell(b,[k,,t]){const v=b.data[k];const a=`data-kb="${esc(b.id)}" data-k="${k}" data-t="${k==='rep_month'?'m':t}"${isLocked(b.data,k)?' disabled title="Filled – locked for SDN. Contact Division for correction."':''}`;
  if(k==='rep_month')return`<input ${a} type="month" value="${esc(kMonIso(v))}">`;
- if(t.startsWith('s:'))return`<select ${a}>${t.slice(2).split('|').map(o=>`<option value="${esc(o)}" ${String(v??'')===o?'selected':''}>${esc(o||'—')}</option>`).join('')}</select>`;
+ if(t.startsWith('s:'))return`<select ${a}>${sOpts(t,v).map(o=>`<option value="${esc(o)}" ${String(v??'')===o?'selected':''}>${esc(o||'—')}</option>`).join('')}</select>`;
  if(t==='d')return`<input ${a} type="date" value="${esc(dToIso(v))}">`;
  return`<input ${a} ${t==='n'?'type="number" step="any" inputmode="decimal" class="nn"':''} value="${esc(v??'')}">`}
 function renderKjl(){
@@ -576,18 +597,20 @@ function renderKjl(){
  const tt=S.reduce((t,r)=>[0,t[1]+r[1],t[2]+r[2],t[3]+r[3],t[4]+r[4],t[5]+(r[5]||0)],[0,0,0,0,0,0]);
  $('#main').innerHTML=` <div class="filters kf">
  <label>${T('sdn')}<select id="kS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
- <label class="kwide">Letter (Division out no)<select id="kL"><option value="">All letters</option>${letOpts.map(l=>{const d=l.data;return`<option value="${esc(l.id)}">${esc(fyOf(d.out_date))} · ${esc(sdnLbl(l.sdn))} · Div ${esc(d.div_out_no||'-')} · ${esc(d.out_no)} · ${fmt(d.ben)} benef.${cnt[l.id]?' · '+cnt[l.id]+' listed':''}</option>`}).join('')}</select></label>
+ <label class="kwide">Letter (Division out no)<select id="kL"><option value="">All letters</option>${letOpts.map(l=>{const d=l.data;return`<option value="${esc(l.id)}">${esc(fyOf(d.out_date))} · ${esc(sdnLbl(l.sdn))} · Div ${esc(d.div_out_no||'-')}${d.div_out_date?' dt '+esc(d.div_out_date):''} · ${esc(d.out_no)} · ${fmt(d.ben)} benef.${cnt[l.id]?' · '+cnt[l.id]+' listed':''}</option>`}).join('')}</select></label>
  <label>Reporting month<select id="kM"><option value="">${T('all')}</option>${mons.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
  <label>Village${vilBtn('kV',KL.vil,vilList(klBen().filter(b=>!KL.let||b.letter_id===KL.let)))}</label>
- <label>Search name, village, SR no<input id="kQ" type="search" value="${esc(KL.q)}"></label></div>
+ <label>Search name, village, SR no<input id="kQ" type="search" value="${esc(KL.q)}"></label>
+ <div class="clrw"><button class="btn clr" id="kClr" type="button">✕ Clear filters</button></div></div>
  <div class="fbar">${isDiv()?'<button class="btn g" id="kAdd">+ Add beneficiaries</button>':''}<button class="btn" id="kUpB">⬆ Release MIS Upload</button><input type="file" id="kUpF" accept=".xlsx,.xls" multiple hidden><button class="btn g" id="kXl">Export Release Connection (Excel)</button></div>
  <div id="kHead"></div><div id="kUp" class="hidden"></div>
  <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey); contact Division for correction.</p>
  <div class="kbox"><table class="t kt" id="kT"></table></div><div class="fbar" id="kPg"></div>`;
  if(KL.vil&&!ben.some(b=>b.data.village===KL.vil))KL.vil='';
- $('#kS').value=F.sdn;$('#kL').value=KL.let;$('#kM').value=KL.mon;
+ $('#kS').value=KL.sdn;
+ $('#kClr').onclick=()=>{KL={sdn:isDiv()?'':me.sdn_gu,let:'',mon:'',vil:'',q:'',page:0,cf:{}};renderKjl()};$('#kL').value=KL.let;$('#kM').value=KL.mon;
  $('#kV').onclick=()=>pickVil(vilList(klBen().filter(b=>!KL.let||b.letter_id===KL.let)),KL.vil,v=>{KL.vil=v;KL.page=0;renderKjl()});
- $('#kS').onchange=()=>{F.sdn=$('#kS').value;KL.let='';KL.vil='';KL.cf={};KL.page=0;renderKjl()};
+ $('#kS').onchange=()=>{KL.sdn=$('#kS').value;KL.let='';KL.vil='';KL.cf={};KL.page=0;renderKjl()};
  $('#kL').onchange=()=>{KL.let=$('#kL').value;KL.vil='';KL.cf={};KL.page=0;renderKjl()};
  $('#kM').onchange=()=>{KL.mon=$('#kM').value;KL.page=0;renderKjl()};
  let tm;$('#kQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{KL.q=$('#kQ').value.trim();KL.page=0;renderKTable()},300)};
@@ -642,7 +665,7 @@ function renderKTable(){
  const L=KL.let?LMAP[KL.let]:null;
  $('#kHead').innerHTML=L?`<div class="card khead"><div><span class="note">SDN</span><b>${esc(sdnLbl(L.sdn))}</b></div><div><span class="note">Taluka</span><b>${esc(L.data.taluka||'-')}</b></div><div><span class="note">Proj. Admin out no / date</span><b>${esc(L.data.out_no)} · ${esc(L.data.out_date||'')}</b></div><div><span class="note">Division out no / date</span><b>${L.data.div_out_no?esc(L.data.div_out_no)+' · '+esc(L.data.div_out_date||''):'<span style="color:var(--warn)">Not entered</span>'}</b></div><div><span class="note">Villages / beneficiaries</span><b>${esc(L.data.villages||'')} / ${esc(L.data.ben||'')} · ${esc(L.data.vlist||'')}</b></div></div>`:'';
  const all=klRows(),pages=Math.max(1,Math.ceil(all.length/KPG));KL.page=Math.max(0,Math.min(KL.page,pages-1));const off=KL.page*KPG,rows=all.slice(off,off+KPG);
- const ncf=Object.keys(KL.cf).length;$('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${ncf?`<button class="btn g s" id="kCfX">✕ Clear column filters (${ncf})</button>`:''}${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
+ const ncf=Object.keys(KL.cf).length;if($('#kClr'))$('#kClr').disabled=!(ncf||KL.let||KL.mon||KL.vil||KL.q||(isDiv()&&KL.sdn));$('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${ncf?`<button class="btn g s" id="kCfX">✕ Clear column filters (${ncf})</button>`:''}${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
  const H=(k,l,c='')=>`<th class="${c}">${esc(l)}<button class="cfb${KL.cf[k]?' on':''}" data-cf="${k}" aria-label="Filter ${esc(l)}">${KL.cf[k]?'▼':'▾'}</button></th>`;
  $('#kT').innerHTML=`<thead><tr><th class="r st1">Sr</th>${H('name','Name','st2')}${H('village','Village','st3')}${L?'':H('sdn','SDN')+H('out_no','Proj. Admin out no')+H('out_date','Proj. Admin out date')+H('div_out_no','Div letter no')+H('div_out_date','Div out date')}${FILL.map(f=>H(f[0],f[1])).join('')}<th></th></tr></thead><tbody>`+
  (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(nmOf(b.data))}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td class="st3">${esc(vlOf(b.data))}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.out_date||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
