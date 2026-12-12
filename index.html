@@ -130,6 +130,9 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .kt .st3{position:sticky;left:216px;background:#fff;z-index:1;min-width:120px;max-width:160px;white-space:normal;box-shadow:1px 0 0 var(--grid)}
 .kt .st2{width:170px;min-width:170px;max-width:170px;box-shadow:none}
 .kt th.st3{z-index:3;background:#f4f6f9}
+.vsel{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border:1px solid #c9c9c9;border-radius:8px;background:#fff;font:inherit;font-size:16px;color:var(--tx);text-align:left;cursor:pointer}.vsel span{color:#666;font-size:12px}.cfl .pv{cursor:pointer}
+.cfb{border:1px solid var(--grid);background:#fff;border-radius:6px;min-width:30px;height:30px;margin-left:4px;cursor:pointer;font-size:12px;color:#666;vertical-align:middle}.cfb.on{background:#257de0;color:#fff;border-color:#257de0}
+.cfl{max-height:46vh;overflow:auto;border:1px solid var(--grid);border-radius:8px;margin:8px 0}.cfl label{display:flex!important;flex-direction:row!important;justify-content:flex-start;text-align:left;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #f0f0f0;font-size:14px;min-height:40px;margin:0;font-weight:400}.cfl input[type=checkbox]{width:20px;height:20px;flex:none}.cfl .cfm{background:#f4f6f9;font-weight:600}.cfl .cfd{padding-left:34px}.cfl .tg{margin-left:auto;border:0;background:none;font-size:16px;min-width:36px;min-height:36px;cursor:pointer}
 .kt tr.krel td.st1,.kt tr.krel td.st2,.kt tr.krel td.st3{background:var(--okbg)}
 @media(max-width:600px){header.top{position:static}.kt .st3{min-width:90px!important;max-width:110px!important}.hbtn .btn{padding:0 8px;font-size:12px;height:34px}.logo.sm{display:none}header.top h1{font-size:17px}.prep.hp{font-size:14px}.kt .st2{width:130px;min-width:130px;max-width:130px}.kt .st3{left:176px;min-width:100px}}
 .pwd{position:relative;display:block}.pwd input{padding-right:52px}.eye{position:absolute;right:4px;top:4px;width:44px;height:36px;border:none;background:none;font-size:20px;cursor:pointer}
@@ -185,7 +188,7 @@ const D={
 const T=k=>(D[k]||[k,k])[LANG==='gu'?1:0];
 
 /* ---------- state ---------- */
-let IMSG='',me=null,offices=[],letters=[],bens=[],LMAP={},F={sdn:'',fy:'',status:'',mon:'',q:''},view='dash',shown=60;
+let IMSG='',me=null,offices=[],letters=[],bens=[],LMAP={},F={sdn:'',fy:'',status:'',mon:'',vil:'',q:''},view='dash',shown=60;
 const LX=['કોસીન્દ્રા'];
 const FILL=[['eurja','E URJA SR NO','t'],['consumer','Consumer No','t'],['rel_date','Release Date','d'],['rep_month','Div reporting month (e.g. Dec-26)','t'],['mobile','Mobile No.','t'],['doc_status','Document Status','s:|OK|Incomplete|Letter write for Document'],['doc_letter_no','Document Letter No.','t'],['doc_letter_date','Document Letter Date','d'],['arrears','Arrears Status','s:|No Arrears|Arrears Pending'],['arrears_amt','Arrears Amt.','n'],['gamtal','Gamtal','t'],['survey_cat','Physical survey cat','s:|A|B|C|D'],['ht','HT Line','n'],['lt','LT Line','n'],['tc','TC','t'],['ts','TS Amount','n'],['feeder','Feeder','t'],['fdr_cat','FDR Category','s:|JGY|AG'],['meter','Meter No','t'],['remark','Remark','t']];
 const MF=[['sr','SR','n'],['sdn','SDN','sdn'],['out_no','Proj. Admin outward no','t'],['out_date','Proj. Admin outward date','d'],['div_out_no','Division out no','t'],['div_out_date','Division out date','d'],['villages','Villages (count)','n'],['ben','Beneficiary (as per letter)','n'],['tdo','TDO letter no','t'],['taluka','Taluka','t'],['doc','Document','s:|ડોકયુમેંટ સાથે|ડોકયુમેંટ વગર|ડોકયુમેંટ સાથે/ડોકયુમેંટ વગર'],['vlist','Village list','w'],['remarks','Remarks','w']];
@@ -221,7 +224,7 @@ function qMatch(b,q){const t=b.q;const ws=String(q).toLowerCase().split(/\s+/).f
   return b.sk.some(x=>x===k||(k.length>=3&&x.startsWith(k))||(k.length>=4&&simS(k,x)>=.75))})}
 const benBase=()=>bens.filter(b=>!b.deleted&&!LX.includes(b.sdn));
 function benFiltered(opt={}){
- return benBase().filter(b=>(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy)&&(opt.noMon||!F.mon||b.data.rep_month===F.mon)
+ return benBase().filter(b=>(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy)&&(!F.vil||b.data.village===F.vil)&&(opt.noMon||!F.mon||b.data.rep_month===F.mon)
   &&(opt.noStatus||!F.status||(F.status==='pen'?!b.rel:F.status==='p30'?b.st==='p30':F.status==='rel'?b.rel:F.status==='dup'?(b.dup||b.pdup):F.status==='ver'?b.ver:true))
   &&(!F.q||qMatch(b,F.q)));
 }
@@ -287,7 +290,7 @@ function shell(){
  $('#mnu').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.remove('hidden')};
  $('#scrim').onclick=close;
  $('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;shown=60;close();render();window.scrollTo(0,0)}};
- $('#lgL').onclick=()=>{LANG=LANG==='gu'?'en':'gu';localStorage.setItem('kj-lang',LANG);render()};
+ $('#lgL').onclick=()=>{LANG=LANG==='gu'?'en':'gu';KL.cf={};localStorage.setItem('kj-lang',LANG);render()};
  $('#lgOut').onclick=async()=>{await sb.auth.signOut();me=null;showLogin()};
 }
 function render(){
@@ -301,6 +304,15 @@ function render(){
 }
 
 /* ---------- dashboard ---------- */
+function vilList(list){const m=new Map();for(const b of list){const v=b.data.village;if(!v)continue;const e=m.get(v);if(e){e.n++;if(e.l===v)e.l=vlOf(b.data)}else m.set(v,{v,l:vlOf(b.data),g:v,n:1})}return[...m.values()].sort((a,b)=>a.l.localeCompare(b.l))}
+function vilBtn(id,cur,list){const it=list.find(x=>x.v===cur);return`<button type="button" class="vsel" id="${id}">${esc(it?it.l:T('all'))}<span>▾</span></button>`}
+function pickVil(list,cur,cb){
+ const m=modal(`<h2>Select village</h2><input id="pvQ" type="search" placeholder="Search village (English or ગુજરાતી)" style="width:100%"><div class="cfl" id="pvL"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn g" id="pvX">${T('close')}</button></div>`);
+ const L=m.querySelector('#pvL'),Q=m.querySelector('#pvQ');
+ const draw=()=>{const q=Q.value.trim().toLowerCase();const vis=list.filter(x=>!q||x.l.toLowerCase().includes(q)||x.g.toLowerCase().includes(q));
+  L.innerHTML=(q?'':`<label class="cfm pv" data-pv=""><b>${T('all')}</b></label>`)+vis.map(x=>`<label class="pv${x.v===cur?' cfm':''}" data-pv="${esc(x.v)}">${esc(x.l)}${x.l!==x.g?` <span class="note">${esc(x.g)}</span>`:''} <span class="note" style="margin-left:auto">${x.n}</span></label>`).join('')||'<div class="note" style="padding:10px">No village matches this search.</div>'};
+ L.onclick=e=>{const r=e.target.closest('[data-pv]');if(!r)return;m.remove();cb(r.dataset.pv)};
+ Q.oninput=draw;m.querySelector('#pvX').onclick=()=>m.remove();draw();setTimeout(()=>Q.focus(),50)}
 function filterBar(){
  const sdns=[...new Set(benBase().map(b=>b.sdn))].filter(Boolean).sort();
  const fys=[...new Set(benBase().map(b=>b.fy))].filter(Boolean).sort().reverse();
@@ -311,11 +323,13 @@ function filterBar(){
  <label>${T('fy')}<select id="fF"><option value="">${T('all')}</option>${fys.map(f=>`<option>${f}</option>`).join('')}</select></label>
  <label>${T('status')}<select id="fT">${st.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label>
  <label>${T('month')}<select id="fM"><option value="">${T('all')}</option>${mons.map(m=>`<option>${m}</option>`).join('')}</select></label>
+ <label>Village${vilBtn('fV',F.vil,vilList(benBase().filter(b=>!F.sdn||b.sdn===F.sdn)))}</label>
  <label>${T('search')}<input id="fQ" type="search" value="${esc(F.q)}"></label></div>`;
 }
 function bindFilters(){
  $('#fS').value=F.sdn;$('#fF').value=F.fy;$('#fT').value=F.status;$('#fM').value=F.mon;
- const on=()=>{F.sdn=$('#fS').value;F.fy=$('#fF').value;F.status=$('#fT').value;F.mon=$('#fM').value;shown=60;renderDash()};
+ $('#fV').onclick=()=>pickVil(vilList(benBase().filter(b=>!F.sdn||b.sdn===F.sdn)),F.vil,v=>{F.vil=v;shown=60;renderDash()});
+ const on=e=>{const ns=$('#fS').value;if(ns!==F.sdn)F.vil='';F.sdn=ns;F.fy=$('#fF').value;F.status=$('#fT').value;F.mon=$('#fM').value;shown=60;renderDash()};
  ['#fS','#fF','#fT','#fM'].forEach(s=>$(s).onchange=on);
  let tm;$('#fQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{F.q=$('#fQ').value.trim();shown=60;renderDashBody()},250)};
 }
@@ -329,9 +343,9 @@ function stBadge(b){
  return b.age>30?`<span class="st b">● ${T('pending')} ${b.age} ${T('days')}</span>`:`<span class="st w">! ${T('pending')} ${b.age} ${T('days')}</span>`;
 }
 function renderDashBody(){
- const chips=[];if(F.sdn&&isDiv())chips.push(sdnLbl(F.sdn));if(F.fy)chips.push('FY '+F.fy);if(F.status)chips.push($('#fT').selectedOptions[0].text);if(F.mon)chips.push(F.mon);if(F.q)chips.push('"'+F.q+'"');
+ const chips=[];if(F.sdn&&isDiv())chips.push(sdnLbl(F.sdn));if(F.fy)chips.push('FY '+F.fy);if(F.status)chips.push($('#fT').selectedOptions[0].text);if(F.mon)chips.push(F.mon);if(F.vil)chips.push(vlOf({village:F.vil,village_en:(bens.find(b=>b.data.village===F.vil&&b.data.village_en)||{data:{}}).data.village_en}));if(F.q)chips.push('"'+F.q+'"');
  $('#chips').innerHTML=chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')+(chips.length?`<a href="#" id="clr">${T('clear')}</a>`:'');
- if($('#clr'))$('#clr').onclick=e=>{e.preventDefault();F={sdn:isDiv()?'':me.sdn_gu,fy:'',status:'',mon:'',q:''};renderDash()};
+ if($('#clr'))$('#clr').onclick=e=>{e.preventDefault();F={sdn:isDiv()?'':me.sdn_gu,fy:'',status:'',mon:'',vil:'',q:''};renderDash()};
  const all=benFiltered({noStatus:true}),list=benFiltered();
  const pen=all.filter(b=>!b.rel).length,p30=all.filter(b=>b.st==='p30').length,rel=all.filter(b=>b.rel).length,tot=all.length;
  const pct=tot?Math.round(rel*100/tot):0;const dupR=all.filter(b=>b.dup).length,dupP=all.filter(b=>b.pdup).length;
@@ -534,11 +548,15 @@ function addNames(id){
 
 /* ---------- reports ---------- */
 /* ---------- KJ List (beneficiary-wise, like old portal) ---------- */
-let KL={let:'',mon:'',q:'',page:0},UP=[];const KPG=100;
+let KL={let:'',mon:'',vil:'',q:'',page:0,cf:{}},UP=[];const KPG=100;
 const kMonIso=s=>{const k=monKey(s);return k||''};
 function klLetters(){return letters.filter(l=>['2025-26','2026-27'].includes(lFy(l))&&!LX.includes(l.sdn)&&(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn))}
 function klBen(){const ids=new Set(klLetters().map(l=>l.id));return benBase().filter(b=>ids.has(b.letter_id))}
-function klRows(){const q=KL.q.toLowerCase();return klBen().filter(b=>(!KL.let||b.letter_id===KL.let)&&(!KL.mon||b.data.rep_month===KL.mon)&&(!q||qMatch(b,q)))
+const KCOLS=()=>[['name','Name'],['village','Village'],['sdn','SDN'],['out_no','Proj. Admin out no'],['out_date','Proj. Admin out date','d'],['div_out_no','Div letter no'],['div_out_date','Div out date','d'],...FILL.map(([k,l,t])=>[k,l,t==='d'?'d':''])];
+function cVal(b,k){if(k==='name')return nmOf(b.data);if(k==='village')return vlOf(b.data);if(k==='sdn')return sdnLbl(b.sdn);if(['out_no','out_date','div_out_no','div_out_date'].includes(k))return String(b.L[k]??'').trim();return String(b.data[k]??'').trim()}
+function klPre(skip){const q=KL.q.toLowerCase();return klBen().filter(b=>(!KL.let||b.letter_id===KL.let)&&(!KL.mon||b.data.rep_month===KL.mon)&&(!KL.vil||b.data.village===KL.vil)&&(!q||qMatch(b,q))
+ &&Object.entries(KL.cf).every(([k,set])=>k===skip||set.has(cVal(b,k))))}
+function klRows(){return klPre(null)
  .sort((a,b)=>String(a.letter_id).localeCompare(String(b.letter_id))||num(a.n)-num(b.n))}
 const isLocked=(d,k)=>!isDiv()&&d[k]!=null&&String(d[k]).trim()!=='';
 function kCell(b,[k,,t]){const v=b.data[k];const a=`data-kb="${esc(b.id)}" data-k="${k}" data-t="${k==='rep_month'?'m':t}"${isLocked(b.data,k)?' disabled title="Filled – locked for SDN. Contact Division for correction."':''}`;
@@ -560,34 +578,75 @@ function renderKjl(){
  <label>${T('sdn')}<select id="kS" ${isDiv()?'':'disabled'}>${isDiv()?`<option value="">${T('allSdn')}</option>`:''}${sdns.filter(s=>isDiv()||s===me.sdn_gu).map(s=>`<option value="${esc(s)}">${esc(sdnLbl(s))}</option>`).join('')}</select></label>
  <label class="kwide">Letter (Division out no)<select id="kL"><option value="">All letters</option>${letOpts.map(l=>{const d=l.data;return`<option value="${esc(l.id)}">${esc(fyOf(d.out_date))} · ${esc(sdnLbl(l.sdn))} · Div ${esc(d.div_out_no||'-')} · ${esc(d.out_no)} · ${fmt(d.ben)} benef.${cnt[l.id]?' · '+cnt[l.id]+' listed':''}</option>`}).join('')}</select></label>
  <label>Reporting month<select id="kM"><option value="">${T('all')}</option>${mons.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
+ <label>Village${vilBtn('kV',KL.vil,vilList(klBen().filter(b=>!KL.let||b.letter_id===KL.let)))}</label>
  <label>Search name, village, SR no<input id="kQ" type="search" value="${esc(KL.q)}"></label></div>
  <div class="fbar">${isDiv()?'<button class="btn g" id="kAdd">+ Add beneficiaries</button>':''}<button class="btn" id="kUpB">⬆ Release MIS Upload</button><input type="file" id="kUpF" accept=".xlsx,.xls" multiple hidden><button class="btn g" id="kXl">Export Release Connection (Excel)</button></div>
  <div id="kHead"></div><div id="kUp" class="hidden"></div>
  <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey); contact Division for correction.</p>
  <div class="kbox"><table class="t kt" id="kT"></table></div><div class="fbar" id="kPg"></div>`;
+ if(KL.vil&&!ben.some(b=>b.data.village===KL.vil))KL.vil='';
  $('#kS').value=F.sdn;$('#kL').value=KL.let;$('#kM').value=KL.mon;
- $('#kS').onchange=()=>{F.sdn=$('#kS').value;KL.let='';KL.page=0;renderKjl()};
- $('#kL').onchange=()=>{KL.let=$('#kL').value;KL.page=0;renderKjl()};
+ $('#kV').onclick=()=>pickVil(vilList(klBen().filter(b=>!KL.let||b.letter_id===KL.let)),KL.vil,v=>{KL.vil=v;KL.page=0;renderKjl()});
+ $('#kS').onchange=()=>{F.sdn=$('#kS').value;KL.let='';KL.vil='';KL.cf={};KL.page=0;renderKjl()};
+ $('#kL').onchange=()=>{KL.let=$('#kL').value;KL.vil='';KL.cf={};KL.page=0;renderKjl()};
  $('#kM').onchange=()=>{KL.mon=$('#kM').value;KL.page=0;renderKjl()};
  let tm;$('#kQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{KL.q=$('#kQ').value.trim();KL.page=0;renderKTable()},300)};
  if($('#kAdd'))$('#kAdd').onclick=()=>{if(!KL.let){toast('First select a letter');return}addNames(KL.let)};
  $('#kXl').onclick=()=>exportRelease(klRows(),'KJ LIST RELEASE CONNECTION');
  $('#kUpB').onclick=()=>{if(!klBen().length){toast('No names in KJ List yet');return}$('#kUpF').value='';$('#kUpF').click()};
  $('#kUpF').onchange=kUpload;
- $('#kPg').onclick=e=>{if(e.target.id==='kPrev')KL.page--;else if(e.target.id==='kNext')KL.page++;else return;renderKTable();$('.kbox').scrollTop=0};
+ $('#kPg').onclick=e=>{if(e.target.id==='kCfX'){KL.cf={};KL.page=0;renderKTable();return}if(e.target.id==='kPrev')KL.page--;else if(e.target.id==='kNext')KL.page++;else return;renderKTable();$('.kbox').scrollTop=0};
  const T_=$('#kT');
  T_.addEventListener('change',kSaveCell);
- T_.addEventListener('click',e=>{const b=e.target.closest('[data-ko]');if(b)openBen(b.dataset.ko)});
+ T_.addEventListener('click',e=>{const f=e.target.closest('[data-cf]');if(f){colFilter(f.dataset.cf);return}const b=e.target.closest('[data-ko]');if(b)openBen(b.dataset.ko)});
  renderKTable();
+}
+function colFilter(k){
+ const def=KCOLS().find(c=>c[0]===k)||[k,k,''],isD=def[2]==='d';
+ const cnt=new Map();for(const b of klPre(k)){const v=cVal(b,k);cnt.set(v,(cnt.get(v)||0)+1)}
+ const cur=KL.cf[k];const sel=new Set(cur?[...cur]:[...cnt.keys()]);
+ const mKey=v=>{const m=/^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(v);return m?m[3]+'-'+m[2].padStart(2,'0'):''};
+ const mLbl=key=>key?MON[+key.slice(5)-1]+'-'+key.slice(0,4):'(Blanks)';
+ const dIso=v=>{const m=/^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(v);return m?m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0'):''};
+ let vals=[...cnt.keys()];
+ vals.sort(isD?(a,b)=>dIso(b).localeCompare(dIso(a)):k==='rep_month'?(a,b)=>String(monKey(b)||'').localeCompare(String(monKey(a)||'')):(a,b)=>{const na=Number(a),nb=Number(b);return a&&b&&!isNaN(na)&&!isNaN(nb)?na-nb:a.localeCompare(b)});
+ const open=new Set();
+ const m=modal(`<h2>Filter: ${esc(def[1])}</h2><input id="cfQ" type="search" placeholder="Search in list" style="width:100%">
+ <div class="cfl" id="cfL"></div><div class="note" id="cfN"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px"><button class="btn g" id="cfC">Clear filter</button><button class="btn g" id="cfX">${T('close')}</button><button class="btn" id="cfO">Apply filter</button></div>`);
+ const L=m.querySelector('#cfL'),Q=m.querySelector('#cfQ');
+ const lab=v=>v===''?'(Blanks)':v;
+ function draw(){const q=Q.value.trim().toLowerCase();const vis=vals.filter(v=>!q||lab(v).toLowerCase().includes(q));
+  const all=vis.length&&vis.every(v=>sel.has(v));
+  let h=`<label class="cfm"><input type="checkbox" data-all ${all?'checked':''}>(Select all${q?' search results':''})</label>`;
+  if(isD){const g=new Map();for(const v of vis){const mk=mKey(v);(g.get(mk)||g.set(mk,[]).get(mk)).push(v)}
+   for(const [mk,ds] of g){const ms=ds.every(v=>sel.has(v)),some=ds.some(v=>sel.has(v));const op=open.has(mk)||!!q;
+    h+=`<label class="cfm"><input type="checkbox" data-mon="${esc(mk)}" ${ms?'checked':''} ${!ms&&some?'data-part="1"':''}>${esc(mLbl(mk))} <span class="note">(${ds.reduce((s,v)=>s+cnt.get(v),0)})</span><button type="button" class="tg" data-tg="${esc(mk)}" aria-label="Show dates">${op?'▾':'▸'}</button></label>`;
+    if(op&&mk)h+=ds.map(v=>`<label class="cfd"><input type="checkbox" data-v="${esc(v)}" ${sel.has(v)?'checked':''}>${esc(v)} <span class="note">(${cnt.get(v)})</span></label>`).join('')}}
+  else h+=vis.map(v=>`<label><input type="checkbox" data-v="${esc(v)}" ${sel.has(v)?'checked':''}>${esc(lab(v))} <span class="note">(${cnt.get(v)})</span></label>`).join('');
+  L.innerHTML=vis.length?h:'<div class="note" style="padding:10px">No value matches this search.</div>';
+  L.querySelectorAll('[data-part]').forEach(x=>x.indeterminate=true);
+  m.querySelector('#cfN').textContent=`${sel.size} of ${vals.length} selected`;L._vis=vis}
+ L.addEventListener('click',e=>{const t=e.target.closest('[data-tg]');if(t){e.preventDefault();const k2=t.dataset.tg;open.has(k2)?open.delete(k2):open.add(k2);draw()}});
+ L.addEventListener('change',e=>{const c=e.target;if(c.dataset.all!==undefined){L._vis.forEach(v=>c.checked?sel.add(v):sel.delete(v))}
+  else if(c.dataset.mon!==undefined){L._vis.filter(v=>mKey(v)===c.dataset.mon).forEach(v=>c.checked?sel.add(v):sel.delete(v))}
+  else if(c.dataset.v!==undefined){c.checked?sel.add(c.dataset.v):sel.delete(c.dataset.v)}draw()});
+ Q.oninput=()=>{const q=Q.value.trim().toLowerCase();if(q){sel.clear();vals.filter(v=>lab(v).toLowerCase().includes(q)).forEach(v=>sel.add(v))}else{sel.clear();vals.forEach(v=>(cur?cur.has(v):true)&&sel.add(v))}draw()};
+ m.querySelector('#cfX').onclick=()=>m.remove();
+ m.querySelector('#cfC').onclick=()=>{delete KL.cf[k];m.remove();KL.page=0;renderKTable()};
+ m.querySelector('#cfO').onclick=()=>{if(!sel.size){m.querySelector('#cfN').textContent='Select at least one value.';return}
+  if(sel.size===vals.length)delete KL.cf[k];else KL.cf[k]=new Set(sel);m.remove();KL.page=0;renderKTable()};
+ draw();
 }
 function renderKTable(){
  const L=KL.let?LMAP[KL.let]:null;
  $('#kHead').innerHTML=L?`<div class="card khead"><div><span class="note">SDN</span><b>${esc(sdnLbl(L.sdn))}</b></div><div><span class="note">Taluka</span><b>${esc(L.data.taluka||'-')}</b></div><div><span class="note">Proj. Admin out no / date</span><b>${esc(L.data.out_no)} · ${esc(L.data.out_date||'')}</b></div><div><span class="note">Division out no / date</span><b>${L.data.div_out_no?esc(L.data.div_out_no)+' · '+esc(L.data.div_out_date||''):'<span style="color:var(--warn)">Not entered</span>'}</b></div><div><span class="note">Villages / beneficiaries</span><b>${esc(L.data.villages||'')} / ${esc(L.data.ben||'')} · ${esc(L.data.vlist||'')}</b></div></div>`:'';
  const all=klRows(),pages=Math.max(1,Math.ceil(all.length/KPG));KL.page=Math.max(0,Math.min(KL.page,pages-1));const off=KL.page*KPG,rows=all.slice(off,off+KPG);
- $('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
- $('#kT').innerHTML=`<thead><tr><th class="r st1">Sr</th><th class="st2">Name</th><th class="st3">Village</th>${L?'':'<th>SDN</th><th>Proj. Admin out no</th><th>Div letter no</th><th>Div out date</th>'}${FILL.map(f=>`<th>${esc(f[1])}</th>`).join('')}<th></th></tr></thead><tbody>`+
- (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(nmOf(b.data))}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td class="st3">${esc(vlOf(b.data))}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
- :`<tr><td colspan="${FILL.length+8}" class="note" style="padding:16px">${KL.let?'No names for this letter yet.'+(isDiv()?' Use “+ Add beneficiaries”.':''):'No names for these filters. Change SDN, letter, month or search.'}</td></tr>`)+'</tbody>';
+ const ncf=Object.keys(KL.cf).length;$('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${ncf?`<button class="btn g s" id="kCfX">✕ Clear column filters (${ncf})</button>`:''}${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
+ const H=(k,l,c='')=>`<th class="${c}">${esc(l)}<button class="cfb${KL.cf[k]?' on':''}" data-cf="${k}" aria-label="Filter ${esc(l)}">${KL.cf[k]?'▼':'▾'}</button></th>`;
+ $('#kT').innerHTML=`<thead><tr><th class="r st1">Sr</th>${H('name','Name','st2')}${H('village','Village','st3')}${L?'':H('sdn','SDN')+H('out_no','Proj. Admin out no')+H('out_date','Proj. Admin out date')+H('div_out_no','Div letter no')+H('div_out_date','Div out date')}${FILL.map(f=>H(f[0],f[1])).join('')}<th></th></tr></thead><tbody>`+
+ (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(nmOf(b.data))}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td class="st3">${esc(vlOf(b.data))}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.out_date||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
+ :`<tr><td colspan="${FILL.length+9}" class="note" style="padding:16px">${KL.let?'No names for this letter yet.'+(isDiv()?' Use “+ Add beneficiaries”.':''):'No names for these filters. Change SDN, letter, month or search.'}</td></tr>`)+'</tbody>';
 }
 async function kSaveCell(e){const el=e.target.closest('[data-kb]');if(!el)return;const b=bens.find(x=>x.id===el.dataset.kb);if(!b)return;
  const t=el.dataset.t,k=el.dataset.k,raw=el.value.trim();
