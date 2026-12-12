@@ -433,26 +433,32 @@ function saveXlsx(name,head,rows,sheet){
  const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map((h,c)=>({wch:Math.min(45,Math.max(8,...[h,...rows.map(r=>r[c])].map(v=>String(v??'').length+2)))}));
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(sheet||'Sheet1').slice(0,31));XLSX.writeFile(wb,name);
 }
-const RH=['SR NO','SDN','E URJA SR NO','NAME','VILLAGE','TALUKA','PROJ. ADMIN OFF. OUTWARD NO','PROJ. ADMIN OFF. OUTWARD DATE','DIVISION OUT NO','DIVISION OUT DATE','CURRENT STATUS','LETTER NO.','LETTER DATE','Arrears Amt.','MOBILE NO.','GAMTAL','PHYSICAL SURVEY CAT','HT Line','LT Line','TC','TS AMOUNT','FEEDER','FDR CATEGORY (AG/JGY)','Release Date','Meter No','Consumer No','DIV REPORTING MONTH','REMARK','STATUS','PENDING DAYS'];
+const RH=['SR NO','SDN','E URJA SR NO','NAME','VILLAGE','TALUKA','PROJ. ADMIN OFF. OUTWARD NO','PROJ. ADMIN OFF. OUTWARD DATE','DIVISION OUT NO','DIVISION OUT DATE','CURRENT STATUS','LETTER NO.','LETTER DATE','Arrears Amt.','MOBILE NO.','GAMTAL','PHYSICAL SURVEY CAT','HT Line','LT Line','TC','TS AMOUNT','FEEDER','FDR CATEGORY (AG/JGY)','Release Date','Meter No','Consumer No','DIV REPORTING MONTH','REMARK','STATUS','PENDING DAYS','KJ ID (do not change)'];
+const RHK={'E URJA SR NO':'eurja','CURRENT STATUS':'doc_status','LETTER NO.':'doc_letter_no','LETTER DATE':'doc_letter_date','Arrears Amt.':'arrears_amt','MOBILE NO.':'mobile','GAMTAL':'gamtal','PHYSICAL SURVEY CAT':'survey_cat','HT Line':'ht','LT Line':'lt','TC':'tc','TS AMOUNT':'ts','FEEDER':'feeder','FDR CATEGORY (AG/JGY)':'fdr_cat','Release Date':'rel_date','Meter No':'meter','Consumer No':'consumer','DIV REPORTING MONTH':'rep_month','REMARK':'remark'};
 function exportRelease(list,tag){
- const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,nmOf(d),vlOf(d),L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age].map(v=>v??'')});
+ const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,nmOf(d),vlOf(d),L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age,b.id].map(v=>v??'')});
  const fn=`${tag} ${isDiv()?(F.sdn?sdnEn(F.sdn):'DIVISION'):me.name} ${todayD}.xlsx`;
- if(isDiv())saveXlsx(fn,RH,rows,'RELEASE CONNECTION');else saveLocked(fn,RH,rows,'RELEASE CONNECTION',[1,2,4,5,6,7,8,9,10]);
+ saveLocked(fn,RH,rows,'RELEASE CONNECTION',isDiv()?null:[1,2,4,5,6,7,8,9,10,29,30,31]);
 }
 const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+u));document.head.appendChild(s)});
-async function saveLocked(name,head,rows,sheet,lockCols){const LK=new Set(lockCols);
+async function saveLocked(name,head,rows,sheet,lockCols){const LK=new Set(lockCols||[]),lockOn=!!lockCols;
  try{if(!window.ExcelJS)await loadJs('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(String(sheet).slice(0,31),{views:[{state:'frozen',xSplit:5,ySplit:1}]});
  ws.addRow(head);rows.forEach(r=>ws.addRow(r));
  ws.columns.forEach((c,ci)=>{c.width=Math.min(45,Math.max(8,...[head[ci],...rows.map(r=>r[ci])].map(v=>String(v??'').length+2)))});
  const grey={type:'pattern',pattern:'solid',fgColor:{argb:'FFE7E7E7'}};
  ws.getRow(1).eachCell(c=>{c.font={bold:true};c.fill=grey});
- for(let r=2;r<=rows.length+1;r++){const row=ws.getRow(r);for(let c=1;c<=head.length;c++){const cell=row.getCell(c);if(LK.has(c))cell.fill=grey;else cell.protection={locked:false}}}
- for(let r=rows.length+2;r<=rows.length+200;r++)for(let c=1;c<=head.length;c++)if(!LK.has(c))ws.getRow(r).getCell(c).protection={locked:false};
- await ws.protect('kjBodeli#lock',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true});
+ const filled={type:'pattern',pattern:'solid',fgColor:{argb:'FFF2F2F2'}};
+ const kOf=head.map(h=>RHK[h]||null);
+ for(let r=2;r<=rows.length+1;r++){const row=ws.getRow(r);for(let c=1;c<=head.length;c++){const cell=row.getCell(c);const k=kOf[c-1];
+   if(k==='rep_month'||k==='mobile'||k==='eurja'||k==='consumer')cell.numFmt='@';
+   if(LK.has(c))cell.fill=grey;else if(lockOn&&k&&String(rows[r-2][c-1]??'').trim()!==''){cell.fill=filled}else cell.protection={locked:false};
+   const opt=k&&(FILL.find(f=>f[0]===k)||[])[2];
+   if(opt&&opt.startsWith('s:')&&cell.protection&&cell.protection.locked===false)cell.dataValidation={type:'list',allowBlank:true,showErrorMessage:true,errorTitle:'Select from list',error:'Please select a value from the dropdown.',formulae:['"'+opt.slice(2).split('|').filter(Boolean).join(',')+'"']}}}
+ if(lockOn)await ws.protect('kjBodeli#lock',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true});
  ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
  const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
- toast('Downloaded. Grey columns (SR, SDN, name, village, taluka, letter no/date) are locked.')}catch(e){toast('Excel not made: '+e.message)}
+ toast(lockOn?'Downloaded. Grey cells are locked; fill the white cells and use “Update data from excel sheet”.':'Downloaded.')}catch(e){if(!lockOn&&window.XLSX){saveXlsx(name,head,rows,sheet)}else toast('Excel not made: '+e.message)}
 }
 function printList(list,title){
  $('#print').innerHTML=`<h3>MGVCL Bodeli Division · ${esc(title||'Kutir Jyot beneficiary list')} · ${esc(isDiv()?(F.sdn?sdnEn(F.sdn):'All SDN'):me.name)} · Data as on ${todayD}</h3>
@@ -602,7 +608,7 @@ function renderKjl(){
  <label>Village${vilBtn('kV',KL.vil,vilList(klBen().filter(b=>!KL.let||b.letter_id===KL.let)))}</label>
  <label>Search name, village, SR no<input id="kQ" type="search" value="${esc(KL.q)}"></label>
  <div class="clrw"><button class="btn clr" id="kClr" type="button">✕ Clear filters</button></div></div>
- <div class="fbar">${isDiv()?'<button class="btn g" id="kAdd">+ Add beneficiaries</button>':''}<button class="btn" id="kUpB">⬆ Release MIS Upload</button><input type="file" id="kUpF" accept=".xlsx,.xls" multiple hidden><button class="btn g" id="kXl">Export Release Connection (Excel)</button></div>
+ <div class="fbar">${isDiv()?'<button class="btn g" id="kAdd">+ Add beneficiaries</button>':''}${isDiv()?'<button class="btn" id="kUpB">⬆ Release MIS Upload</button><input type="file" id="kUpF" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn g" id="kXl">Export All data (Excel)</button><button class="btn" id="kXu">⬆ Update data from excel sheet</button><input type="file" id="kXuF" accept=".xlsx" hidden></div>
  <div id="kHead"></div><div id="kUp" class="hidden"></div>
  <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey); contact Division for correction.</p>
  <div class="kbox"><table class="t kt" id="kT"></table></div><div class="fbar" id="kPg"></div>`;
@@ -615,14 +621,57 @@ function renderKjl(){
  $('#kM').onchange=()=>{KL.mon=$('#kM').value;KL.page=0;renderKjl()};
  let tm;$('#kQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{KL.q=$('#kQ').value.trim();KL.page=0;renderKTable()},300)};
  if($('#kAdd'))$('#kAdd').onclick=()=>{if(!KL.let){toast('First select a letter');return}addNames(KL.let)};
- $('#kXl').onclick=()=>exportRelease(klRows(),'KJ LIST RELEASE CONNECTION');
- $('#kUpB').onclick=()=>{if(!klBen().length){toast('No names in KJ List yet');return}$('#kUpF').value='';$('#kUpF').click()};
- $('#kUpF').onchange=kUpload;
+ $('#kXl').onclick=()=>exportRelease(klRows(),'KJ LIST ALL DATA');
+ if($('#kUpB')){$('#kUpB').onclick=()=>{if(!klBen().length){toast('No names in KJ List yet');return}$('#kUpF').value='';$('#kUpF').click()};
+ $('#kUpF').onchange=kUpload;}
+ $('#kXu').onclick=()=>{$('#kXuF').value='';$('#kXuF').click()};$('#kXuF').onchange=xlImport;
  $('#kPg').onclick=e=>{if(e.target.id==='kCfX'){KL.cf={};KL.page=0;renderKTable();return}if(e.target.id==='kPrev')KL.page--;else if(e.target.id==='kNext')KL.page++;else return;renderKTable();$('.kbox').scrollTop=0};
  const T_=$('#kT');
  T_.addEventListener('change',kSaveCell);
  T_.addEventListener('click',e=>{const f=e.target.closest('[data-cf]');if(f){colFilter(f.dataset.cf);return}const b=e.target.closest('[data-ko]');if(b)openBen(b.dataset.ko)});
  renderKTable();
+}
+function xCell(v,k){if(v==null)return'';if(v instanceof Date){const d=new Date(v.getTime()+12*36e5);const iso=d.toISOString().slice(0,10);return k==='rep_month'?monOfIso(iso):isoToD(iso)}
+ if(typeof v==='object'&&v.text!=null)v=v.text;let s=String(v).trim();if(k==='doc_letter_date'||k==='rel_date'){const iso=dToIso(s);if(iso)return isoToD(iso)}return s}
+async function xlImport(e){const f=e.target.files[0];if(!f)return;
+ let aoa;try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets['RELEASE CONNECTION']||wb.Sheets[wb.SheetNames[0]];aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}catch(er){toast('Could not read file: '+er.message);return}
+ const H=(aoa[0]||[]).map(h=>String(h).trim());const ci=H.indexOf('KJ ID (do not change)');
+ if(ci<0){toast('This is not a sheet from “Export All data (Excel)”. Please download it again from the portal.');return}
+ const cols=H.map((h,i)=>[i,RHK[h]]).filter(x=>x[1]);const dkey=new Set(['doc_letter_date','rel_date']),nkey=new Set(['arrears_amt','ht','lt','ts']);
+ const srOwner={};for(const b of bens)if(b.data.eurja)srOwner[String(b.data.eurja).trim()]=b.id;
+ const out=[];let skipLock=0,notFound=0,errs=[];
+ for(let r=1;r<aoa.length;r++){const row=aoa[r];const id=String(row[ci]||'').trim();if(!id)continue;const b=bens.find(x=>x.id===id&&!x.deleted);if(!b||(!isDiv()&&b.sdn!==me.sdn_gu)){notFound++;continue}
+  const ch={};
+  for(const[i,k]of cols){let v=xCell(row[i],k);if(v==='')continue;
+   const fd=FILL.find(x=>x[0]===k);if(!fd)continue;
+   if(nkey.has(k)){const n=Number(String(v).replace(/,/g,''));if(isNaN(n)){errs.push(`Row ${r+1}: ${fd[1]} "${v}" is not a number`);continue}v=n}
+   if(dkey.has(k)&&!dToIso(v)){errs.push(`Row ${r+1}: ${fd[1]} "${v}" is not a date (DD-MM-YYYY)`);continue}
+   if(k==='rep_month'&&!monKey(v)){errs.push(`Row ${r+1}: reporting month "${v}" should be like Dec-26`);continue}
+   if(k==='mobile'&&!/^\d{10}$/.test(v)){errs.push(`Row ${r+1}: mobile "${v}" should have 10 digits`);continue}
+   if(fd[2].startsWith('s:')&&!fd[2].slice(2).split('|').includes(v)){errs.push(`Row ${r+1}: ${fd[1]} "${v}" is not in the dropdown list`);continue}
+   if(k==='eurja'&&srOwner[v]&&srOwner[v]!==b.id){errs.push(`Row ${r+1}: E-Urja SR ${v} already given to another name`);continue}
+   const old=b.data[k];if(String(old??'').trim()===String(v))continue;
+   if(isLocked(b.data,k)){skipLock++;continue}
+   ch[k]=v}
+  if(ch.rel_date&&!ch.rep_month&&!b.data.rep_month)ch.rep_month=monOfIso(dToIso(ch.rel_date));
+  if(Object.keys(ch).length)out.push({b,ch,row:r+1})}
+ const nCells=out.reduce((s,x)=>s+Object.keys(x.ch).length,0);
+ const lab=k=>(FILL.find(f=>f[0]===k)||[k,k])[1];
+ const m=modal(`<h2>Update data from excel sheet</h2>
+ <div class="kpis kp5" style="margin:8px 0"><div class="kpi"><div class="l">Names to update</div><div class="v">${fmt(out.length)}</div></div><div class="kpi"><div class="l">Cells to fill</div><div class="v">${fmt(nCells)}</div></div>${isDiv()?'':`<div class="kpi"><div class="l">Skipped (already filled, locked)</div><div class="v">${fmt(skipLock)}</div></div>`}<div class="kpi"><div class="l">Errors (not saved)</div><div class="v" style="color:${errs.length?'#dc3c3d':'inherit'}">${fmt(errs.length)}</div></div></div>
+ ${notFound?`<p class="note">${notFound} row(s) not found in your list and skipped.</p>`:''}
+ ${errs.length?`<details open><summary>Errors – correct in Excel and upload again</summary><div class="cfl" style="max-height:22vh">${errs.slice(0,200).map(x=>`<label>${esc(x)}</label>`).join('')}</div></details>`:''}
+ <div class="cfl" style="max-height:30vh">${out.slice(0,300).map(x=>`<label style="display:block!important"><b>${esc(nmOf(x.b.data))}</b> <span class="note">${esc(vlOf(x.b.data))} · row ${x.row}</span><br><span class="note">${Object.entries(x.ch).map(([k,v])=>esc(lab(k))+': '+esc(v)).join(' · ')}</span></label>`).join('')||'<div class="note" style="padding:10px">No new data found in this sheet.</div>'}</div>
+ ${isDiv()?'':'<p class="note">🔒 After saving, these cells are locked for SDN login. Check the list before saving.</p>'}
+ <div id="xuMsg" class="note"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn g" id="xuX">${T('close')}</button><button class="btn" id="xuS" ${out.length?'':'disabled'}>Save ${fmt(out.length)} names to portal</button></div>`);
+ m.querySelector('#xuX').onclick=()=>m.remove();
+ m.querySelector('#xuS').onclick=async()=>{const btn=m.querySelector('#xuS'),msg=m.querySelector('#xuMsg');btn.disabled=true;m.querySelector('#xuX').disabled=true;let ok=0,bad=[];
+  for(let i=0;i<out.length;i+=6){await Promise.all(out.slice(i,i+6).map(async x=>{const nd={...x.b.data,...x.ch,updated:new Date().toISOString()};
+    const{error}=await sb.from('beneficiaries').update({data:nd}).eq('id',x.b.id);if(error)bad.push(`Row ${x.row}: ${error.message}`);else{x.b.data=nd;ok++}}));
+   msg.textContent=`Saving… ${ok+bad.length} of ${out.length}`}
+  derive();m.remove();renderKjl();
+  if(bad.length){const m2=modal(`<h2>Saved ${ok}, not saved ${bad.length}</h2><div class="cfl">${bad.map(x=>`<label>${esc(x)}</label>`).join('')}</div><div style="text-align:right"><button class="btn" id="b2">${T('close')}</button></div>`);m2.querySelector('#b2').onclick=()=>m2.remove()}
+  else toast(`Saved: ${ok} names updated from Excel`)};
 }
 function colFilter(k){
  const def=KCOLS().find(c=>c[0]===k)||[k,k,''],isD=def[2]==='d';
