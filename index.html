@@ -200,7 +200,7 @@ const nmOf=d=>(LANG==='en'&&d&&d.name_en)?d.name_en:((d&&d.name)||'');
 const vlOf=d=>(LANG==='en'&&d&&d.village_en)?d.village_en:((d&&d.village)||'');
 
 function derive(){
- LMAP=Object.fromEntries(letters.map(l=>[l.id,l]));for(const l of letters){l._q=null;l._v=null}
+ LMAP=Object.fromEntries(letters.map(l=>[l.id,l]));for(const l of letters){l._q=null;l._v=null;l._vk=null}VEN=null;
  for(const b of bens){
   const L=LMAP[b.letter_id]||{data:{}};const d=b.data;
   b.L=L.data||{};b.fy=fyOf(b.L.out_date);
@@ -310,7 +310,7 @@ function vilBtn(id,cur,list){const it=list.find(x=>x.v===cur);return`<button typ
 function pickVil(list,cur,cb){
  const m=modal(`<h2>Select village</h2><input id="pvQ" type="search" placeholder="Search village (English or ગુજરાતી)" style="width:100%"><div class="cfl" id="pvL"></div><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn g" id="pvX">${T('close')}</button></div>`);
  const L=m.querySelector('#pvL'),Q=m.querySelector('#pvQ');
- const draw=()=>{const q=Q.value.trim().toLowerCase();const vis=list.filter(x=>!q||x.l.toLowerCase().includes(q)||x.g.toLowerCase().includes(q));
+ const draw=()=>{const q=Q.value.trim().toLowerCase();const vis=list.filter(x=>!q||x.l.toLowerCase().includes(q)||x.g.toLowerCase().includes(q)||(x.s||'').includes(q));
   L.innerHTML=(q?'':`<label class="cfm pv" data-pv=""><b>${T('all')}</b></label>`)+vis.map(x=>`<label class="pv${x.v===cur?' cfm':''}" data-pv="${esc(x.v)}">${esc(x.l)}${x.l!==x.g?` <span class="note">${esc(x.g)}</span>`:''} <span class="note" style="margin-left:auto">${x.n}</span></label>`).join('')||'<div class="note" style="padding:10px">No village matches this search.</div>'};
  L.onclick=e=>{const r=e.target.closest('[data-pv]');if(!r)return;m.remove();cb(r.dataset.pv)};
  Q.oninput=draw;m.querySelector('#pvX').onclick=()=>m.remove();draw();setTimeout(()=>Q.focus(),50)}
@@ -471,17 +471,33 @@ let LF={q:'',sdn:'',fy:'',vil:''};
 function lqMatch(l){const ws=LF.q.toLowerCase().split(/\s+/).filter(Boolean);if(!ws.length)return true;
  if(!l._q){const vs=new Set();for(const b of bens)if(b.letter_id===l.id&&!b.deleted){if(b.data.village_en)vs.add(b.data.village_en);if(b.data.village)vs.add(b.data.village)}l._q=(JSON.stringify(l.data)+' '+l.sdn+' '+sdnEn(l.sdn)+' '+[...vs].join(' ')).toLowerCase()}
  return ws.every(w=>l._q.includes(w))}
+const TRC={'ક':'k','ખ':'kh','ગ':'g','ઘ':'gh','ઙ':'n','ચ':'ch','છ':'chh','જ':'j','ઝ':'z','ઞ':'n','ટ':'t','ઠ':'th','ડ':'d','ઢ':'dh','ણ':'n','ત':'t','થ':'th','દ':'d','ધ':'dh','ન':'n','પ':'p','ફ':'f','બ':'b','ભ':'bh','મ':'m','ય':'y','ર':'r','લ':'l','વ':'v','શ':'sh','ષ':'sh','સ':'s','હ':'h','ળ':'l'},
+ TRV={'અ':'a','આ':'a','ઇ':'i','ઈ':'i','ઉ':'u','ઊ':'u','એ':'e','ઐ':'ai','ઓ':'o','ઔ':'au','ઋ':'ru','ઍ':'e','ઑ':'o'},
+ TRS={'ા':'a','િ':'i','ી':'i','ુ':'u','ૂ':'u','ે':'e','ૈ':'ai','ો':'o','ૌ':'au','ૃ':'ru','ૅ':'e','ૉ':'o'};
+function trWord(w){const U=[];const a=[...w];for(let i=0;i<a.length;i++){const c=a[i];
+  if(TRC[c]){const u={c:TRC[c],v:'a',x:false,n:''};if(a[i+1]==='઼')i++;if(a[i+1]==='્'){u.v='';u.x=true;i++}else if(TRS[a[i+1]]){u.v=TRS[a[i+1]];u.x=true;i++}U.push(u)}
+  else if(TRV[c])U.push({c:'',v:TRV[c],x:true,n:''});else if((c==='ં'||c==='ઁ')&&U.length)U[U.length-1].n='n'}
+ const n=U.length;if(!n)return'';const L=U[n-1];if(n>1&&!L.x&&L.v==='a'&&!L.n)L.v='';
+ for(let i=n-2;i>0;i--){const u=U[i];if(u.x||u.v!=='a'||u.n||!u.c)continue;if(U[i-1].v&&U[i+1].c&&U[i+1].v)u.v=''}
+ let o='';U.forEach((u,k)=>{o+=u.c+u.v;if(u.n){const nc=k+1<n?U[k+1].c:'';o+=nc&&'bpm'.includes(nc[0])?'m':'n'}});return o}
+function trGu(s){const o=String(s||'').split(/(\s+|[(),./-])/).map(t=>/[઀-૿]/.test(t)?trWord(t):t).join('');return o.replace(/(^|[\s(])(\S)/g,(m,a,b)=>a+b.toUpperCase())}
+const vKey=v=>String(v||'').replace(/ી/g,'િ').replace(/ૂ/g,'ુ').replace(/ઈ/g,'ઇ').replace(/ઊ/g,'ઉ').replace(/[ંઁ઼]/g,'').replace(/ણ/g,'ન').replace(/ળ/g,'લ').replace(/[શષ]/g,'સ').replace(/[\s\-–.]/g,'');
+let VEN=null;function vEn(g){if(!VEN){VEN={};for(const b of bens)if(b.data.village&&b.data.village_en)VEN[b.data.village]=b.data.village_en}return VEN[g]||trGu(g)}
 function lVils(l){if(!l._v){const seen=new Set();l._v=String(l.data.vlist||'').split(/[,;\n]+/).map(t=>t.replace(/\s*[-–:]?\s*[\d૦-૯]+\s*$/,'').replace(/\s+/g,' ').trim()).filter(t=>t&&!seen.has(t)&&seen.add(t))}return l._v}
-function mVilList(){const m=new Map();for(const l of letters){if(!(isDiv()||l.sdn===me.sdn_gu))continue;if(LF.sdn&&l.sdn!==LF.sdn)continue;for(const v of lVils(l)){const e=m.get(v);if(e)e.n++;else m.set(v,{v,l:v,g:v,n:1})}}return[...m.values()].sort((a,b)=>a.l.localeCompare(b.l))}
+const lVK=l=>{if(!l._vk)l._vk=[...new Set(lVils(l).map(vKey))];return l._vk};
+function mVilList(){const m=new Map();for(const l of letters){if(!(isDiv()||l.sdn===me.sdn_gu))continue;if(LF.sdn&&l.sdn!==LF.sdn)continue;
+  for(const v of lVils(l)){const k=vKey(v);let e=m.get(k);if(!e)m.set(k,e={v:k,sp:{},n:0,lets:new Set()});e.sp[v]=(e.sp[v]||0)+1;if(!e.lets.has(l.id)){e.lets.add(l.id);e.n++}}}
+ return[...m.values()].map(e=>{const sp=Object.keys(e.sp).sort((a,b)=>e.sp[b]-e.sp[a]);const g=sp[0],en=vEn(g);return{v:e.v,g:sp.join(' / '),l:LANG==='en'?en:g,s:(en+' '+sp.map(trGu).join(' ')).toLowerCase(),n:e.n}}).sort((a,b)=>a.l.localeCompare(b.l))}
+function mVilLabel(k){const x=mVilList().find(e=>e.v===k);return x?x.l:k}
 function letterRows(){
  const cnt={};for(const b of benBase()){const c=cnt[b.letter_id]||(cnt[b.letter_id]={n:0,r:0});c.n++;if(b.rel)c.r++}
- return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!LF.sdn||l.sdn===LF.sdn)&&(!LF.fy||lFy(l)===LF.fy)&&(!LF.vil||lVils(l).includes(LF.vil))&&lqMatch(l))
+ return letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!LF.sdn||l.sdn===LF.sdn)&&(!LF.fy||lFy(l)===LF.fy)&&(!LF.vil||lVK(l).includes(LF.vil))&&lqMatch(l))
   .map(l=>({l,c:cnt[l.id]||{n:0,r:0}})).sort((a,b)=>num(b.l.data.sr)-num(a.l.data.sr));
 }
 let LP=0;const MPG=20;
 function lFy(l){return l.data.fy||fyOf(l.data.out_date)}
 function masterPivot(){
- const mine=letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!LF.vil||lVils(l).includes(LF.vil)));
+ const mine=letters.filter(l=>(isDiv()||l.sdn===me.sdn_gu)&&(!LF.vil||lVK(l).includes(LF.vil)));
  const fys=[...new Set(mine.map(lFy))].filter(Boolean).sort();
  const ord=offices.filter(o=>!o.is_division).map(o=>o.name_gu);
  const sd=[...new Set(mine.map(l=>l.sdn))].filter(Boolean).sort((a,b)=>{const i=ord.indexOf(a),j=ord.indexOf(b);return(i<0?99:i)-(j<0?99:j)||a.localeCompare(b)});
@@ -491,7 +507,7 @@ function masterPivot(){
  const colT=fys.map(f=>sd.reduce((t,x)=>t+(cell[x+'|'+f]||0),0));
  const cur=fyOf(todayD),cy=mine.filter(l=>lFy(l)===cur),sum=(a,k)=>a.reduce((t,l)=>t+num(l.data[k]),0);
  const kp=[[mine.length,'Letters (records)'],[sum(mine,'villages'),'Villages'],[sum(mine,'ben'),'Beneficiaries, all years'],[sum(cy,'ben'),'Beneficiaries in FY '+cur],[cy.length,'Letters in FY '+cur]];
- return`<h2 style="margin:4px 0 10px;font-size:18px;font-weight:600">KJ Master – SDN / FY wise beneficiaries${LF.vil?` <span class="chip">Village: ${esc(LF.vil)}</span>`:''}</h2>
+ return`<h2 style="margin:4px 0 10px;font-size:18px;font-weight:600">KJ Master – SDN / FY wise beneficiaries${LF.vil?` <span class="chip">Village: ${esc(mVilLabel(LF.vil))}</span>`:''}</h2>
  <div class="kpis kp5">${kp.map(([v,l])=>`<div class="card kpi" style="cursor:default;min-height:80px"><span class="l">${esc(l)}</span><span class="v">${fmt(v)}</span></div>`).join('')}</div>
  <div class="card" style="margin-top:12px"><div class="tw" style="margin-top:0"><table class="t piv"><thead><tr><th>${T('sdn')}</th>${fys.map(f=>`<th class="r">${esc(f)}</th>`).join('')}<th class="r">TOTAL</th></tr></thead><tbody>
  ${sd.map(s=>{const v=fys.map(f=>cell[s+'|'+f]||0);return`<tr><td>${esc(sdnLbl(s))}</td>${v.map((x,i)=>`<td class="r" style="${shade(x)};cursor:${x?'pointer':'default'}" ${x?`data-ps="${esc(s)}" data-pf="${esc(fys[i])}"`:''}>${fmt(x)}</td>`).join('')}<td class="r"><b>${fmt(v.reduce((a,b)=>a+b,0))}</b></td></tr>`}).join('')}</tbody>
