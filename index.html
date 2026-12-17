@@ -139,6 +139,10 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .pwd{position:relative;display:block}.pwd input{padding-right:52px}.eye{position:absolute;right:4px;top:4px;width:44px;height:36px;border:none;background:none;font-size:20px;cursor:pointer}
 .row2.one{grid-template-columns:1fr!important}
 .kt input:disabled,.kt select:disabled,.fgrid input:disabled,.fgrid select:disabled{background:#eef1f5;color:#333;border-color:#d5dbe3;cursor:not-allowed}
+.motv{width:100%;max-width:440px;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,#0b4f9c,#257de0 55%,#f2a600);color:#fff;text-align:center;font-weight:600;font-size:16px;line-height:1.45;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 0 0 rgba(251,179,21,.0);animation:mglow 2.6s ease-in-out infinite}
+.motv span.t{transition:opacity .6s ease}.motv span.t.out{opacity:0}
+@keyframes mglow{0%,100%{box-shadow:0 0 6px 1px rgba(251,179,21,.35)}50%{box-shadow:0 0 20px 5px rgba(251,179,21,.75)}}
+@media (prefers-reduced-motion:reduce){.motv{animation:none}.motv span.t{transition:none}}
 .lgprep{font-size:16px;font-weight:600;color:#0b4f9c;text-align:center;padding-top:4px}
 #print{display:none}
 @media print{
@@ -259,6 +263,7 @@ const BOLT='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><
 function showLogin(msg){
  const opts=[['DIV','Bodeli Division (all SDN)'],['BODELI','Bodeli SDN'],['CHHOTAUDEPUR','Chhotaudepur SDN'],['TEJGADH','Tejgadh SDN'],['KAWANT','Kawant SDN'],['NASWADI','Naswadi SDN'],['PAVIJETPUR','Pavi Jetpur SDN']];
  $('#app').innerHTML=`<div class="lgwrap"><div class="lghero"><div class="logo">${BOLT}</div><div class="brand2">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1><div class="lgsub">કુટીર જ્યોત યોજના · Division & SDN progress</div></div>
+ <div class="motv" role="status" aria-live="polite"><span aria-hidden="true">✨</span><span class="t" id="mvT"></span></div>
  <div class="login card">
  <h2 style="font-size:18px">Login</h2>
  <label>Office<select id="lgO">${opts.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>
@@ -266,6 +271,10 @@ function showLogin(msg){
  <button class="btn big" id="lgB">Login</button><div id="lgM" class="note" style="color:#b3261e">${esc(msg||'')}</div>
  <div class="prep lgprep">${PREP}</div>
  <div class="note">Forgot password? Contact Division office.</div></div></div>`;
+ const MV={gu:['દરેક ઘરમાં ઉજાસ, એ જ અમારો પ્રયાસ.','કુટીર જ્યોત: છેવાડાના ઘર સુધી પ્રકાશ પહોંચાડવાનો સંકલ્પ.','સમયસર કામગીરી, સંતોષકારક સેવા, એ જ અમારી ઓળખ.','એક જોડાણ, એક પરિવારના જીવનમાં નવો પ્રકાશ.','Light to Every Home, Pride in Every Work.'],
+  en:['Light in every home, that is our effort.','Kutir Jyot: a resolve to reach light to the last home.','Timely work and satisfying service are our identity.','One connection, new light in a family\'s life.','Light to Every Home, Pride in Every Work.']};
+ const mvL=MV[LANG==='gu'?'gu':'en'];let mi=0;$('#mvT').textContent=mvL[0];clearInterval(window.__mvI);
+ window.__mvI=setInterval(()=>{const t=$('#mvT');if(!t){clearInterval(window.__mvI);return}t.classList.add('out');setTimeout(()=>{mi=(mi+1)%mvL.length;t.textContent=mvL[mi];t.classList.remove('out')},600)},5000);
  const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;
  const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
   const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+'@kj-bodeli.in',password:$('#lgP').value});
