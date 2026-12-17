@@ -216,7 +216,7 @@ function derive(){
  for(const b of bens){
   const L=LMAP[b.letter_id]||{data:{}};const d=b.data;
   b.L=L.data||{};b.fy=fyOf(b.L.out_date);
-  b.rel=!!(d.rel_date||d.eurja);
+  b.rel=!!String(d.rel_date||'').trim();
   const ref=b.L.div_out_date||b.L.out_date;b.age=daysSince(ref);
   const rm=String(d.remark||'');b.dup=rm.includes('ડુપ્લીકેટ');b.ver=rm.includes('ખરાઈ');
   b.st=b.rel?'rel':(b.age!=null&&b.age>30?'p30':'pen');
@@ -821,7 +821,7 @@ function matchUp(){const pool=klBen().map(b=>{const[S,G]=splitSur(guToks(b.data.
   const[AS,AG]=splitSur(A);
   const sc=pool.map(p=>{const n=nameScore(AG,p.G),v=simS(V,p.V),sn=(AS&&p.S)?simS(AS,p.S):1;return{id:p.b.id,n,v,sn,t:n*.65+v*.25+sn*.1}}).sort((a,b)=>b.t-a.t).slice(0,5);
   u.cands=sc;const best=sc[0];
-  if(bySr[u.sr]){u.status='done';u.pick=bySr[u.sr];continue}
+  if(bySr[u.sr]){const ob=bens.find(x=>x.id===bySr[u.sr]);u.pick=bySr[u.sr];u.status=(u.rel&&ob&&!String(ob.data.rel_date||'').trim())?'ok':'done';if(u.status==='ok')taken[u.pick]=1;continue}
   if(best&&best.n>=.8&&best.v>=.7&&best.sn>=.5&&(!sc[1]||best.t-sc[1].t>=.04)){u.status='ok';u.pick=best.id}
   else if(best&&best.n>=.65&&best.v>=.5){u.status='chk';u.pick=best.id}else{u.status='no';u.pick=''}
   if(u.pick&&u.status!=='done'){if(taken[u.pick])u.status='chk';taken[u.pick]=1}}}
