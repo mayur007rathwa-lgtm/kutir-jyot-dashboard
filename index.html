@@ -798,6 +798,7 @@ const skFin=s=>s.replace(/h/g,'').replace(/(.)\1+/g,'$1');
 const enToks=n=>String(n||'').trim().split(/\s+/).map(t=>t.toLowerCase().replace(/[^a-z]/g,'')).filter(t=>t&&!/^(bhai|ben)$/.test(t)).map(t=>skFin(enSk(t.replace(/(bhai|bhaai|ben|behen)$/,'')))).filter(Boolean);
 const guToks=n=>String(n||'').trim().split(/\s+/).filter(t=>t&&!/^(ભાઈ|ભાઇ|બેન)$/.test(t)).map(t=>skFin(guSk(t.replace(/(ભાઈ|ભાઇ|બેન|બહેન)$/,'')))).filter(Boolean);
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const enV=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z]/g,'').replace(/w/g,'v').replace(/z/g,'j').replace(/ph/g,'f').replace(/ai/g,'e').replace(/ee/g,'i').replace(/oo/g,'u').replace(/y/g,'i').replace(/h/g,'').replace(/(.)\1+/g,'$1');
 const simS=(a,b)=>(!a&&!b)?1:1-lev(a,b)/Math.max(a.length,b.length);
 function nameScore(A,B){if(!A.length||!B.length)return 0;const used=new Set();let tot=0;for(const a of A){let best=0,bi=-1;B.forEach((b,i)=>{if(used.has(i))return;const s=simS(a,b);if(s>best){best=s;bi=i}});if(bi>=0)used.add(bi);tot+=best}return tot/Math.max(A.length,B.length)}
 const vilBase=v=>String(v||'').replace(/\(.*?\)/g,'').trim();
@@ -815,15 +816,16 @@ function parseMis(rows,fname){const hi=rows.findIndex(r=>r&&r.some(c=>String(c??
  return out}
 /* surname = first word; match uses given name + father's name inside the same village */
 const splitSur=T=>T.length>=2?[T[0],T.slice(1)]:['',T];
-function matchUp(){const pool=klBen().map(b=>{const[S,G]=splitSur(guToks(b.data.name));return{b,S,G,V:skFin(guSk(vilBase(b.data.village)))}});const taken={};
+function matchUp(){const pool=klBen().map(b=>{const[S,G]=splitSur(guToks(b.data.name));return{b,S,G,V:skFin(guSk(vilBase(b.data.village))),E:b.data.village_en?enV(b.data.village_en):''}});const taken={};
  const bySr={};for(const b of benBase())if(b.data.eurja)bySr[String(b.data.eurja).trim()]=b.id;
- for(const u of UP){const A=enToks(u.name),V=skFin(enSk(u.village));
+ for(const u of UP){const A=enToks(u.name),V=skFin(enSk(vilBase(u.village))),VE=enV(u.village);
   const[AS,AG]=splitSur(A);
-  const sc=pool.map(p=>{const n=nameScore(AG,p.G),v=simS(V,p.V),sn=(AS&&p.S)?simS(AS,p.S):1;return{id:p.b.id,n,v,sn,t:n*.65+v*.25+sn*.1}}).sort((a,b)=>b.t-a.t).slice(0,5);
+  const sc=pool.map(p=>{const n=nameScore(AG,p.G),v=p.E?simS(VE,p.E):simS(V,p.V),sn=(AS&&p.S)?simS(AS,p.S):1;return{id:p.b.id,n,v,sn,t:n*.65+v*.25+sn*.1}}).sort((a,b)=>b.t-a.t).slice(0,5);
   u.cands=sc;const best=sc[0];
   if(bySr[u.sr]){const ob=bens.find(x=>x.id===bySr[u.sr]);u.pick=bySr[u.sr];u.status=(u.rel&&ob&&!String(ob.data.rel_date||'').trim())?'ok':'done';if(u.status==='ok')taken[u.pick]=1;continue}
-  if(best&&best.n>=.8&&best.v>=.7&&best.sn>=.5&&(!sc[1]||best.t-sc[1].t>=.04)){u.status='ok';u.pick=best.id}
-  else if(best&&best.n>=.65&&best.v>=.5){u.status='chk';u.pick=best.id}else{u.status='no';u.pick=''}
+  const VS=.9;/* same village only (spelling tolerant) */
+  if(best&&best.n>=.8&&best.v>=VS&&best.sn>=.5&&(!sc[1]||best.t-sc[1].t>=.04)){u.status='ok';u.pick=best.id}
+  else{const cv=sc.find(c=>c.v>=VS&&c.n>=.65);if(cv){u.status='chk';u.pick=cv.id}else{u.status='no';u.pick=''}}
   if(u.pick&&u.status!=='done'){if(taken[u.pick])u.status='chk';taken[u.pick]=1}}}
 const UPST={ok:['મેચ થયેલ','ok'],chk:['ચકાસો','w'],no:['KJ List માં મળેલ નથી','b'],done:['પહેલેથી ભરેલ','']};
 async function kUpload(e){const fs=[...e.target.files];if(!fs.length)return;UP=[];
