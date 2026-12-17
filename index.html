@@ -110,6 +110,7 @@ header.top h1{font-size:19px;color:#fff;line-height:1.2}
 .scrim{position:fixed;inset:0;background:rgba(10,20,40,.45);z-index:60}
 .side{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:85vw;background:#fff;z-index:70;transform:translateX(-105%);transition:transform .2s ease;display:flex;flex-direction:column;box-shadow:4px 0 20px rgba(0,0,0,.18)}
 .side.open{transform:none}
+.sout{padding:8px 12px 4px;border-top:1px solid var(--line,#e7e7e7)}.sout .btn{width:100%;min-height:44px;background:#fdecec;color:#b3261e;border:1px solid #f3c4c4;font-weight:600;justify-content:center}
 .shead{display:flex;align-items:center;gap:10px;padding:16px;background:linear-gradient(120deg,#0b4f9c,#257de0);color:#fff;font-size:17px}
 .side nav{display:flex;flex-direction:column;gap:4px;padding:12px;background:none;border:none;overflow:auto;flex:1}
 .side nav button{height:auto;min-height:48px;text-align:left;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--tx);white-space:normal;padding:8px 12px;border-radius:10px}
@@ -322,7 +323,7 @@ function shell(){
  <div class="hbtn"><button class="btn w s" id="lgL">ગુજરાતી / EN</button><button class="btn w s" id="lgOut"></button></div></div>
  <div class="prep hp">${PREP}</div></header>
  <div class="scrim hidden" id="scrim"></div>
- <aside class="side" id="side"><div class="shead"><div class="logo sm">${BOLT}</div><b>Kutir Jyot</b></div><nav id="nav"></nav><div class="prep sp">${PREP}</div></aside>
+ <aside class="side" id="side"><div class="shead"><div class="logo sm">${BOLT}</div><b>Kutir Jyot</b></div><nav id="nav"></nav><div class="sout"><button class="btn" id="sOut">⎋ <span id="sOutT"></span></button></div><div class="prep sp">${PREP}</div></aside>
  <div class="ptitle" id="pT"></div><main id="main"></main>`;
  const close=()=>{$('#side').classList.remove('open');$('#scrim').classList.add('hidden')};
  $('#mnu').onclick=()=>{$('#side').classList.add('open');$('#scrim').classList.remove('hidden')};
@@ -330,12 +331,14 @@ function shell(){
  $('#nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;shown=60;close();render();window.scrollTo(0,0)}};
  $('#lgL').onclick=()=>{LANG=LANG==='gu'?'en':'gu';KL.cf={};localStorage.setItem('kj-lang',LANG);render()};
  $('#lgOut').onclick=async()=>{await sb.auth.signOut();me=null;showLogin()};
+ $('#sOut').onclick=()=>{close();$('#lgOut').click()};
 }
 function render(){
  $('#hT').textContent=T('title');
  $('#hS').textContent=`${T('asOn')} ${todayD} · ${T('login')}: ${isDiv()?'Division (All SDN)':me.name+' SDN'}`;
- $('#lgOut').textContent=T('logout');
- const tabs=[['dash',T('dash')],['kjl',T('kjl')],['letters',T('letters')],['reports',T('reports')],['admin',T('admin')]];
+ $('#lgOut').textContent=T('logout');$('#sOutT').textContent=T('logout');
+ const tabs=[['dash',T('dash')],['kjl',T('kjl')],['letters',T('letters')],['reports',T('reports')],...(isDiv()?[['admin',T('admin')]]:[])];
+ if(!tabs.some(t=>t[0]===view))view='dash';
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${view===k?'on':''}" data-v="${k}"><span class="ic">${ICO[k]}</span>${esc(l)}</button>`).join('');
  $('#pT').innerHTML=`<span class="ic">${ICO[view]}</span>${esc((tabs.find(t=>t[0]===view)||[])[1]||'')}`;
  ({dash:renderDash,letters:renderLetters,kjl:renderKjl,reports:renderReports,admin:renderAdmin})[view]();
