@@ -87,6 +87,7 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .kt tr.krel td{background:var(--okbg)}
 .khead{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}.khead div{display:flex;flex-direction:column}
 .kp5{margin-top:0}
+@media(min-width:760px){.kp6{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(min-width:1100px){.kp6{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 .kf .kwide{grid-column:1/-1}
 @media(min-width:760px){.kp5{grid-template-columns:repeat(5,minmax(0,1fr))}.kf{grid-template-columns:1fr 2fr 1fr 1.5fr}.kf .kwide{grid-column:auto}}
 .mt td.wr{white-space:normal;min-width:140px}.mt td.vl{min-width:260px}.mt td{vertical-align:top}
@@ -387,7 +388,8 @@ function renderDashBody(){
  const all=benFiltered({noStatus:true}),list=benFiltered();
  const pen=all.filter(b=>!b.rel).length,p30=all.filter(b=>b.st==='p30').length,rel=all.filter(b=>b.rel).length,tot=all.length;
  const pct=tot?Math.round(rel*100/tot):0;const dupR=all.filter(b=>b.dup).length,dupP=all.filter(b=>b.pdup).length;
- const kc=(k,l,v,n,c)=>`<button class="card kpi ${F.status===k?'on':''}" data-k="${k}"><span class="l">${l}</span><span class="v" style="color:${c}">${fmt(v)}</span><span class="n">${n}</span></button>`;
+ const relTs=all.filter(b=>b.rel).reduce((x,b)=>x+num(String(b.data.ts||'').replace(/,/g,'')),0),relTsN=all.filter(b=>b.rel&&num(String(b.data.ts||'').replace(/,/g,''))>0).length;
+ const kc=(k,l,v,n,c,raw)=>`<button class="card kpi ${F.status===k?'on':''}" data-k="${k}"><span class="l">${l}</span><span class="v" style="color:${c}">${raw||fmt(v)}</span><span class="n">${n}</span></button>`;
  // SDN bars (pending)
  const sdns=[...new Set(all.map(b=>b.sdn))].filter(Boolean);
  const ps=sdns.map(s=>[s,all.filter(b=>b.sdn===s&&!b.rel).length]).sort((a,b)=>b[1]-a[1]);const pm=Math.max(1,...ps.map(x=>x[1]));
@@ -401,10 +403,11 @@ function renderDashBody(){
  const benIds=new Set(all.map(b=>b.letter_id));
  const srow=s=>{const a=all.filter(b=>b.sdn===s);const lb=lf.filter(l=>l.sdn===s&&benIds.has(l.id)).reduce((x,l)=>x+num(l.data.ben),0);const r=a.filter(b=>b.rel).length;return[s,lb,a.length,r,a.length-r]};
  const rows=sAll.map(srow).filter(r=>r[2]||r[1]);const tt=rows.reduce((t,r)=>t.map((v,i)=>i?v+r[i]:v),['',0,0,0,0]);
- $('#dBody').innerHTML=`<div class="kpis kp5">
+ $('#dBody').innerHTML=`<div class="kpis kp5 kp6">
  ${kc('pen',T('pending'),pen,tot?Math.round(pen*100/tot)+'% of total':'','#b3261e')}
  ${kc('p30',T('p30'),p30,'▲ Needs action','#191919')}
  ${kc('rel',T('released'),rel,pct+'% done','#0a8a1c')}
+ ${kc('rel','Released application TS Amt (In Lakh)',0,`₹ ${fmt(Math.round(relTs))} · TS of ${fmt(relTsN)} of ${fmt(rel)} released`,'#0a8a1c',(relTs/1e5).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}))}
  ${kc('',T('total'),tot,'Names in KJ List','#191919')}
  ${kc('dup',T('dup'),dupR+dupP,`${fmt(dupR)} remarked · ${fmt(dupP)} same name+village`,'#7a5600')}</div>
  <div class="row2${isDiv()?'':' one'}">${isDiv()?`<div class="card"><h2>${T('chSdn')}</h2><div class="bars">${ps.map(([s,v])=>`<div class="bar"><div class="k">${esc(sdnLbl(s))}</div><div class="t"><div class="f" style="width:${v*100/pm}%"></div></div><div class="v">${fmt(v)}</div></div>`).join('')||`<p class="note">${T('noData')}</p>`}</div></div>`:''}
