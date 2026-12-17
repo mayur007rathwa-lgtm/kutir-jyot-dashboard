@@ -141,9 +141,9 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .kt input:disabled,.kt select:disabled,.fgrid input:disabled,.fgrid select:disabled{background:#eef1f5;color:#333;border-color:#d5dbe3;cursor:not-allowed}
 .spl{position:fixed;inset:0;z-index:999;background:radial-gradient(ellipse at 50% 40%,#13284d 0,#060c1a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;transition:opacity .6s ease}
 .spl.out{opacity:0;pointer-events:none}.spl svg{width:min(78vw,380px);height:auto}
-.spl .sglow{opacity:0;animation:sOn .9s ease-out .8s forwards}.spl .swin{fill:#1c2a44;animation:sWin .7s ease-out 1.1s forwards}
-.spl .sbulb{fill:#4a4a4a;animation:sBulb .25s steps(1) .8s forwards}.spl .sray{opacity:0;animation:sOn .6s ease-out 1s forwards}
-.spl .stx{opacity:0;animation:sOn .6s ease-out 1.5s forwards;text-align:center}.spl .stx b{font-size:24px;display:block}.spl .stx span{font-size:14px;color:#fbd46b}
+.spl .sglow{opacity:0;animation:sOn 1.4s ease-out 1.4s forwards}.spl .swin{fill:#1c2a44;animation:sWin 1s ease-out 1.7s forwards}
+.spl .sbulb{fill:#4a4a4a;animation:sBulb .25s steps(1) 1.4s forwards}.spl .sray{opacity:0;animation:sOn .8s ease-out 1.6s forwards}
+.spl .stx{opacity:0;animation:sOn .9s ease-out 2.6s forwards;text-align:center}.spl .stx b{font-size:24px;display:block}.spl .stx span{font-size:14px;color:#fbd46b}
 .spl .star{animation:sTw 1.6s ease-in-out infinite alternate}
 @keyframes sOn{to{opacity:1}}@keyframes sWin{to{fill:#ffd45c}}@keyframes sBulb{to{fill:#fff3b0}}@keyframes sTw{from{opacity:.3}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.spl *{animation-duration:.01s!important;animation-delay:0s!important}}
@@ -286,7 +286,7 @@ function splash(){if(splashDone)return;splashDone=true;
  <g class="sray" stroke="#ffe27a" stroke-width="2.5" stroke-linecap="round"><line x1="200" y1="196" x2="200" y2="208"/><line x1="184" y1="190" x2="174" y2="196"/><line x1="216" y1="190" x2="226" y2="196"/><line x1="186" y1="178" x2="176" y2="172"/><line x1="214" y1="178" x2="224" y2="172"/></g>
  <circle class="sbulb" cx="200" cy="184" r="8"/><rect x="196" y="174" width="8" height="4" fill="#777"/>
  </svg><div class="stx"><b>Kutir Jyot</b><span>${LANG==='gu'?'દરેક ઘરમાં ઉજાસ':'Light to every home'}</span></div>`;
- document.body.appendChild(d);const end=()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)};setTimeout(end,3000);d.onclick=end}
+ document.body.appendChild(d);const end=()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)};setTimeout(end,5000);d.onclick=end}
 function showLogin(msg){splash();
  const opts=[['DIV','Bodeli Division (all SDN)'],['BODELI','Bodeli SDN'],['CHHOTAUDEPUR','Chhotaudepur SDN'],['TEJGADH','Tejgadh SDN'],['KAWANT','Kawant SDN'],['NASWADI','Naswadi SDN'],['PAVIJETPUR','Pavi Jetpur SDN']];
  $('#app').innerHTML=`<div class="lgwrap"><div class="lghero"><div class="logo">${BOLT}</div><div class="brand2">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1><div class="lgsub">કુટીર જ્યોત યોજના · Division & SDN progress</div></div>
