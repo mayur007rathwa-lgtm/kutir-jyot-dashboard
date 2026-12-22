@@ -169,7 +169,10 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 <script>
 const SUPA_URL='https://ffqftuvfrbmwkevdzzgn.supabase.co';
 const SUPA_KEY='sb_publishable_Mv1u1109JQAmSRDZKhsdJA_Y-jZt35n';
-const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+// Kutir Jyot has its own logins, separate from the other app in the same Supabase project.
+// Own storageKey: a login in one app never replaces the session of the other in the same browser.
+const LOGIN_DOMAIN='@kutir-jyot.invalid';
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{storageKey:'kutir-jyot-auth'}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n||0).toLocaleString('en-IN');
@@ -306,7 +309,7 @@ function showLogin(msg){splash();
  window.__mvI=setInterval(()=>{const t=$('#mvT');if(!t){clearInterval(window.__mvI);return}t.classList.add('out');setTimeout(()=>{mi=(mi+1)%mvL.length;t.textContent=mvL[mi];t.classList.remove('out')},600)},5000);
  const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;
  const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
-  const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+'@kj-bodeli.in',password:$('#lgP').value});
+  const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+LOGIN_DOMAIN,password:$('#lgP').value});
   $('#lgB').disabled=false;if(error){$('#lgM').textContent='Wrong password for this office. Please check and try again.';return}
   localStorage.setItem('kj-last-office',c);touchIdle(true);boot()};
  $('#lgB').onclick=go;$('#lgP').onkeydown=e=>{if(e.key==='Enter')go()};
