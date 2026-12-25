@@ -155,14 +155,16 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 @media (prefers-reduced-motion:reduce){.motv{animation:none}.motv span.t{transition:none}}
 .lgprep{font-size:16px;font-weight:600;color:#0b4f9c;text-align:center;padding-top:4px}
 /* SDN letter: A4 page at 96 dpi */
-.lpv{position:relative;overflow:hidden;border:1px solid var(--grid);flex:none}.lpv .lpage{transform-origin:0 0}
+.lpv{overflow:hidden;border:1px solid var(--grid);flex:none}.lpage+.lpage{break-before:page}
 .ldc{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.ldc label{flex-direction:row;align-items:center;gap:6px;min-height:40px;font-size:14px;color:var(--tx)}.ldc input{width:20px;height:20px}
 .lpage{width:794px;height:1123px;padding:38px 38px 38px 57px;background:#fff;color:#000;font:15px/1.6 'Noto Sans','Noto Sans Gujarati',sans-serif}
 .lpage .lfr{border:1.5px solid #000;height:100%}
-.lpage .lhd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid #000;text-align:center;font-size:12.5px;line-height:1.5}.lpage .lhd img{width:66px;height:70px;flex:none}.lpage .lhd>div{flex:1}.lpage .lco{font-size:21px;font-weight:700}
+.lpage .lhd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid #000;text-align:center;font-size:12.5px;line-height:1.5}.lpage .lhd img{width:66px;height:70px;flex:none}.lpage .lhd>div{flex:1;min-width:0}.lpage .lco{font-size:21px;font-weight:700}
 .lpage .lbd{padding:14px 26px}.lpage .lrf{display:flex;justify-content:space-between}.lpage .lrp{text-align:center;font-weight:700;text-decoration:underline;margin:6px 0}
-.lpage .lto{margin-bottom:14px}.lpage .lsb{display:grid;grid-template-columns:62px 1fr;gap:4px 8px;margin:0 30px 14px 70px}
+.lpage .lto{margin:8px 0 14px}.lpage .lsb{display:grid;grid-template-columns:62px 1fr;gap:4px 8px;margin:0 30px 14px 70px}
 .lpage p{margin:0 0 12px;text-align:justify;text-indent:40px}.lpage p.ni{text-indent:0}
+.lpage .lds{margin:0 0 12px 40px}.lpage .lds>div{display:flex;align-items:center;gap:10px;line-height:1.75}.lpage .lck{width:16px;height:16px;border:1.3px solid #000;font-size:14px;line-height:13px;text-align:center;font-weight:700;flex:none}
+.lpage .ltb{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4;margin-bottom:12px}.lpage .ltb th,.lpage .ltb td{border:1px solid #000;padding:3px 6px;text-align:left;font-size:13px}.lpage .ltb th:first-child{width:52px}.lpage .ltb th:last-child{width:120px}.lpage .ltt{text-align:center;font-weight:700;margin:10px 0}
 .lpage .lsg{margin:50px 0 0 auto;width:330px;text-align:center}.lpage .lcc{margin-top:26px;font-size:13.5px}
 .lpage .lbl{display:inline-block;min-width:110px;border-bottom:1px dotted #000}
 #print{display:none}
@@ -263,6 +265,7 @@ async function loadAll(tbl){let out=[],from=0;for(;;){const{data,error}=await sb
 async function loadData(){
  $('#main').innerHTML='<p class="note">Loading data…</p>';
  try{[letters,bens]=await Promise.all([loadAll('letters'),loadAll('beneficiaries')]);}catch(e){$('#main').innerHTML=`<div class="card">Data could not be loaded: ${esc(e.message)}. Please refresh the page.</div>`;return}
+ gpl=Object.values(ltrStore.get('gp')||{});try{const g=await loadAll('gp_letters'),have=new Set(g.map(x=>x.id));gpl=g.concat(gpl.filter(x=>!have.has(x.id)))}catch(e){/* table comes with KJ_Letter_Draft.sql */}
  letters=letters.filter(l=>!l.deleted);derive();render();
 }
 
@@ -603,7 +606,7 @@ function renderLetters(){
  <div class="clrw"><button class="btn clr" id="lClr" type="button" ${LF.q||LF.fy||LF.vil||(isDiv()&&LF.sdn)?'':'disabled'}>✕ Clear filters</button></div></div>
  <div class="fbar">${isDiv()?`<button class="btn" id="lAdd">+ New letter</button>`:''}<button class="btn g" id="lXl">${T('xl')}</button><span class="note">${fmt(rows.length)} letters</span></div>
  <div class="tw card" style="margin-top:10px"><table class="t mt"><thead><tr><th class="r">SR</th><th>${T('sdn')}</th><th>Proj. Admin off. outward no</th><th>Proj. Admin off. outward date</th><th>Division out no</th><th>Division out date</th><th class="r">Vill.</th><th class="r">Benef.</th><th>TDO letter</th><th>Taluka</th><th>Village list</th><th>Document</th><th>FY</th><th>Remarks</th><th></th></tr></thead>
- <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td style="white-space:nowrap"><button class="btn s" data-wl="${esc(l.id)}" title="SDN forwarding letter (Word)">Letter</button>${isDiv()?` <button class="btn g s" data-e="${esc(l.id)}">Edit</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="15" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
+ <tbody>${view.length?view.map(({l,c})=>{const d=l.data;const diff=c.n&&num(d.ben)!==c.n;return`<tr><td class="r">${esc(d.sr)}</td><td>${esc(sdnLbl(l.sdn))}</td><td class="wr">${esc(d.out_no)}</td><td>${esc(d.out_date)}</td><td>${d.div_out_no?esc(d.div_out_no):'<span class="st w">Pending</span>'}</td><td>${esc(d.div_out_date||'')}</td><td class="r">${fmt(d.villages)}</td><td class="r">${fmt(d.ben)}</td><td class="wr">${esc(d.tdo||'')}</td><td>${esc(d.taluka||'')}</td><td class="wr vl">${esc(d.vlist||'')}</td><td class="wr">${esc(d.doc||'')}</td><td>${esc(lFy(l))}</td><td class="wr">${esc(d.remarks||'')}</td><td style="white-space:nowrap"><button class="btn s" data-wl="${esc(l.id)}" title="SDN forwarding letter (Word)">Letter</button>${gpBtn(l,c.n)}${isDiv()?` <button class="btn g s" data-e="${esc(l.id)}">Edit</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="15" class="note" style="padding:16px">No letter matches these filters. Change SDN, FY or search.</td></tr>`}</tbody></table></div>
  <div class="fbar" id="mPg"><span class="note">${fmt(rows.length)} letters · page ${LP+1} of ${pages}</span><button class="btn g s" id="mPrev" ${LP?'':'disabled'}>‹ Prev</button><button class="btn g s" id="mNext" ${LP<pages-1?'':'disabled'}>Next ›</button></div>`;
  $('#lS').value=LF.sdn;$('#lF').value=LF.fy;
  $('#mPrev').onclick=()=>{LP--;renderLetters();$('#mPg').scrollIntoView({block:'end'})};$('#mNext').onclick=()=>{LP++;renderLetters();$('#mPg').scrollIntoView({block:'end'})};
@@ -617,6 +620,7 @@ function renderLetters(){
  $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
  $('#main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>addNames(b.dataset.a));
  $('#main').querySelectorAll('[data-wl]').forEach(b=>b.onclick=()=>fwdLetter(b.dataset.wl,b));
+ $('#main').querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>openGp(b.dataset.gp));
 }
 function editLetter(id){
  const l=id?letters.find(x=>x.id===id):null;const d=l?l.data:{sr:Math.max(0,...letters.map(x=>num(x.data.sr)))+1,sdn:offices.find(o=>!o.is_division).name_gu};
@@ -651,11 +655,12 @@ function addNames(id){
   bens.push(...rows);derive();m.remove();toast(rows.length+' names added');render()};
 }
 
-/* ---------- SDN letter to applicant / gram panchayat (auto draft from Current Status / Remark, PDF export) ---------- */
-const LKIND={doc:['Documents pending','દસ્તાવેજ બાકી'],arr:['Arrears pending (electricity bill)','વીજ બિલના નાણાં બાકી'],theft:['Arrears pending (power theft case)','વીજ ચોરી કેસના નાણાં બાકી'],exist:['Already connection exist','હયાત વીજ જોડાણ'],house:['House not ready','મકાન તૈયાર નથી']};
-const LDOCS=['રેશન કાર્ડ','આધાર કાર્ડ','ચૂંટણી કાર્ડ','આકારણી પત્રક','BPL દાખલો','પાસપોર્ટ સાઈઝ ફોટો'];
-/* Letterhead of each SDN: code = prefix of outward no. addr/email can also be corrected in the letter window and are then remembered for that SDN. */
+/* ---------- SDN letters: to applicant (LIST) and to gram panchayat (Master Prayojana Office). One model -> A4 page (PDF / print) and Word file ---------- */
+const LKIND={doc:['Documents pending','દસ્તાવેજ બાકી'],arr:['Arrears pending (electricity bill)','વીજ બિલના નાણાં બાકી'],theft:['Arrears pending (power theft bill)','વીજ ચોરીના બિલના નાણાં બાકી'],exist:['Already connection exist','હયાત વીજ જોડાણ'],house:['House not ready','મકાન તૈયાર નથી']};
+const LDOCS=['A1 ફોર્મ (મોબાઈલ નંબર ફરજિયાત લખવો)','આકારણી પત્રક','ઓળખ પત્રની નકલ','બાજુના મકાનના લાઈટ બિલની નકલ','રેશનકાર્ડની નકલ (બાકી નાણાંની ચકાસણી કરવા)'];
+/* Letterhead of each SDN: code = prefix of outward no. A correction made in the letter window is stored and used for that SDN from then on. */
 const LHEAD={BODELI:{code:'BOD',addr:'BODELI SUB DIVISION OFFICE, BODELI.'},CHHOTAUDEPUR:{code:'CHH',addr:'CHHOTAUDEPUR SUB DIVISION OFFICE, CHHOTAUDEPUR.'},TEJGADH:{code:'TEJ',addr:'TEJGADH SUB DIVISION OFFICE, CHHOTA UDEPUR HIGHWAY, TEJGADH.',email:'SDO.TEJGADH@GEBMAIL.COM'},KAWANT:{code:'KAW',addr:'KAWANT SUB DIVISION OFFICE, KAWANT.'},NASWADI:{code:'NAS',addr:'NASWADI SUB DIVISION OFFICE, NASWADI.'},PAVIJETPUR:{code:'PAV',addr:'PAVI JETPUR SUB DIVISION OFFICE, PAVI JETPUR.'}};
+const LTOP=['MADHYA GUJARAT VIJ COMPANY LIMITED','REGD OFFICE: SARDAR PATEL VIDHYUT BHAVAN, RACE COURSE, VADODARA 390007','CIN No: U40102GJ2003SGC042907'];
 const LOGO='data:image/png;base64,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';
 const LG=(e,g)=>LANG==='gu'?g:e;
 function remarkKind(r){r=String(r||'').toLowerCase();if(!r||r.includes('ડુપ્લીકેટ'))return'';
@@ -663,7 +668,7 @@ function remarkKind(r){r=String(r||'').toLowerCase();if(!r||r.includes('ડુ�
  if(/મકાન|house/.test(r))return'house';
  if(/already|હયાત|connection exist|જોડાણ છે|કનેક્શન છે/.test(r))return'exist';
  if(/ડોક|ડો\.?\s*બાકી|દસ્તાવેજ|document|doc\b/.test(r))return'doc';
- if(/arrear|લેણ|લેણાં|બિલ|બીલ/.test(r))return'arr';return''}
+ if(/arrear|લેણ|બિલ|બીલ/.test(r))return'arr';return''}
 /* '' = no letter needed for this row */
 function letterKind(d){
  if(d.ltr&&d.ltr.kind&&String(d.doc_letter_no||'').trim())return d.ltr.kind;
@@ -677,99 +682,192 @@ function letterKind(d){
  return s?'':r}
 const ltrBtn=b=>{const k=letterKind(b.data);return k?`<button class="btn s" data-lt="${esc(b.id)}" title="${esc(LG(LKIND[k][0],LKIND[k][1]))}">📄 ${LG('Letter','પત્ર')}</button>`:''};
 const ltrStore={get(k){try{return JSON.parse(localStorage.getItem('kj-ltr-'+k)||'null')}catch(e){return null}},set(k,v){localStorage.setItem('kj-ltr-'+k,JSON.stringify(v))}};
-function sdnHead(sdn){const o=offices.find(x=>x.name_gu===sdn)||{};let last=null;
- for(const b of bens)if(b.sdn===sdn&&b.data.ltr&&b.data.ltr.head&&(!last||String(b.data.ltr.at)>String(last.at)))last=b.data.ltr;
- const loc=ltrStore.get('head-'+o.code);if(loc&&(!last||String(loc.at)>String(last.at)))last=loc;
- return{code:'',addr:'',email:'',...(LHEAD[o.code]||{}),...(last?last.head:{})}}
-/* v = values of the letter window; returns the A4 page */
-function letterHtml(b,v){
- const d=b.data,L=b.L,H=v.head,blank='<span class="lbl">&nbsp;</span>',e=x=>String(x??'').trim()?esc(String(x).trim()):blank;
- const no=String(v.no||'').trim(),yy=(dToIso(v.date)||'').slice(2,4)||todayD.slice(8);
- const ref=/[^\d]/.test(no)?esc(no):`${esc(H.code)}/TECH/KJ/${yy}/ ${e(no)}`;
- const docs=[...(v.docs||[]),...(v.docOther?[v.docOther.trim()]:[])].filter(Boolean),D_=docs.length?esc(docs.length>1?docs.slice(0,-1).join(', ')+' અને '+docs[docs.length-1]:docs[0]):'જરૂરી દસ્તાવેજો';
- const pan=v.kind==='doc'&&v.to==='gp',vil=esc(d.village||''),tal=e(v.taluka);
- const amt=num(v.amt)>0?` (રૂ. ${fmt(v.amt)}/-)`:'';
+const sdnCode=sdn=>(offices.find(x=>x.name_gu===sdn)||{}).code;
+const headDef=sdn=>({code:'',addr:'',email:'',...LHEAD[sdnCode(sdn)]});
+function sdnHead(sdn){let last=ltrStore.get('head-'+sdnCode(sdn));
+ const see=x=>{if(x&&x.head&&(!last||String(x.at)>String(last.at)))last=x};
+ for(const b of bens)if(b.sdn===sdn)see(b.data.ltr);for(const g of gpl)if(g.sdn===sdn)see(g.data);
+ return{...headDef(sdn),...(last?last.head:{})}}
+/* only a corrected letterhead is stored */
+const headChanged=(sdn,h)=>{const d=headDef(sdn);return['code','addr','email'].some(k=>h[k]!==d[k])};
+
+/* Letter model. In texts **x** is bold and BL is a blank to be filled by hand. */
+const BL='\u0001',orBl=x=>String(x??'').trim()||BL;
+function letterBase(sdn,v){const no=String(v.no||'').trim(),H=v.head;
+ return{top:[...LTOP,H.addr,...(H.email?['EMAIL: '+H.email]:[])].filter(Boolean),
+  ref:/[^\d]/.test(no)?no:`${H.code}/TECH/KJ/${fyOf(v.date)||fyOf(todayD)}/ ${orBl(no)}`,date:'DATE: '+orBl(v.date),
+  sign:['નાયબ ઇજનેર (સં. અને નિ.)',`${sdn} પેટા વિભાગીય કચેરી, MGVCL`]}}
+const docList=v=>[...LDOCS.map(x=>[x,(v.docs||[]).includes(x)]),...(String(v.docOther||'').trim()?[[v.docOther.trim(),true]]:[])];
+const CC_EE='કાર્યપાલક ઇજનેર સાહેબશ્રી, બોડેલી વિભાગીય કચેરી … આપ સાહેબશ્રીની જાણ સારું.';
+function benLetter(b,v){
+ const d=b.data,L=b.L,vil=d.village||'',amt=num(v.amt)>0?` રૂ. ${fmt(v.amt)}/-`:'',who=String(v.holder||'').trim(),cons=String(v.cons||'').trim();
  const intro='સવિનય જણાવવાનું કે આપે નવા ઘર વપરાશ હેતુના વીજ જોડાણ મેળવવા માટે કુટીર જ્યોત યોજના હેઠળ નોંધણી કરાવેલ હતી, જે ઉપરોક્ત સંદર્ભ નંબરથી પ્રાયોજના અધિકારી દ્વારા મંજૂર થઈ અત્રેની કચેરીને મળેલ છે.';
  const site='જેના અનુસંધાને કંપનીના ટેકનિકલ સ્ટાફ દ્વારા કરવામાં આવેલ સ્થળ તપાસ (સર્વે) દરમિયાન જાણવા મળ્યું છે કે, ';
  const rec='જેના અનુસંધાને કંપનીના સત્તાવાર રેકર્ડની ચકાસણી કરવામાં આવી ત્યારે માલૂમ પડ્યું કે ';
  const dues='મધ્ય ગુજરાત વીજ કંપની લિમિટેડના પ્રવર્તમાન નિયમો અનુસાર, જે પરિસર કે વ્યક્તિ સામે વીજ ચોરી કે અન્ય કોઈ પણ પ્રકારના જૂના લેણાં બાકી બોલતા હોય, ત્યાં સુધી નવું વીજ જોડાણ મંજૂર કરી શકાય નહીં, તેથી આપની નવા વીજ કનેક્શનની અરજી રદ કરવામાં આવે છે.';
- const P={
-  doc:[intro,`જેના અનુસંધાને કંપની દ્વારા આપશ્રીના દસ્તાવેજોની ચકાસણી કરતાં તેમાં <b>${D_}</b>ની નકલ ખૂટે છે. તો આપશ્રીને વિનંતી છે કે ${D_}ની નકલ અત્રેની કચેરીએ દિન-૭ માં જમા કરાવવી, જેથી આગળની કામગીરી હાથ ધરી શકાય. જો આપ સમય મર્યાદામાં ${D_}ની નકલ જમા કરાવવામાં અસમર્થ રહેશો તો આપની નવા વીજ જોડાણની અરજી કોઈ પણ આગોતરી જાણ કર્યા વગર રદ કરવામાં આવશે.`],
-  gp:[`સવિનય જણાવવાનું કે આપની ગ્રામ પંચાયત હેઠળના ${vil} ગામના અરજદાર <b>${esc(d.name)}</b> એ નવા ઘર વપરાશ હેતુના વીજ જોડાણ મેળવવા માટે કુટીર જ્યોત યોજના હેઠળ નોંધણી કરાવેલ હતી, જે ઉપરોક્ત સંદર્ભ નંબરથી પ્રાયોજના અધિકારી દ્વારા મંજૂર થઈ અત્રેની કચેરીને મળેલ છે.`,
-   `જેના અનુસંધાને કંપની દ્વારા અરજદારના દસ્તાવેજોની ચકાસણી કરતાં તેમાં <b>${D_}</b>ની નકલ ખૂટે છે. તો આપશ્રીને વિનંતી છે કે સદર અરજદારને આપની કક્ષાએથી જાણ કરી ${D_}ની નકલ અત્રેની કચેરીએ દિન-૭ માં જમા કરાવવા ઘટતી કાર્યવાહી કરવી, જેથી વીજ જોડાણની આગળની કામગીરી હાથ ધરી શકાય. સમય મર્યાદામાં નકલ જમા નહીં થાય તો સદર અરજી રદ કરવામાં આવશે, જેની નોંધ લેવા વિનંતી છે.`],
-  arr:[intro,`${rec}આપશ્રીના નામે મધ્ય ગુજરાત વીજ કંપનીના વીજ બિલની રકમ બાકી છે. આ અંતર્ગત સરકારશ્રી અને કંપનીના નિયમો મુજબની બાકી રકમ${amt} હજુ સુધી ભરપાઈ કરવામાં આવેલ નથી. ${dues}`],
-  theft:[intro,`${rec}આ જગ્યામાં આપશ્રીના નામે અગાઉ વીજ ચોરીનો કેસ નોંધાયેલો છે. આ વીજ ચોરીના કેસ અંતર્ગત સરકારશ્રી અને કંપનીના નિયમો મુજબની બાકી રકમ${amt} હજુ સુધી ભરપાઈ કરવામાં આવેલ નથી. ${dues}`],
-  exist:[intro,`${site}સંબંધિત સ્થળ પર હાલમાં આપ ઘર વપરાશ હેતુનું વીજ કનેક્શન ${e(v.holder)} ના નામે ધરાવો છો, જેનો ગ્રાહક નંબર ${e(v.cons)} છે. મધ્ય ગુજરાત વીજ કંપની લિમિટેડના પ્રવર્તમાન નિયમો અને શરતો અનુસાર, એક જ સર્વે નંબરમાં એક જ વપરાશ હેતુ માટે બીજું વીજ જોડાણ આપી શકાય નહીં, તેથી આપની નવા વીજ કનેક્શનની અરજી રદ કરવામાં આવે છે.`],
-  house:[intro,`${site}સંબંધિત સ્થળ પર હાલમાં કોઈ રહેણાક મકાન કે પાકું બાંધકામ અસ્તિત્વમાં નથી. મધ્ય ગુજરાત વીજ કંપની લિમિટેડના પ્રવર્તમાન નિયમો અને શરતો અનુસાર, જ્યાં સુધી સ્થળ પર મકાનનું બાંધકામ થયેલ ન હોય ત્યાં સુધી નવું વીજ જોડાણ આપી શકાય નહીં, તેથી આપની નવા વીજ કનેક્શનની અરજી રદ કરવામાં આવે છે.`,'ભવિષ્યમાં જ્યારે આપનું મકાનનું બાંધકામ પૂર્ણ થાય, ત્યારે આપ નિયમ મુજબ નવેસરથી ઓનલાઈન અરજી કરી શકો છો.']
- }[pan?'gp':v.kind];
- const to=pan?['સરપંચશ્રી / તલાટી કમ મંત્રીશ્રી,',`${vil} ગ્રામ પંચાયત,`,`તા. ${tal}, જી. છોટાઉદેપુર.`]
-  :[`${esc(d.name)},`,`${v.addr?esc(v.addr)+', ':''}${vil},`,`તા. ${tal}, જી. છોટાઉદેપુર.`,...(d.mobile?[`મો. ${esc(d.mobile)}`]:[])];
- const cc=['કાર્યપાલક ઇજનેર સાહેબશ્રી, બોડેલી વિભાગીય કચેરી … આપ સાહેબશ્રીની જાણ સારું.'];
- if(v.kind==='arr'||v.kind==='theft')cc.push('પ્રાયોજના અધિકારી સાહેબશ્રી, પ્રાયોજના વહીવટદારશ્રીની કચેરી, છોટાઉદેપુર … આપ સાહેબશ્રીની જાણ સારું.');
- if(pan)cc.push(`${esc(d.name)}, ${vil} … જાણ તથા જરૂરી કાર્યવાહી સારું.`);
- return`<div class="lpage"><div class="lfr"><div class="lhd"><img src="${LOGO}" alt="MGVCL"><div><div class="lco">MADHYA GUJARAT VIJ COMPANY LIMITED</div>
- <div>REGD OFFICE: SARDAR PATEL VIDHYUT BHAVAN, RACE COURSE, VADODARA 390007</div><div>CIN No: U40102GJ2003SGC042907</div><div>${esc(H.addr)}</div>${H.email?`<div>EMAIL: ${esc(H.email)}</div>`:''}</div></div>
- <div class="lbd"><div class="lrf"><span>${ref}</span><span>DATE: ${e(v.date)}</span></div><div class="lrp">BY RPAD</div>
- <div class="lto"><div>પ્રતિ,</div>${to.map(x=>`<div>${x}</div>`).join('')}</div>
- <div class="lsb"><b>વિષય:</b><span>${pan?'કુટીર જ્યોત યોજના હેઠળ મંજૂર થયેલ વીજ કનેક્શનના અરજદારના ખૂટતા દસ્તાવેજો બાબત.':'આપશ્રીના મંજૂર થયેલ કુટીર જ્યોત વીજ કનેક્શન બાબત.'}</span><b>સંદર્ભ:</b><span>${e(L.out_no)}${L.out_date?` તા. ${esc(L.out_date)}`:''}</span></div>
- <p class="ni">શ્રીમાન,</p>${P.map(x=>`<p>${x}</p>`).join('')}<p class="ni">જે આપશ્રીની જાણ સારું.</p><p class="ni">આપનો વિશ્વાસુ,</p>
- <div class="lsg"><div>નાયબ ઇજનેર (સં. અને નિ.)</div><div>${esc(b.sdn)} પેટા વિભાગીય કચેરી, MGVCL</div></div>
- <div class="lcc"><div>નકલ સવિનય રવાના:</div>${cc.map((x,i)=>`<div>${toGu(i+1)}) ${x}</div>`).join('')}</div></div></div></div>`}
-async function letterPdf(html,name){
+ const paras={
+  doc:[intro,'જેના અનુસંધાને કંપની દ્વારા આપશ્રીના દસ્તાવેજોની ચકાસણી કરતાં નીચે જણાવેલ યાદીમાં ટીક (✓) કરેલ દસ્તાવેજો ખૂટે છે. તો આપશ્રીને વિનંતી છે કે સદર દસ્તાવેજો અત્રેની કચેરીએ દિન-૭ માં જમા કરાવવા, જેથી આગળની કામગીરી હાથ ધરી શકાય.'],
+  arr:[intro,`${rec}${cons?`ગ્રાહક નંબર **${cons}** માં `:''}આપશ્રીના નામે મધ્ય ગુજરાત વીજ કંપનીના વીજ બિલની રકમ${amt?` **${amt.trim()}**`:''} બાકી છે, જે સરકારશ્રી અને કંપનીના નિયમો મુજબ હજુ સુધી ભરપાઈ કરવામાં આવેલ નથી. ${dues}`],
+  theft:[intro,`${rec}આ જગ્યામાં ${who?`**${who}** ના નામે`:'આપશ્રીના નામે'} અગાઉ વીજ ચોરીનો કેસ નોંધાયેલો છે. આ વીજ ચોરીના કેસ અંતર્ગત સરકારશ્રી અને કંપનીના નિયમો મુજબના વીજ બિલની બાકી રકમ${amt?` **${amt.trim()}**`:''} હજુ સુધી ભરપાઈ કરવામાં આવેલ નથી. ${dues}`],
+  exist:[intro,`${site}સંબંધિત સ્થળ પર હાલમાં આપ ઘર વપરાશ હેતુનું વીજ કનેક્શન **${orBl(who)}** ના નામે ધરાવો છો, જેનો ગ્રાહક નંબર **${orBl(cons)}** છે. મધ્ય ગુજરાત વીજ કંપની લિમિટેડના પ્રવર્તમાન નિયમો અને શરતો અનુસાર, એક જ સર્વે નંબરમાં એક જ વપરાશ હેતુ માટે બીજું વીજ જોડાણ આપી શકાય નહીં, તેથી આપની નવા વીજ કનેક્શનની અરજી રદ કરવામાં આવે છે.`],
+  house:[intro,`${site}સંબંધિત સ્થળ પર હાલમાં કોઈ રહેણાક મકાન કે પાકું બાંધકામ અસ્તિત્વમાં નથી. મધ્ય ગુજરાત વીજ કંપની લિમિટેડના પ્રવર્તમાન નિયમો અને શરતો અનુસાર, જ્યાં સુધી સ્થળ પર મકાનનું બાંધકામ થયેલ ન હોય ત્યાં સુધી નવું વીજ જોડાણ આપી શકાય નહીં, તેથી આપની નવા વીજ કનેક્શનની અરજી રદ કરવામાં આવે છે.`,'ભવિષ્યમાં જ્યારે આપનું મકાનનું બાંધકામ પૂર્ણ થાય, ત્યારે આપ નિયમ મુજબ નવેસરથી ઓનલાઈન અરજી કરી શકો છો.']}[v.kind];
+ return{...letterBase(b.sdn,v),rpad:true,
+  to:[`${d.name},`,`${v.addr?v.addr+', ':''}${vil},`,`તા. ${orBl(v.taluka)}, જી. છોટાઉદેપુર.`,...(d.mobile?[`મો. ${d.mobile}`]:[])],
+  subject:'આપશ્રીના મંજૂર થયેલ કુટીર જ્યોત વીજ કનેક્શન બાબત.',refs:[`${orBl(L.out_no)}${L.out_date?` તા.\u00a0${L.out_date}`:''}`],paras,
+  docs:v.kind==='doc'?docList(v):null,
+  after:[...(v.kind==='doc'?['જો આપ સમય મર્યાદામાં ઉપરોક્ત દસ્તાવેજો જમા કરાવવામાં અસમર્થ રહેશો તો આપની નવા વીજ જોડાણની અરજી કોઈ પણ આગોતરી જાણ કર્યા વગર રદ કરવામાં આવશે.']:[]),'જે આપશ્રીની જાણ સારું.'],
+  cc:[CC_EE,`સરપંચશ્રી / તલાટી કમ મંત્રીશ્રી, ${vil} ગ્રામ પંચાયત … જાણ સારું.`]}}
+function gpLetter(l,v,list){const d=l.data,N=toGu(list.length);
+ return{...letterBase(l.sdn,v),
+  to:['સરપંચશ્રી / તલાટી કમ મંત્રીશ્રી,',`${orBl(v.gp)} ગ્રામ પંચાયત,`,`તા. ${orBl(v.taluka)}, જી. છોટાઉદેપુર.`],
+  subject:'કુટીર જ્યોત યોજના હેઠળ મંજૂર થયેલ લાભાર્થીઓના ખૂટતા દસ્તાવેજો રજૂ કરવા બાબત.',
+  refs:[`પ્રાયોજના વહીવટદારશ્રીની કચેરી, છોટાઉદેપુરના પત્ર નં. ${orBl(d.out_no)}${d.out_date?` તા.\u00a0${d.out_date}`:''}`,...(d.tdo?[String(d.tdo)]:[]),...(d.div_out_no?[`બોડેલી વિભાગીય કચેરીના પત્ર નં. ${d.div_out_no}${d.div_out_date?` તા.\u00a0${d.div_out_date}`:''}`]:[])],
+  paras:[`ઉપરોક્ત વિષય તથા સંદર્ભ અન્વયે સવિનય જણાવવાનું કે આપની ગ્રામ પંચાયત હેઠળના **${v.village}** ગામના કુલ **${N}** લાભાર્થીઓની કુટીર જ્યોત યોજના હેઠળ નવા ઘર વપરાશ હેતુના વીજ જોડાણ માટેની યાદી અત્રેની કચેરીને દસ્તાવેજો વગર મળેલ છે. દસ્તાવેજોના અભાવે વીજ જોડાણની આગળની કામગીરી હાથ ધરી શકાતી નથી.`,
+   `તો આપશ્રીને વિનંતી છે કે ${v.annex?'આ સાથે સામેલ યાદી મુજબના':'નીચેની યાદી મુજબના'} લાભાર્થીઓને આપની કક્ષાએથી જાણ કરી, નીચે ટીક (✓) કરેલ દસ્તાવેજો દરેક લાભાર્થી દીઠ અત્રેની કચેરીએ દિન-૭ માં જમા કરાવવા ઘટતી કાર્યવાહી કરવી.`],
+  docs:docList(v),table:{annex:v.annex,title:`લાભાર્થીઓની યાદી – ગામ: ${v.village}, તા. ${orBl(v.taluka)} (કુલ ${N})`,head:['ક્રમ','લાભાર્થીનું નામ','ગામ / ફળિયું','મોબાઈલ નંબર'],rows:list.map((b,i)=>[toGu(i+1),b.data.name||'',b.data.village||'',String(b.data.mobile||'')])},
+  after:['જે આપશ્રીની જાણ તથા જરૂરી કાર્યવાહી સારું.'],
+  cc:[CC_EE,`તાલુકા વિકાસ અધિકારીશ્રી, તાલુકા પંચાયત કચેરી, ${orBl(v.taluka)} … જાણ સારું.`],encl:v.annex?`બિડાણ: લાભાર્થીઓની યાદી (કુલ ${N})`:''}}
+
+/* ----- model -> A4 page(s) ----- */
+const LROWS=28; /* rows on one page of an annexed list */
+function letterHtml(M){
+ const t=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split(BL).join('<span class="lbl">&nbsp;</span>'),img=`<img src="${LOGO}" alt="MGVCL">`;
+ const hd=`<div class="lhd">${img}<div>${M.top.map((x,i)=>`<div${i?'':' class="lco"'}>${esc(x)}</div>`).join('')}</div>${img}</div>`;
+ const pg=x=>`<div class="lpage"><div class="lfr">${hd}<div class="lbd"><div class="lrf"><span>${t(M.ref)}</span><span>${t(M.date)}</span></div>${x}</div></div></div>`;
+ const T_=M.table,tb=rows=>`<table class="ltb"><thead><tr>${T_.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ let h=pg(`${M.rpad?'<div class="lrp">BY RPAD</div>':''}<div class="lto"><div>પ્રતિ,</div>${M.to.map(x=>`<div>${t(x)}</div>`).join('')}</div>
+ <div class="lsb"><b>વિષય:</b><span>${t(M.subject)}</span><b>સંદર્ભ:</b><span>${M.refs.map((x,i)=>`<div>${M.refs.length>1?toGu(i+1)+') ':''}${t(x)}</div>`).join('')}</span></div>
+ <p class="ni">શ્રીમાન,</p>${M.paras.map(x=>`<p>${t(x)}</p>`).join('')}
+ ${M.docs?`<div class="lds">${M.docs.map(([x,c])=>`<div><span class="lck">${c?'✓':''}</span><span>${esc(x)}</span></div>`).join('')}</div>`:''}
+ ${T_&&!T_.annex?tb(T_.rows):''}${M.after.map((x,i)=>`<p${i===M.after.length-1?' class="ni"':''}>${t(x)}</p>`).join('')}
+ <div class="lsg">${M.sign.map(x=>`<div>${esc(x)}</div>`).join('')}</div>
+ <div class="lcc">${M.encl?`<div>${esc(M.encl)}</div>`:''}<div>નકલ સવિનય રવાના:</div>${M.cc.map((x,i)=>`<div>${toGu(i+1)}) ${t(x)}</div>`).join('')}</div>`);
+ if(T_&&T_.annex)for(let i=0;i<T_.rows.length;i+=LROWS)h+=pg(`<div class="ltt">${t(T_.title)}</div>${tb(T_.rows.slice(i,i+LROWS))}`);
+ return h}
+function offPage(html){const box=document.createElement('div');box.style.cssText='position:absolute;left:-10000px;top:0';box.innerHTML=html;document.body.appendChild(box);return box}
+const letterFits=M=>{const box=offPage(letterHtml(M)),f=box.querySelector('.lfr'),ok=f.scrollHeight<=f.clientHeight;box.remove();return ok};
+async function letterPdf(M,name){
  if(!window.html2canvas)await loadJs('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
  if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js');
- const box=document.createElement('div');box.style.cssText='position:absolute;left:-10000px;top:0';box.innerHTML=html;document.body.appendChild(box);
- try{await document.fonts.ready;await box.querySelector('img').decode();
-  const c=await html2canvas(box.firstElementChild,{scale:3,backgroundColor:'#fff',windowWidth:1200});
-  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);pdf.save(name)}finally{box.remove()}}
-function openLetter(id){
- const b=bens.find(x=>x.id===id);if(!b)return;const d=b.data,sv=d.ltr||ltrStore.get(id)||{};
- const kind=letterKind(d)||sv.kind||'doc',lk=k=>isLocked(d,k);
- const hd=sdnHead(b.sdn),inp=(k,l,val,x='')=>`<label>${esc(l)}<input data-l="${k}" value="${esc(val??'')}" ${x}></label>`;
- const m=modal(`<div><h2>${LG('Letter draft','પત્રનો ડ્રાફ્ટ')} · ${esc(nmOf(d))}</h2><div class="sub">${esc(vlOf(d))} · ${esc(sdnLbl(b.sdn))}${d.doc_status?' · '+esc(d.doc_status):''}${d.remark?' · '+esc(d.remark):''}</div></div>
- <div class="fgrid" id="ltF">
- <label>${LG('Letter type','પત્રનો પ્રકાર')}<select data-l="kind">${Object.entries(LKIND).map(([k,t])=>`<option value="${k}" ${k===kind?'selected':''}>${esc(LG(t[0],t[1]))}</option>`).join('')}</select></label>
- <label data-w="doc">${LG('Letter to','કોને')}<select data-l="to"><option value="ap">${LG('Applicant','અરજદાર')}</option><option value="gp" ${sv.to==='gp'?'selected':''}>${LG('Gram Panchayat','ગ્રામ પંચાયત')}</option></select></label>
- ${inp('no',LG('Outward no.','આઉટવર્ડ નં.'),d.doc_letter_no,lk('doc_letter_no')?'disabled':'')}
- <label>${LG('Letter date','પત્ર તારીખ')}<input type="date" data-l="date" value="${esc(dToIso(d.doc_letter_date)||dToIso(todayD))}" ${lk('doc_letter_date')?'disabled':''}></label>
- ${inp('addr',LG('Faliyu / address (optional)','ફળિયું / સરનામું (મરજિયાત)'),sv.addr)}
- ${inp('taluka',LG('Taluka','તાલુકો'),sv.taluka??b.L.taluka)}
- <div data-w="exist" class="fgrid" style="grid-column:1/-1">${inp('holder',LG('Existing connection in name of','હયાત જોડાણ કોના નામે'),sv.holder)}${inp('cons',LG('Existing consumer no.','હયાત ગ્રાહક નંબર'),sv.cons,'inputmode="numeric"')}</div>
- <div data-w="arr theft" style="grid-column:1/-1">${inp('amt',LG('Arrears amount, Rs. (optional)','બાકી રકમ રૂ. (મરજિયાત)'),d.arrears_amt,'type="number" step="any"'+(lk('arrears_amt')?' disabled':''))}</div>
- <div data-w="doc" style="grid-column:1/-1"><div class="note">${LG('Missing documents','ખૂટતા દસ્તાવેજો')}</div><div class="ldc">${LDOCS.map(x=>`<label><input type="checkbox" data-doc="${esc(x)}" ${(sv.docs||[]).includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div>${inp('docOther',LG('Other document (Gujarati)','અન્ય દસ્તાવેજ'),sv.docOther)}</div>
- <details style="grid-column:1/-1"><summary>${LG('Letterhead of sub division office','પેટા વિભાગીય કચેરીનું લેટરહેડ')}</summary><div class="fgrid" style="margin-top:8px">${inp('hcode',LG('Outward code','આઉટવર્ડ કોડ'),hd.code)}${inp('hemail','Email',hd.email)}<div style="grid-column:1/-1">${inp('haddr',LG('Office address line','કચેરીનું સરનામું'),hd.addr)}</div></div></details></div>
+ const box=offPage(letterHtml(M));
+ try{await document.fonts.ready;await Promise.all([...box.querySelectorAll('img')].map(i=>i.decode()));
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),P=[...box.children];
+  for(let i=0;i<P.length;i++){const c=await html2canvas(P[i],{scale:P.length>3?2:3,backgroundColor:'#fff',windowWidth:1200});if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)}
+  pdf.save(name)}finally{box.remove()}}
+async function letterPrint(M){const st=document.createElement('style');st.textContent='@page{size:A4;margin:0}';document.head.appendChild(st);$('#print').innerHTML=letterHtml(M);await Promise.all([...$('#print').querySelectorAll('img')].map(i=>i.decode()));window.print();st.remove()}
+
+/* ----- model -> Word file (.docx), fully editable ----- */
+async function letterDocx(M,name){
+ if(!window.JSZip)throw new Error('Word tool could not load. Please refresh the page.');
+ const W=10200; /* text width, twips */
+ const run=(s,o={})=>`<w:r><w:rPr><w:rFonts w:ascii="${o.f||'Calibri'}" w:hAnsi="${o.f||'Calibri'}" w:eastAsia="${o.f||'Calibri'}" w:cs="${o.f||'Shruti'}"/>${o.b?'<w:b/><w:bCs/>':''}<w:sz w:val="${o.sz||22}"/><w:szCs w:val="${o.sz||22}"/>${o.u?'<w:u w:val="single"/>':''}<w:lang w:val="en-IN" w:bidi="gu-IN"/></w:rPr>${o.tab?'<w:tab/>':''}<w:t xml:space="preserve">${xe(s)}</w:t></w:r>`;
+ const runs=(s,o={})=>String(s).split(BL).join('______________').split('**').map((x,i)=>x?run(x,{...o,b:o.b||i%2===1}):'').join('');
+ const p=(inner,o={})=>`<w:p><w:pPr>${o.brk?'<w:pageBreakBefore/>':''}${o.line?'<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="000000"/></w:pBdr>':''}${o.tabs?`<w:tabs><w:tab w:val="${o.tabs[0]}" w:pos="${o.tabs[1]}"/></w:tabs>`:''}<w:spacing w:before="${o.bf||0}" w:after="${o.af??0}" w:line="264" w:lineRule="auto"/>${o.ind?`<w:ind ${o.ind}/>`:''}${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${inner}</w:p>`;
+ let pid=0;const pic=()=>{pid++;const cx=600000,cy=634000;return`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${pid}" name="Logo ${pid}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${pid}" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
+ const tbl=(ws,rows,bd,hdr)=>`<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a,b)=>a+b,0)}" w:type="dxa"/>${bd?`<w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')}</w:tblBorders>`:''}<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r,i)=>`<w:tr><w:trPr><w:cantSplit/>${hdr&&!i?'<w:tblHeader/>':''}</w:trPr>${r.map((c,j)=>`<w:tc><w:tcPr><w:tcW w:w="${ws[j]}" w:type="dxa"/><w:vAlign w:val="${bd?'top':'center'}"/></w:tcPr>${c}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+ const T_=M.table,lst=()=>tbl([800,4400,3200,1800],[T_.head.map(h=>p(runs(h,{b:1,sz:20}))),...T_.rows.map(r=>r.map(c=>p(runs(c,{sz:20}))))],true,true);
+ const body=[
+  tbl([1300,W-2600,1300],[[p(pic(),{jc:'left'}),M.top.map((x,i)=>p(run(x,i?{sz:17}:{b:1,sz:30}),{jc:'center'})).join(''),p(pic(),{jc:'right'})]]),
+  p('',{line:1,af:80}),
+  p(runs(M.ref)+run(M.date.split(BL).join('______________'),{tab:1}),{tabs:['right',W]}),
+  M.rpad?p(run('BY RPAD',{b:1,u:1}),{jc:'center',bf:60,af:60}):'',
+  p(run('પ્રતિ,'),{bf:60}),...M.to.map(x=>p(runs(x))),
+  p(run('વિષય: ',{b:1})+runs(M.subject,{tab:0}),{bf:160,ind:'w:left="1700" w:hanging="800"'}),
+  ...M.refs.map((x,i)=>p((i?'':run('સંદર્ભ: ',{b:1}))+runs((M.refs.length>1?toGu(i+1)+') ':'')+x),{ind:i?'w:left="1700"':'w:left="1700" w:hanging="800"'})),
+  p(run('શ્રીમાન,'),{bf:160,af:100}),...M.paras.map(x=>p(runs(x),{af:100,jc:'both',ind:'w:firstLine="600"'})),
+  ...(M.docs||[]).map(([x,c])=>p(run(c?'☑':'☐',{f:'Segoe UI Symbol'})+run('  '+x),{ind:'w:left="600"'})),
+  T_&&!T_.annex?p('',{af:40})+lst()+p('',{af:40}):'',
+  ...M.after.map((x,i)=>p(runs(x),i===M.after.length-1?{bf:100,af:100}:{bf:100,jc:'both',ind:'w:firstLine="600"'})),
+  ...M.sign.map((x,i)=>p(run(x),{bf:i?0:700,jc:'center',ind:'w:left="5400"'})),
+  M.encl?p(run(M.encl,{sz:20}),{bf:200}):'',p(run('નકલ સવિનય રવાના:',{sz:20}),{bf:M.encl?0:200}),...M.cc.map((x,i)=>p(runs(`${toGu(i+1)}) ${x}`,{sz:20}))),
+  T_&&T_.annex?p(runs(T_.title,{b:1}),{brk:1,jc:'center',af:100})+lst()+p(''):''].join('');
+ const bs=['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="8" w:space="12" w:color="000000"/>`).join('');
+ const z=new JSZip();
+ z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/logo.png"/></Relationships>');
+ z.file('word/media/logo.png',LOGO.split(',')[1],{base64:true});
+ z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="800" w:bottom="850" w:left="906" w:header="400" w:footer="400" w:gutter="0"/><w:pgBorders w:offsetFrom="text">${bs}</w:pgBorders></w:sectPr></w:body></w:document>`);
+ const blob=await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ----- letter window shared by both letters -----
+   o: title, sub, fields (html), hd, read(v) adds own values, model(v), warn(v) -> text, need(v) -> text that blocks export, save(v,msg) -> bool, name(v) */
+const lInp=(k,l,val,x='')=>`<label>${esc(l)}<input data-l="${k}" value="${esc(val??'')}" ${x}></label>`;
+const lDocs=sel=>`<div><div class="note">${LG('Tick the missing documents','ખૂટતા દસ્તાવેજ પર ટીક કરો')}</div><div class="ldc">${LDOCS.map(x=>`<label><input type="checkbox" data-doc="${esc(x)}" ${sel.includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div></div>`;
+function letterWindow(o){
+ const m=modal(`<div><h2>${esc(o.title)}</h2><div class="sub">${esc(o.sub)}</div></div><div class="fgrid" id="ltF">${o.fields}
+ <details style="grid-column:1/-1"><summary>${LG('Letterhead of sub division office','પેટા વિભાગીય કચેરીનું લેટરહેડ')}</summary><div class="fgrid" style="margin-top:8px">${lInp('hcode',LG('Outward code','આઉટવર્ડ કોડ'),o.hd.code)}${lInp('hemail','Email',o.hd.email)}<div style="grid-column:1/-1">${lInp('haddr',LG('Office address line','કચેરીનું સરનામું'),o.hd.addr)}</div></div></details></div>
  <div class="lpv" id="ltP"></div><div class="note" id="ltM" role="status"></div>
- <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn g" id="ltX">${T('close')}</button><button class="btn g" id="ltS">${T('save')}</button><button class="btn g" id="ltPr">${LG('Print','પ્રિન્ટ')}</button><button class="btn" id="ltD">${LG('Export PDF','PDF Export')}</button></div>`);
- const q=s=>m.querySelector(s),g=k=>q(`[data-l="${k}"]`).value.trim(),msg=t=>{q('#ltM').textContent=t};
- const read=()=>({kind:g('kind'),to:g('to'),no:g('no'),date:isoToD(g('date')),addr:g('addr'),taluka:g('taluka'),holder:g('holder'),cons:g('cons'),amt:g('amt'),docs:[...m.querySelectorAll('[data-doc]:checked')].map(x=>x.dataset.doc),docOther:g('docOther'),head:{code:g('hcode'),addr:g('haddr'),email:g('hemail')}});
- const fit=()=>{const p=q('.lpage'),z=q('#ltP').clientWidth/794;p.style.transform=`scale(${z})`;q('#ltP').style.height=1123*z+'px'};
- const draw=()=>{const v=read();m.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('hidden',!x.dataset.w.split(' ').includes(v.kind)));q('#ltP').innerHTML=letterHtml(b,v);fit();
-  const dupNo=v.no&&bens.find(x=>x.id!==b.id&&!x.deleted&&x.sdn===b.sdn&&String(x.data.doc_letter_no||'').trim()===v.no&&(dToIso(x.data.doc_letter_date)||'').slice(0,4)===(dToIso(v.date)||'').slice(0,4));
-  msg(!v.no?LG('Outward no. is blank. It can be typed here or in the list.','આઉટવર્ડ નં. ખાલી છે. અહીં અથવા યાદીમાં લખી શકાય.'):dupNo?LG(`Outward no. ${v.no} is already used for ${nmOf(dupNo.data)}.`,`આઉટવર્ડ નં. ${v.no} અગાઉ ${nmOf(dupNo.data)} માટે વપરાયેલ છે.`)
-   :v.kind==='exist'&&(!v.cons||!v.holder)?LG('Enter the name and consumer no. of the existing connection.','હયાત જોડાણનું નામ અને ગ્રાહક નંબર લખો.'):v.kind==='doc'&&!v.docs.length&&!v.docOther?LG('Tick the missing documents.','ખૂટતા દસ્તાવેજ પર ટીક કરો.'):'')};
- q('#ltF').addEventListener('input',draw);q('#ltF').addEventListener('change',draw);draw();
- /* saves outward no, date, amount in the list row and the letter details in data.ltr; returns false when not saved */
- const save=async()=>{const v=read(),at=new Date().toISOString();
-  const ltr={kind:v.kind,to:v.to,addr:v.addr,taluka:v.taluka,holder:v.holder,cons:v.cons,docs:v.docs,docOther:v.docOther,at};
-  const oc=(offices.find(o=>o.name_gu===b.sdn)||{}).code,df={email:'',...LHEAD[oc]};
-  if(['code','addr','email'].some(k=>v.head[k]!==(df[k]||'')))ltr.head=v.head; /* only a corrected letterhead is stored */
-  const cur=bens.find(x=>x.id===id).data,nd={...cur,updated:at};
-  if(v.no&&!isLocked(cur,'doc_letter_no'))nd.doc_letter_no=v.no;
-  if(v.no&&v.date&&!isLocked(cur,'doc_letter_date'))nd.doc_letter_date=v.date;
-  if((v.kind==='arr'||v.kind==='theft')&&v.amt!==''&&!isLocked(cur,'arrears_amt'))nd.arrears_amt=Number(v.amt);
-  const put=x=>sb.from('beneficiaries').update({data:x}).eq('id',id).select('data').maybeSingle();
-  let local=false,r=await put({...nd,ltr});
-  if(r.error&&/only Release Connection/.test(r.error.message)){ /* database not yet updated with KJ_Letter_Draft.sql: keep letter details on this device */
-   local=true;ltrStore.set(id,ltr);if(ltr.head)ltrStore.set('head-'+oc,{head:ltr.head,at});r=await put(nd)}
-  if(r.error||!r.data){msg('Not saved: '+(r.error?r.error.message:'no permission'));return false}
-  b.data=r.data.data;derive();if(view==='kjl')renderKTable();else render();
-  toast(local?'Saved. Letter details are kept on this device only.':'Saved: '+nmOf(b.data));return true};
- const act=f=>async e=>{const btn=e.currentTarget;btn.disabled=true;try{await f()}catch(x){msg('Not done: '+(x.message||x))}btn.disabled=false};
- const fname=v=>`KJ_Letter_${sdnEn(b.sdn)}_${v.no||'DRAFT'}_${d.name_en||b.id}.pdf`.replace(/[\\/:*?"<>|\s]+/g,'_');
- q('#ltX').onclick=()=>m.remove();q('#ltS').onclick=act(save);
- q('#ltD').onclick=act(async()=>{const v=read();if(v.no&&!await save())return;msg(LG('Making PDF…','PDF બને છે…'));await letterPdf(letterHtml(b,v),fname(v));msg(v.no?LG('PDF downloaded.','PDF ડાઉનલોડ થઈ.'):LG('Draft PDF downloaded without outward no.','આઉટવર્ડ નં. વગર ડ્રાફ્ટ PDF ડાઉનલોડ થઈ.'))});
- q('#ltPr').onclick=act(async()=>{const v=read();if(v.no&&!await save())return;const st=document.createElement('style');st.textContent='@page{size:A4;margin:0}';document.head.appendChild(st);$('#print').innerHTML=letterHtml(b,v);await $('#print img').decode();window.print();st.remove()});
-}
+ <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn g" id="ltX">${T('close')}</button><button class="btn g" id="ltS">${T('save')}</button><button class="btn g" id="ltPr">${LG('Print','પ્રિન્ટ')}</button><button class="btn g" id="ltW">${LG('Export Word','Word Export')}</button><button class="btn" id="ltD">${LG('Export PDF','PDF Export')}</button></div>`);
+ const q=s=>m.querySelector(s),msg=t=>{q('#ltM').textContent=t};
+ const read=()=>{const v={};m.querySelectorAll('[data-l]').forEach(e=>v[e.dataset.l]=e.value.trim());v.date=isoToD(v.date);v.docs=[...m.querySelectorAll('[data-doc]:checked')].map(x=>x.dataset.doc);v.head={code:v.hcode,addr:v.haddr,email:v.hemail};return v};
+ const draw=()=>{const v=read();m.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('hidden',!x.dataset.w.split(' ').includes(v.kind)));
+  const P=q('#ltP'),z=P.clientWidth/794;P.innerHTML=`<div style="transform:scale(${z});transform-origin:0 0;width:794px">${letterHtml(o.model(v))}</div>`;P.style.height=1123*z*P.querySelectorAll('.lpage').length+'px';msg(o.need(v)||o.warn(v))};
+ q('#ltF').addEventListener('input',draw);q('#ltF').addEventListener('change',e=>{if(o.change)o.change(e,q);draw()});draw();
+ const act=f=>async e=>{const btn=e.currentTarget;btn.disabled=true;try{await f(read())}catch(x){msg('Not done: '+(x.message||x))}btn.disabled=false};
+ /* the number and details are saved first, then the file is made */
+ const out=f=>act(async v=>{const n=o.need(v);if(n){msg(n);toast(n);return}if(v.no&&!await o.save(v,msg))return;msg(LG('Making file…','ફાઇલ બને છે…'));await f(o.model(v),o.name(v).replace(/[\\/:*?"<>|\s]+/g,'_'));msg(v.no?LG('Done.','તૈયાર છે.'):LG('Draft made without outward no.','આઉટવર્ડ નં. વગર ડ્રાફ્ટ બન્યો.'))});
+ q('#ltX').onclick=()=>m.remove();q('#ltS').onclick=act(async v=>{const n=o.need(v);if(n){msg(n);return}await o.save(v,msg)});
+ q('#ltD').onclick=out((M,n)=>letterPdf(M,n+'.pdf'));q('#ltW').onclick=out((M,n)=>letterDocx(M,n+'.docx'));q('#ltPr').onclick=out(M=>letterPrint(M))}
+const dbOld=e=>/only Release Connection|gp_letters/.test(e.message); /* KJ_Letter_Draft.sql not yet run in the database */
+
+/* ----- LIST: letter to applicant ----- */
+function openLetter(id){
+ const b=bens.find(x=>x.id===id);if(!b)return;const d=b.data,sv=d.ltr||ltrStore.get(id)||{},lk=k=>isLocked(d,k)?'disabled':'',kind=letterKind(d)||sv.kind||'doc';
+ letterWindow({title:`${LG('Letter draft','પત્રનો ડ્રાફ્ટ')} · ${nmOf(d)}`,sub:[vlOf(d),sdnLbl(b.sdn),d.doc_status,d.remark].filter(Boolean).join(' · '),hd:sdnHead(b.sdn),
+  fields:`<label style="grid-column:1/-1">${LG('Letter type','પત્રનો પ્રકાર')}<select data-l="kind">${Object.entries(LKIND).map(([k,t])=>`<option value="${k}" ${k===kind?'selected':''}>${esc(LG(t[0],t[1]))}</option>`).join('')}</select></label>
+  ${lInp('no',LG('Outward no.','આઉટવર્ડ નં.'),d.doc_letter_no,lk('doc_letter_no'))}
+  <label>${LG('Letter date','પત્ર તારીખ')}<input type="date" data-l="date" value="${esc(dToIso(d.doc_letter_date)||dToIso(todayD))}" ${lk('doc_letter_date')}></label>
+  ${lInp('addr',LG('Faliyu / address (optional)','ફળિયું / સરનામું (મરજિયાત)'),sv.addr)}${lInp('taluka',LG('Taluka','તાલુકો'),sv.taluka??b.L.taluka)}
+  <div data-w="exist theft">${lInp('holder',LG('Connection / bill in the name of','વીજ જોડાણ / બિલ કોના નામે છે'),sv.holder)}</div>
+  <div data-w="exist arr">${lInp('cons',LG('Consumer no.','ગ્રાહક નંબર'),sv.cons,'inputmode="numeric"')}</div>
+  <div data-w="arr theft">${lInp('amt',LG('Arrears amount, Rs.','બાકી રકમ રૂ.'),d.arrears_amt,'type="number" step="any" '+lk('arrears_amt'))}</div>
+  <div data-w="doc" style="grid-column:1/-1">${lDocs(sv.docs||[])}${lInp('docOther',LG('Other document (Gujarati)','અન્ય દસ્તાવેજ'),sv.docOther)}</div>`,
+  model:v=>benLetter(b,v),need:()=>'',
+  warn:v=>{const dup=v.no&&bens.find(x=>x.id!==b.id&&!x.deleted&&x.sdn===b.sdn&&String(x.data.doc_letter_no||'').trim()===v.no&&fyOf(x.data.doc_letter_date)===fyOf(v.date));
+   return!v.no?LG('Outward no. is blank. It can be typed here or in the list.','આઉટવર્ડ નં. ખાલી છે. અહીં અથવા યાદીમાં લખી શકાય.'):dup?LG(`Outward no. ${v.no} is already used for ${nmOf(dup.data)}.`,`આઉટવર્ડ નં. ${v.no} અગાઉ ${nmOf(dup.data)} માટે વપરાયેલ છે.`)
+    :v.kind==='exist'&&(!v.cons||!v.holder)?LG('Enter the name and consumer no. of the existing connection.','હયાત જોડાણનું નામ અને ગ્રાહક નંબર લખો.'):v.kind==='doc'&&!v.docs.length&&!v.docOther?LG('Tick the missing documents.','ખૂટતા દસ્તાવેજ પર ટીક કરો.'):''},
+  name:v=>`KJ_Letter_${sdnEn(b.sdn)}_${v.no||'DRAFT'}_${d.name_en||b.id}`,
+  /* outward no, date and amount go to the list row; letter details to data.ltr */
+  save:async(v,msg)=>{const at=new Date().toISOString(),cur=bens.find(x=>x.id===id).data,nd={...cur,updated:at};
+   const ltr={kind:v.kind,addr:v.addr,taluka:v.taluka,holder:v.holder,cons:v.cons,docs:v.docs,docOther:v.docOther,at};if(headChanged(b.sdn,v.head))ltr.head=v.head;
+   if(v.no&&!isLocked(cur,'doc_letter_no'))nd.doc_letter_no=v.no;
+   if(v.no&&v.date&&!isLocked(cur,'doc_letter_date'))nd.doc_letter_date=v.date;
+   if((v.kind==='arr'||v.kind==='theft')&&v.amt!==''&&!isLocked(cur,'arrears_amt'))nd.arrears_amt=Number(v.amt);
+   const put=x=>sb.from('beneficiaries').update({data:x}).eq('id',id).select('data').maybeSingle();
+   let local=false,r=await put({...nd,ltr});
+   if(r.error&&dbOld(r.error)){local=true;ltrStore.set(id,ltr);if(ltr.head)ltrStore.set('head-'+sdnCode(b.sdn),{head:ltr.head,at});r=await put(nd)}
+   if(r.error||!r.data){msg('Not saved: '+(r.error?r.error.message:'no permission'));return false}
+   b.data=r.data.data;derive();if(view==='kjl')renderKTable();else render();
+   toast(local?'Saved. Letter details are kept on this device only.':'Saved: '+nmOf(b.data));return true}})}
+
+/* ----- Master Prayojana Office: list received without documents -> letter to each gram panchayat ----- */
+let gpl=[]; /* rows of gp_letters: {id:<letter id>|<village>, letter_id, sdn, village, data:{no,date,gp,taluka,docs,docOther,head,at}} */
+const gpVil=b=>String(b.data.village||'').replace(/\s*\([^)]*ફળ[^)]*\)/g,'').trim(); /* faliya is not a separate village */
+function gpNames(lid){const m=new Map();for(const b of benBase())if(b.letter_id===lid&&gpVil(b)){const k=gpVil(b);(m.get(k)||m.set(k,[]).get(k)).push(b)}for(const a of m.values())a.sort((x,y)=>num(x.n)-num(y.n));return m}
+const gpWant=l=>/વગર/.test(l.data.doc||'');
+function gpBtn(l,n){if(!gpWant(l)||!n)return'';const tot=gpNames(l.id).size,dn=gpl.filter(g=>g.letter_id===l.id).length;
+ return` <button class="btn s" data-gp="${esc(l.id)}" title="${LG('Letter to gram panchayat: list received without documents','ગ્રામ પંચાયતને પત્ર: દસ્તાવેજ વગર મળેલ યાદી')}">📄 ${LG('Panchayat','પંચાયત પત્ર')} ${dn}/${tot}</button>`}
+function openGp(lid,vil){
+ const l=letters.find(x=>x.id===lid),G=gpNames(lid);if(!l||!G.size)return;const vils=[...G.keys()],get=k=>gpl.find(g=>g.id===lid+'|'+k);
+ if(!G.has(vil))vil=vils.find(k=>!get(k))||vils[0];
+ const sv=(get(vil)||{}).data||{},all=G.get(vil),list=all.filter(b=>!b.rel&&b.data.doc_status!=='Documents OK'),skip=all.length-list.length,lk=sv.no&&!isDiv()?'disabled':'';
+ letterWindow({title:LG('Letter to gram panchayat','ગ્રામ પંચાયતને પત્ર'),sub:`${sdnLbl(l.sdn)} · SR ${l.data.sr} · ${list.length} ${LG('beneficiaries','લાભાર્થી')}${skip?` · ${skip} ${LG('released / documents OK left out','રીલીઝ થયેલ / દસ્તાવેજ OK બાદ')}`:''}`,hd:sdnHead(l.sdn),
+  fields:`<label style="grid-column:1/-1">${LG('Village','ગામ')}<select id="gpV">${vils.map(k=>`<option value="${esc(k)}" ${k===vil?'selected':''}>${esc(k)} (${G.get(k).length})${get(k)?' ✓ '+esc(get(k).data.no):''}</option>`).join('')}</select></label>
+  ${lInp('no',LG('Outward no. (required)','આઉટવર્ડ નં. (ફરજિયાત)'),sv.no,lk)}<label>${LG('Letter date (required)','પત્ર તારીખ (ફરજિયાત)')}<input type="date" data-l="date" value="${esc(dToIso(sv.date))}" ${lk}></label>
+  ${lInp('gp',LG('Gram panchayat name','ગ્રામ પંચાયતનું નામ'),sv.gp??vil)}${lInp('taluka',LG('Taluka','તાલુકો'),sv.taluka??l.data.taluka)}
+  <div style="grid-column:1/-1">${lDocs(sv.docs||LDOCS)}${lInp('docOther',LG('Other document (Gujarati)','અન્ય દસ્તાવેજ'),sv.docOther)}</div>`,
+  change:(e)=>{if(e.target.id==='gpV'){const v=e.target.value;e.target.closest('.modal').remove();openGp(lid,v)}},
+  model:v=>{const mk=annex=>gpLetter(l,{...v,village:vil,annex},list);const M=mk(false);return list.length<=15&&letterFits(M)?M:mk(true)},
+  need:v=>!list.length?LG('No pending name in this village.','આ ગામમાં કોઈ નામ બાકી નથી.'):!v.no||!v.date?LG('First enter outward no. and letter date.','પહેલા આઉટવર્ડ નંબર અને તારીખ નાખો.'):'',
+  warn:v=>v.docs.length||v.docOther?'':LG('Tick the required documents.','જરૂરી દસ્તાવેજ પર ટીક કરો.'),
+  name:v=>`KJ_Panchayat_Letter_${sdnEn(l.sdn)}_${v.no}_${vEn(vil)}`,
+  save:async(v,msg)=>{const at=new Date().toISOString(),data={no:v.no,date:v.date,gp:v.gp,taluka:v.taluka,docs:v.docs,docOther:v.docOther,at};if(headChanged(l.sdn,v.head))data.head=v.head;
+   const row={id:lid+'|'+vil,letter_id:lid,sdn:l.sdn,village:vil,data};const{error}=await sb.from('gp_letters').upsert(row);let local=false;
+   if(error){if(!dbOld(error)){msg('Not saved: '+error.message);return false}local=true;ltrStore.set('gp',{...(ltrStore.get('gp')||{}),[row.id]:row})}
+   gpl=gpl.filter(g=>g.id!==row.id).concat(row);if(view==='letters')renderLetters();
+   toast(local?'Saved on this device only.':'Saved: '+vil);return true}})}
 
 /* ---------- reports ---------- */
 /* ---------- KJ List (beneficiary-wise, like old portal) ---------- */
@@ -808,7 +906,7 @@ function renderKjl(){
  <div class="clrw"><button class="btn clr" id="kClr" type="button">✕ Clear filters</button></div></div>
  <div class="fbar">${isDiv()?'<button class="btn g" id="kAdd">+ Add beneficiaries</button>':''}${isDiv()?'<button class="btn" id="kUpB">⬆ Release MIS Upload</button><input type="file" id="kUpF" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn g" id="kXl">Export All data (Excel)</button><button class="btn" id="kXu">⬆ Update data from excel sheet</button><input type="file" id="kXuF" accept=".xlsx" hidden></div>
  <div id="kHead"></div><div id="kUp" class="hidden"></div>
- <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey); contact Division for correction. 📄 When Current Status or Remark shows documents / arrears / existing connection / house not ready, a “Letter” button appears next to Letter Date: type the outward no., then open it and export the PDF.</p>
+ <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey); contact Division for correction. 📄 When Current Status or Remark shows documents / arrears / existing connection / house not ready, a “Letter” button appears next to Letter Date: type the outward no., then open it and export the PDF or Word file.</p>
  <div class="kbox"><table class="t kt" id="kT"></table></div><div class="fbar" id="kPg"></div>`;
  if(KL.vil&&!ben.some(b=>b.data.village===KL.vil))KL.vil='';
  $('#kS').value=KL.sdn;
