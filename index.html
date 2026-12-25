@@ -795,6 +795,16 @@ async function letterDocx(M,name){
    o: title, sub, fields (html), hd, read(v) adds own values, model(v), warn(v) -> text, need(v) -> text that blocks export, save(v,msg) -> bool, name(v) */
 const lInp=(k,l,val,x='')=>`<label>${esc(l)}<input data-l="${k}" value="${esc(val??'')}" ${x}></label>`;
 const lDocs=sel=>`<div><div class="note">${LG('Tick the missing documents','ખૂટતા દસ્તાવેજ પર ટીક કરો')}</div><div class="ldc">${LDOCS.map(x=>`<label><input type="checkbox" data-doc="${esc(x)}" ${sel.includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div></div>`;
+/* outward no. and date are compulsory for every letter */
+const needNo=v=>!v.no||!v.date?LG('First enter outward no. and letter date.','પહેલા આઉટવર્ડ નંબર અને તારીખ નાખો.'):'';
+/* asked at export time when missing; resolves to {no,date} or null */
+function askNo(v,lockNo,lockDate){return new Promise(ok=>{
+ const m=modal(`<h2>${LG('Outward no. and date','આઉટવર્ડ નંબર અને તારીખ')}</h2><div class="note">${LG('Both are compulsory. They are saved with the letter.','બંને ફરજિયાત છે. પત્ર સાથે આપોઆપ સેવ થશે.')}</div>
+ <div class="fgrid"><label>${LG('Outward no.','આઉટવર્ડ નં.')}<input id="anN" value="${esc(v.no)}" ${lockNo?'disabled':''}></label><label>${LG('Letter date','પત્ર તારીખ')}<input id="anD" type="date" value="${esc(dToIso(v.date||todayD))}" ${lockDate?'disabled':''}></label></div><div class="note" id="anM" role="alert" style="color:#b3261e"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" id="anX">${T('close')}</button><button class="btn" id="anO">${LG('Save and export','સેવ કરી Export કરો')}</button></div>`);
+ const q=s=>m.querySelector(s),end=x=>{m.remove();ok(x)};m.onclick=e=>{if(e.target===m)end(null)};q('#anX').onclick=()=>end(null);
+ q('#anO').onclick=()=>{const x={no:q('#anN').value.trim(),date:isoToD(q('#anD').value)};if(needNo(x)){q('#anM').textContent=needNo(x);return}end(x)};
+ q(v.no?'#anD':'#anN').focus()})}
 function letterWindow(o){
  const m=modal(`<div><h2>${esc(o.title)}</h2><div class="sub">${esc(o.sub)}</div></div><div class="fgrid" id="ltF">${o.fields}
  <details style="grid-column:1/-1"><summary>${LG('Letterhead of sub division office','પેટા વિભાગીય કચેરીનું લેટરહેડ')}</summary><div class="fgrid" style="margin-top:8px">${lInp('hcode',LG('Outward code','આઉટવર્ડ કોડ'),o.hd.code)}${lInp('hemail','Email',o.hd.email)}<div style="grid-column:1/-1">${lInp('haddr',LG('Office address line','કચેરીનું સરનામું'),o.hd.addr)}</div></div></details></div>
@@ -807,7 +817,9 @@ function letterWindow(o){
  q('#ltF').addEventListener('input',draw);q('#ltF').addEventListener('change',e=>{if(o.change)o.change(e,q);draw()});draw();
  const act=f=>async e=>{const btn=e.currentTarget;btn.disabled=true;try{await f(read())}catch(x){msg('Not done: '+(x.message||x))}btn.disabled=false};
  /* the number and details are saved first, then the file is made */
- const out=f=>act(async v=>{const n=o.need(v);if(n){msg(n);toast(n);return}if(v.no&&!await o.save(v,msg))return;msg(LG('Making file…','ફાઇલ બને છે…'));await f(o.model(v),o.name(v).replace(/[\\/:*?"<>|\s]+/g,'_'));msg(v.no?LG('Done.','તૈયાર છે.'):LG('Draft made without outward no.','આઉટવર્ડ નં. વગર ડ્રાફ્ટ બન્યો.'))});
+ const out=f=>act(async v=>{
+  if(needNo(v)){const x=await askNo(v,q('[data-l="no"]').disabled,q('[data-l="date"]').disabled);if(!x)return;q('[data-l="no"]').value=x.no;q('[data-l="date"]').value=dToIso(x.date);draw();v=read()}
+  const n=o.need(v);if(n){msg(n);toast(n);return}if(!await o.save(v,msg))return;msg(LG('Making file…','ફાઇલ બને છે…'));await f(o.model(v),o.name(v).replace(/[\\/:*?"<>|\s]+/g,'_'));msg(LG('Done.','તૈયાર છે.'))});
  q('#ltX').onclick=()=>m.remove();q('#ltS').onclick=act(async v=>{const n=o.need(v);if(n){msg(n);return}await o.save(v,msg)});
  q('#ltD').onclick=out((M,n)=>letterPdf(M,n+'.pdf'));q('#ltW').onclick=out((M,n)=>letterDocx(M,n+'.docx'));q('#ltPr').onclick=out(M=>letterPrint(M))}
 const dbOld=e=>/only Release Connection|gp_letters/.test(e.message); /* KJ_Letter_Draft.sql not yet run in the database */
@@ -817,23 +829,23 @@ function openLetter(id){
  const b=bens.find(x=>x.id===id);if(!b)return;const d=b.data,sv=d.ltr||ltrStore.get(id)||{},lk=k=>isLocked(d,k)?'disabled':'',kind=letterKind(d)||sv.kind||'doc';
  letterWindow({title:`${LG('Letter draft','પત્રનો ડ્રાફ્ટ')} · ${nmOf(d)}`,sub:[vlOf(d),sdnLbl(b.sdn),d.doc_status,d.remark].filter(Boolean).join(' · '),hd:sdnHead(b.sdn),
   fields:`<label style="grid-column:1/-1">${LG('Letter type','પત્રનો પ્રકાર')}<select data-l="kind">${Object.entries(LKIND).map(([k,t])=>`<option value="${k}" ${k===kind?'selected':''}>${esc(LG(t[0],t[1]))}</option>`).join('')}</select></label>
-  ${lInp('no',LG('Outward no.','આઉટવર્ડ નં.'),d.doc_letter_no,lk('doc_letter_no'))}
-  <label>${LG('Letter date','પત્ર તારીખ')}<input type="date" data-l="date" value="${esc(dToIso(d.doc_letter_date)||dToIso(todayD))}" ${lk('doc_letter_date')}></label>
+  ${lInp('no',LG('Outward no. (required)','આઉટવર્ડ નં. (ફરજિયાત)'),d.doc_letter_no,lk('doc_letter_no'))}
+  <label>${LG('Letter date (required)','પત્ર તારીખ (ફરજિયાત)')}<input type="date" data-l="date" value="${esc(dToIso(d.doc_letter_date))}" ${lk('doc_letter_date')}></label>
   ${lInp('addr',LG('Faliyu / address (optional)','ફળિયું / સરનામું (મરજિયાત)'),sv.addr)}${lInp('taluka',LG('Taluka','તાલુકો'),sv.taluka??b.L.taluka)}
   <div data-w="exist theft">${lInp('holder',LG('Connection / bill in the name of','વીજ જોડાણ / બિલ કોના નામે છે'),sv.holder)}</div>
   <div data-w="exist arr">${lInp('cons',LG('Consumer no.','ગ્રાહક નંબર'),sv.cons,'inputmode="numeric"')}</div>
   <div data-w="arr theft">${lInp('amt',LG('Arrears / power theft amount, Rs.','બાકી રકમ / વીજ ચોરીની રકમ રૂ.'),d.arrears_amt,'type="number" step="any" '+lk('arrears_amt'))}</div>
   <div data-w="doc" style="grid-column:1/-1">${lDocs(sv.docs||[])}${lInp('docOther',LG('Other document (Gujarati)','અન્ય દસ્તાવેજ'),sv.docOther)}</div>`,
-  model:v=>benLetter(b,v),need:()=>'',
-  warn:v=>{const dup=v.no&&bens.find(x=>x.id!==b.id&&!x.deleted&&x.sdn===b.sdn&&String(x.data.doc_letter_no||'').trim()===v.no&&fyOf(x.data.doc_letter_date)===fyOf(v.date));
-   return!v.no?LG('Outward no. is blank. It can be typed here or in the list.','આઉટવર્ડ નં. ખાલી છે. અહીં અથવા યાદીમાં લખી શકાય.'):dup?LG(`Outward no. ${v.no} is already used for ${nmOf(dup.data)}.`,`આઉટવર્ડ નં. ${v.no} અગાઉ ${nmOf(dup.data)} માટે વપરાયેલ છે.`)
+  model:v=>benLetter(b,v),need:needNo,
+  warn:v=>{const dup=bens.find(x=>x.id!==b.id&&!x.deleted&&x.sdn===b.sdn&&String(x.data.doc_letter_no||'').trim()===v.no&&fyOf(x.data.doc_letter_date)===fyOf(v.date));
+   return dup?LG(`Outward no. ${v.no} is already used for ${nmOf(dup.data)}.`,`આઉટવર્ડ નં. ${v.no} અગાઉ ${nmOf(dup.data)} માટે વપરાયેલ છે.`)
     :v.kind==='exist'&&(!v.cons||!v.holder)?LG('Enter the name and consumer no. of the existing connection.','હયાત જોડાણનું નામ અને ગ્રાહક નંબર લખો.'):v.kind==='theft'&&!(num(v.amt)>0)?LG('Enter the power theft amount.','વીજ ચોરીની રકમ નાખો.'):v.kind==='doc'&&!v.docs.length&&!v.docOther?LG('Tick the missing documents.','ખૂટતા દસ્તાવેજ પર ટીક કરો.'):''},
-  name:v=>`KJ_Letter_${sdnEn(b.sdn)}_${v.no||'DRAFT'}_${d.name_en||b.id}`,
+  name:v=>`KJ_Letter_${sdnEn(b.sdn)}_${v.no}_${d.name_en||b.id}`,
   /* outward no, date and amount go to the list row; letter details to data.ltr */
   save:async(v,msg)=>{const at=new Date().toISOString(),cur=bens.find(x=>x.id===id).data,nd={...cur,updated:at};
    const ltr={kind:v.kind,addr:v.addr,taluka:v.taluka,holder:v.holder,cons:v.cons,docs:v.docs,docOther:v.docOther,at};if(headChanged(b.sdn,v.head))ltr.head=v.head;
-   if(v.no&&!isLocked(cur,'doc_letter_no'))nd.doc_letter_no=v.no;
-   if(v.no&&v.date&&!isLocked(cur,'doc_letter_date'))nd.doc_letter_date=v.date;
+   if(!isLocked(cur,'doc_letter_no'))nd.doc_letter_no=v.no;
+   if(!isLocked(cur,'doc_letter_date'))nd.doc_letter_date=v.date;
    if((v.kind==='arr'||v.kind==='theft')&&v.amt!==''&&!isLocked(cur,'arrears_amt'))nd.arrears_amt=Number(v.amt);
    const put=x=>sb.from('beneficiaries').update({data:x}).eq('id',id).select('data').maybeSingle();
    let local=false,r=await put({...nd,ltr});
@@ -860,7 +872,7 @@ function openGp(lid,vil){
   <div style="grid-column:1/-1">${lDocs(sv.docs||LDOCS)}${lInp('docOther',LG('Other document (Gujarati)','અન્ય દસ્તાવેજ'),sv.docOther)}</div>`,
   change:(e)=>{if(e.target.id==='gpV'){const v=e.target.value;e.target.closest('.modal').remove();openGp(lid,v)}},
   model:v=>{const mk=annex=>gpLetter(l,{...v,village:vil,annex},list);const M=mk(false);return list.length<=15&&letterFits(M)?M:mk(true)},
-  need:v=>!list.length?LG('No pending name in this village.','આ ગામમાં કોઈ નામ બાકી નથી.'):!v.no||!v.date?LG('First enter outward no. and letter date.','પહેલા આઉટવર્ડ નંબર અને તારીખ નાખો.'):'',
+  need:v=>!list.length?LG('No pending name in this village.','આ ગામમાં કોઈ નામ બાકી નથી.'):needNo(v),
   warn:v=>v.docs.length||v.docOther?'':LG('Tick the required documents.','જરૂરી દસ્તાવેજ પર ટીક કરો.'),
   name:v=>`KJ_Panchayat_Letter_${sdnEn(l.sdn)}_${v.no}_${vEn(vil)}`,
   save:async(v,msg)=>{const at=new Date().toISOString(),data={no:v.no,date:v.date,gp:v.gp,taluka:v.taluka,docs:v.docs,docOther:v.docOther,at};if(headChanged(l.sdn,v.head))data.head=v.head;
@@ -906,7 +918,7 @@ function renderKjl(){
  <div class="clrw"><button class="btn clr" id="kClr" type="button">✕ Clear filters</button></div></div>
  <div class="fbar">${isDiv()?'<button class="btn g" id="kAdd">+ Add beneficiaries</button>':''}${isDiv()?'<button class="btn" id="kUpB">⬆ Release MIS Upload</button><input type="file" id="kUpF" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn g" id="kXl">Export All data (Excel)</button><button class="btn" id="kXu">⬆ Update data from excel sheet</button><input type="file" id="kXuF" accept=".xlsx" hidden></div>
  <div id="kHead"></div><div id="kUp" class="hidden"></div>
- <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey); contact Division for correction. 📄 When Current Status or Remark shows documents / arrears / existing connection / house not ready, a “Letter” button appears next to Letter Date: type the outward no., then open it and export the PDF or Word file.</p>
+ <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey); contact Division for correction. 📄 When Current Status or Remark shows documents / arrears / existing connection / house not ready, a “Letter” button appears next to Letter Date: type the outward no. and letter date (both compulsory), then open it and export the PDF or Word file.</p>
  <div class="kbox"><table class="t kt" id="kT"></table></div><div class="fbar" id="kPg"></div>`;
  if(KL.vil&&!ben.some(b=>b.data.village===KL.vil))KL.vil='';
  $('#kS').value=KL.sdn;
@@ -923,7 +935,7 @@ function renderKjl(){
  $('#kXu').onclick=()=>{$('#kXuF').value='';$('#kXuF').click()};$('#kXuF').onchange=xlImport;
  $('#kPg').onclick=e=>{if(e.target.id==='kCfX'){KL.cf={};KL.page=0;renderKTable();return}if(e.target.id==='kPrev')KL.page--;else if(e.target.id==='kNext')KL.page++;else return;renderKTable();$('.kbox').scrollTop=0};
  const T_=$('#kT');
- T_.addEventListener('change',e=>{kPend=kSaveCell(e)});
+ T_.addEventListener('change',e=>{kPend=kPend.catch(()=>{}).then(()=>kSaveCell(e))});
  T_.addEventListener('click',e=>{const f=e.target.closest('[data-cf]');if(f){colFilter(f.dataset.cf);return}const b=e.target.closest('[data-ko]');if(b)openBen(b.dataset.ko);const lt=e.target.closest('[data-lt]');if(lt){const id=lt.dataset.lt;kPend.finally(()=>openLetter(id))}});
  renderKTable();
 }
