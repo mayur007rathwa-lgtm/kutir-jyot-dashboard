@@ -138,7 +138,8 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 /* ---- login: night hut, pull the cord to light it ---- */
 .kl{--a:#ffb938;position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;background:#090b10;color:#f3f4f7;font-size:16px;padding:10px 16px 24px}
 .kl .wash{position:absolute;inset:0;background:radial-gradient(circle at 32% 45%,color-mix(in srgb,var(--a) 26%,#10131b) 0,#10131b 62%);opacity:0;transition:opacity .5s}.kl.on .wash{opacity:1}
-.kl .dots{position:relative;z-index:3;display:flex;gap:4px;width:max-content;margin-left:auto;background:#171b24;border-radius:14px;padding:4px}
+.kl .ktop{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px 12px}.kl .dots,.kl .lang{display:flex;gap:4px;background:#171b24;border-radius:14px;padding:4px}
+.kl .lang button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:none;color:#a9b0be;font-weight:600;cursor:pointer}.kl .lang [aria-pressed=true]{background:var(--a);color:#10131a}
 .kl .dots button{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
 .kl .dots i{width:18px;height:18px;border-radius:50%;background:var(--a);transition:transform .2s}.kl .dots [aria-pressed=true] i{transform:scale(1.35);box-shadow:0 0 14px var(--a)}
 .kl .stage{position:relative;max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 96px)}
@@ -148,7 +149,7 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .kl .hint{margin:6px 0 0;padding:8px 16px;border-radius:12px;background:#1b202b;color:#fff;font-weight:600;border:0;min-height:44px;cursor:pointer}
 .kl .kcard{position:relative;z-index:2;width:100%;max-width:410px;justify-self:center;background:rgba(20,24,33,.92);border:1px solid color-mix(in srgb,var(--a) 34%,#262c39);border-radius:22px;padding:26px 24px;box-shadow:0 0 60px color-mix(in srgb,var(--a) 16%,transparent);display:grid;gap:14px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility 0s .45s}
 .kl.on .kcard{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-.kl .org{font-size:13px;font-weight:600;color:var(--a)}.kl h1{font:700 32px/1.05 'Baloo Bhai 2','Noto Sans Gujarati',sans-serif;margin:2px 0 4px;color:#fff}
+.kl .org{font-size:13px;font-weight:600;color:var(--a)}.kl h1{font:700 32px/1.2 'Baloo Bhai 2','Noto Sans Gujarati',sans-serif;margin:2px 0 4px;color:#fff}
 .kl .motv{color:#a9b0be;font-size:15px;min-height:46px}.kl .motv .t{transition:opacity .6s ease}.kl .motv .t.out{opacity:0}
 .kl label{font-size:14px;color:#a9b0be}.kl input,.kl select{height:48px;border-radius:12px;border-color:#394152;background:#1e2430;color:#fff;padding:0 14px;color-scheme:dark}
 .kl input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 60px #1e2430 inset}
@@ -158,7 +159,7 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .kl .foot{font-size:13px;color:#a9b0be;text-align:center;border-top:1px solid #2a3040;padding-top:12px}.kl .foot b{display:block;color:#f3f4f7;font-weight:600}
 .kl :focus-visible{outline:2px solid var(--a);outline-offset:2px}.kl .cord:focus-visible{outline:none}
 .kl.flick .lit,.kl.flick .wash{animation:klF .5s steps(2) 1}@keyframes klF{0%,40%,80%{opacity:.1}20%,60%,100%{opacity:1}}
-@media(max-width:760px){.kl .stage{grid-template-columns:minmax(0,1fr);gap:10px;min-height:0}.kl .scene svg{max-height:min(42vh,340px)}.kl .wash{background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--a) 26%,#10131b) 0,#10131b 60%)}.kl .dots{margin-right:auto}.kl .kcard{padding:20px 18px}}
+@media(max-width:760px){.kl .stage{grid-template-columns:minmax(0,1fr);gap:10px;min-height:0}.kl .scene svg{max-height:min(42vh,340px)}.kl .wash{background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--a) 26%,#10131b) 0,#10131b 60%)}.kl .ktop{justify-content:center;gap:6px}.kl .dots{gap:0}.kl .dots button{width:35px}.kl .lang button{padding:0 9px}.kl .kcard{padding:20px 18px}}
 @media(prefers-reduced-motion:reduce){.kl *{transition:none!important;animation:none!important}}
 /* SDN letter: A4 page at 96 dpi */
 .lpv{overflow:hidden;border:1px solid var(--grid);flex:none}.lpage+.lpage{break-before:page}
@@ -316,18 +317,26 @@ const HUT=`<svg viewBox="0 0 400 420" role="group" aria-label="Village hut with 
  <g class="cord" id="klC" role="button" tabindex="0" aria-label="Light switch cord"><rect x="199" y="277" width="52" height="82" fill="transparent"/><line x1="225" y1="271" x2="225" y2="323" stroke="#e3bd62" stroke-width="2.5"/><g transform="translate(225 323)"><circle r="15" fill="var(--a)" opacity=".28"/><circle r="7.5" fill="#e3bd62"/></g></g>
  </svg>`;
 // Night scene: pulling the bulb cord lights the hut and shows the login form. With a message (idle logout) it opens lit.
-function showLogin(msg){
- const opts=[['DIV','Bodeli Division (all SDN)'],['BODELI','Bodeli SDN'],['CHHOTAUDEPUR','Chhotaudepur SDN'],['TEJGADH','Tejgadh SDN'],['KAWANT','Kawant SDN'],['NASWADI','Naswadi SDN'],['PAVIJETPUR','Pavi Jetpur SDN']];
+// msg is always the English text; lgT shows it in the chosen language. keep: what was on screen before a language change.
+const LGU={'Logged out after 15 minutes of no use. Please login again.':'૧૫ મિનિટ સુધી ઉપયોગ ન થવાથી લોગઆઉટ થયેલ છે. ફરીથી લોગીન કરશો.',
+ 'Wrong password for this office. Please check and try again.':'આ કચેરી માટે પાસવર્ડ ખોટો છે. ચકાસીને ફરી પ્રયત્ન કરશો.',
+ 'This login has no office assigned.':'આ લોગીન સાથે કોઈ કચેરી જોડાયેલ નથી.'};
+const lgT=m=>LANG==='gu'?LGU[m]||m:m;
+function showLogin(msg,keep){
+ const W=(e,g)=>LANG==='gu'?g:e;
+ const opts=[['DIV','Bodeli Division (all SDN)','બોડેલી વિભાગીય કચેરી'],...[['BODELI','Bodeli','બોડેલી'],['CHHOTAUDEPUR','Chhotaudepur','છોટાઉદેપુર'],['TEJGADH','Tejgadh','તેજગઢ'],['KAWANT','Kawant','કવાંટ'],['NASWADI','Naswadi','નસવાડી'],['PAVIJETPUR','Pavi Jetpur','પાવી જેતપુર']].map(([c,e,g])=>[c,e+' SDN',g+' પેટા વિભાગીય કચેરી'])].map(([c,e,g])=>[c,W(e,g)]);
  $('#app').innerHTML=`<div class="kl" id="kl"><div class="wash"></div>
- <div class="dots" role="group" aria-label="Light colour">${Object.entries(KLC).map(([k,h])=>`<button type="button" data-k="${k}" aria-label="${k} light"><i style="--a:${h}"></i></button>`).join('')}</div>
+ <div class="ktop"><div class="lang" role="group" aria-label="Language / ભાષા"><button type="button" data-l="en" lang="en" aria-pressed="${LANG!=='gu'}">Eng</button><button type="button" data-l="gu" lang="gu" aria-pressed="${LANG==='gu'}">ગુજરાતી</button></div>
+ <div class="dots" role="group" aria-label="Light colour">${Object.entries(KLC).map(([k,h])=>`<button type="button" data-k="${k}" aria-label="${k} light"><i style="--a:${h}"></i></button>`).join('')}</div></div>
  <div class="stage"><div class="scene">${HUT}<button type="button" class="hint" id="klH"></button></div>
- <div class="kcard"><div><div class="org">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1><div class="motv" role="status"><span class="t" id="mvT"></span></div></div>
- <label>Office<select id="lgO">${opts.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>
- <label>Password<span class="pwd"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="eye" id="lgE" aria-label="Show password">Show</button></span></label>
- <button class="go" id="lgB">Login</button><div id="lgM" class="lgmsg" role="alert">${esc(msg||'')}</div>
- <div class="foot"><b>${PREP}</b>Forgot password? Contact Division office.</div></div></div></div>`;
+ <div class="kcard"><div><div class="org">${W('MGVCL · BODELI DIVISION','MGVCL · બોડેલી વિભાગીય કચેરી')}</div><h1>${T('title')}</h1><div class="motv" role="status"><span class="t" id="mvT"></span></div></div>
+ <label>${W('Office','કચેરી')}<select id="lgO">${opts.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>
+ <label>${W('Password','પાસવર્ડ')}<span class="pwd"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="eye" id="lgE"></button></span></label>
+ <button class="go" id="lgB">${T('login')}</button><div id="lgM" class="lgmsg" role="alert"></div>
+ <div class="foot"><b>${PREP}</b>${W('Forgot password? Contact Division office.','પાસવર્ડ ભૂલી ગયા છો? વિભાગીય કચેરીનો સંપર્ક કરશો.')}</div></div></div></div>`;
+ let err='';const say=m=>{err=m||'';$('#lgM').textContent=lgT(err)};
  const kl=$('#kl'),cord=$('#klC'),ln=cord.querySelector('line'),kn=cord.querySelector('g');
- const light=v=>{kl.classList.toggle('on',v);cord.setAttribute('aria-pressed',v);$('#klH').textContent=v?'લાઇટ બંધ કરવા દોરી ખેંચો':'દોરી ખેંચો અથવા અહીં અડો'};
+ const light=v=>{kl.classList.toggle('on',v);cord.setAttribute('aria-pressed',v);$('#klH').textContent=v?W('Pull the cord to switch off','લાઇટ બંધ કરવા દોરી ખેંચો'):W('Pull the cord or tap here','દોરી ખેંચો અથવા અહીં અડો')};
  const flip=()=>light(!kl.classList.contains('on'));
  const flick=()=>{kl.classList.remove('flick');void kl.offsetWidth;kl.classList.add('flick')};
  const hue=k=>{if(!KLC[k])k='amber';kl.style.setProperty('--a',KLC[k]);kl.querySelectorAll('.dots button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
@@ -342,18 +351,21 @@ function showLogin(msg){
  cord.onpointercancel=()=>{from=null;back()};
  cord.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(30);flip();back()}};
  $('#klH').onclick=()=>{if(!kl.classList.contains('on'))light(true)};
- hue(localStorage.getItem('kj-light'));light(!!msg);
+ hue(localStorage.getItem('kj-light'));say(msg);light(keep?keep.lit:!!msg);
  const MV={gu:['દરેક ઘરમાં ઉજાસ, એ જ અમારો પ્રયાસ.','કુટીર જ્યોત: છેવાડાના ઘર સુધી પ્રકાશ પહોંચાડવાનો સંકલ્પ.','સમયસર કામગીરી, સંતોષકારક સેવા, એ જ અમારી ઓળખ.','એક જોડાણ, એક પરિવારના જીવનમાં નવો પ્રકાશ.','Light to Every Home, Pride in Every Work.'],
   en:['Light in every home, that is our effort.','Kutir Jyot: a resolve to reach light to the last home.','Timely work and satisfying service are our identity.','One connection, new light in a family\'s life.','Light to Every Home, Pride in Every Work.']};
  const mvL=MV[LANG==='gu'?'gu':'en'];let mi=0;$('#mvT').textContent=mvL[0];clearInterval(window.__mvI);
  window.__mvI=setInterval(()=>{const t=$('#mvT');if(!t){clearInterval(window.__mvI);return}t.classList.add('out');setTimeout(()=>{mi=(mi+1)%mvL.length;t.textContent=mvL[mi];t.classList.remove('out')},600)},5000);
- const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;
- const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
+ const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;if(keep){$('#lgO').value=keep.o;$('#lgP').value=keep.p}
+ const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;say('');
   const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+LOGIN_DOMAIN,password:$('#lgP').value});
-  $('#lgB').disabled=false;if(error){$('#lgM').textContent='Wrong password for this office. Please check and try again.';flick();return}
+  $('#lgB').disabled=false;if(error){say('Wrong password for this office. Please check and try again.');flick();return}
   localStorage.setItem('kj-last-office',c);touchIdle(true);boot()};
  $('#lgB').onclick=go;$('#lgP').onkeydown=e=>{if(e.key==='Enter')go()};
- $('#lgE').onclick=()=>{const p=$('#lgP'),sh=p.type==='password';p.type=sh?'text':'password';$('#lgE').textContent=sh?'Hide':'Show';$('#lgE').setAttribute('aria-label',sh?'Hide password':'Show password');p.focus()};
+ const eye=sh=>{$('#lgP').type=sh?'text':'password';$('#lgE').textContent=sh?W('Hide','છુપાવો'):W('Show','બતાવો');$('#lgE').setAttribute('aria-label',sh?W('Hide password','પાસવર્ડ છુપાવો'):W('Show password','પાસવર્ડ બતાવો'))};
+ eye(!!(keep&&keep.sh));$('#lgE').onclick=()=>{eye($('#lgP').type==='password');$('#lgP').focus()};
+ kl.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{if(b.dataset.l===LANG||$('#lgB').disabled)return;const was={lit:kl.classList.contains('on'),o:$('#lgO').value,p:$('#lgP').value,sh:$('#lgP').type==='text'};
+  LANG=b.dataset.l;localStorage.setItem('kj-lang',LANG);showLogin(err,was);$(`.lang [data-l=${LANG}]`).focus()});
 }
 
 /* ---------- shell (header + side bar menu) ---------- */
