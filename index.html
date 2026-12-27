@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kutir Jyot Dashboard · MGVCL Bodeli</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@700&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -67,7 +67,6 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .mbox{background:#fff;border-radius:12px;max-width:720px;width:100%;padding:16px;display:flex;flex-direction:column;gap:12px}
 .fgrid{display:grid;grid-template-columns:1fr;gap:10px}
 .lock{background:#f3f3f3;border-radius:8px;padding:10px;font-size:13px}
-.login{max-width:380px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
 .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#e3effc;color:var(--blue)}
 @media(min-width:760px){
  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -123,10 +122,6 @@ main{padding-top:10px}
 .kpi{border-top:4px solid #257de0}
 .kpi[data-k="pen"]{border-top-color:#dc3c3d}.kpi[data-k="p30"]{border-top-color:#f18a59}.kpi[data-k="rel"]{border-top-color:#0aac23}.kpi[data-k="dup"]{border-top-color:#fbb315}
 .btn{border-radius:10px}
-.lgwrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px;background:linear-gradient(160deg,#0b4f9c 0,#257de0 45%,#eef4fc 45.1%)}
-.lghero{color:#fff;text-align:center;padding:40px 0 22px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.lghero h1{font-size:26px;color:#fff}.lgsub{opacity:.9;font-size:14px}
-.login{margin:0 auto;width:100%;max-width:400px;padding:22px;box-shadow:0 10px 30px rgba(11,79,156,.2)}
 .btn.big{height:48px;font-size:16px}
 footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .kt .st3{position:sticky;left:216px;background:#fff;z-index:1;min-width:120px;max-width:160px;white-space:normal;box-shadow:1px 0 0 var(--grid)}
@@ -138,22 +133,33 @@ footer.prep{margin:auto 0 0;padding:28px 0 20px;color:#0b4f9c;text-align:center}
 .cfl{max-height:46vh;overflow:auto;border:1px solid var(--grid);border-radius:8px;margin:8px 0}.cfl label{display:flex!important;flex-direction:row!important;justify-content:flex-start;text-align:left;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #f0f0f0;font-size:14px;min-height:40px;margin:0;font-weight:400}.cfl input[type=checkbox]{width:20px;height:20px;flex:none}.cfl .cfm{background:#f4f6f9;font-weight:600}.cfl .cfd{padding-left:34px}.cfl .tg{margin-left:auto;border:0;background:none;font-size:16px;min-width:36px;min-height:36px;cursor:pointer}
 .kt tr.krel td.st1,.kt tr.krel td.st2,.kt tr.krel td.st3{background:var(--okbg)}
 @media(max-width:600px){header.top{position:static}.kt .st3{min-width:90px!important;max-width:110px!important}.hbtn .btn{padding:0 8px;font-size:12px;height:34px}.logo.sm{display:none}header.top h1{font-size:17px}.prep.hp{font-size:14px}.kt .st2{width:130px;min-width:130px;max-width:130px}.kt .st3{left:176px;min-width:100px}}
-.pwd{position:relative;display:block}.pwd input{padding-right:52px}.eye{position:absolute;right:4px;top:4px;width:44px;height:36px;border:none;background:none;font-size:20px;cursor:pointer}
 .row2.one{grid-template-columns:1fr!important}
 .kt input:disabled,.kt select:disabled,.fgrid input:disabled,.fgrid select:disabled{background:#eef1f5;color:#333;border-color:#d5dbe3;cursor:not-allowed}
-.spl{position:fixed;inset:0;z-index:999;background:radial-gradient(ellipse at 50% 40%,#13284d 0,#060c1a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;transition:opacity .6s ease}
-.spl.out{opacity:0;pointer-events:none}.spl svg{width:min(78vw,380px);height:auto}
-.spl .sglow{opacity:0;animation:sOn 1.4s ease-out 1.4s forwards}.spl .swin{fill:#1c2a44;animation:sWin 1s ease-out 1.7s forwards}
-.spl .sbulb{fill:#4a4a4a;animation:sBulb .25s steps(1) 1.4s forwards}.spl .sray{opacity:0;animation:sOn .8s ease-out 1.6s forwards}
-.spl .stx{opacity:0;animation:sOn .9s ease-out 2.6s forwards;text-align:center}.spl .stx b{font-size:24px;display:block}.spl .stx span{font-size:14px;color:#fbd46b}
-.spl .star{animation:sTw 1.6s ease-in-out infinite alternate}
-@keyframes sOn{to{opacity:1}}@keyframes sWin{to{fill:#ffd45c}}@keyframes sBulb{to{fill:#fff3b0}}@keyframes sTw{from{opacity:.3}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.spl *{animation-duration:.01s!important;animation-delay:0s!important}}
-.motv{width:100%;max-width:440px;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,#0b4f9c,#257de0 55%,#f2a600);color:#fff;text-align:center;font-weight:600;font-size:16px;line-height:1.45;min-height:58px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 0 0 rgba(251,179,21,.0);animation:mglow 2.6s ease-in-out infinite}
-.motv span.t{transition:opacity .6s ease}.motv span.t.out{opacity:0}
-@keyframes mglow{0%,100%{box-shadow:0 0 6px 1px rgba(251,179,21,.35)}50%{box-shadow:0 0 20px 5px rgba(251,179,21,.75)}}
-@media (prefers-reduced-motion:reduce){.motv{animation:none}.motv span.t{transition:none}}
-.lgprep{font-size:16px;font-weight:600;color:#0b4f9c;text-align:center;padding-top:4px}
+/* ---- login: night hut, pull the cord to light it ---- */
+.kl{--a:#ffb938;position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;background:#090b10;color:#f3f4f7;font-size:16px;padding:10px 16px 24px}
+.kl .wash{position:absolute;inset:0;background:radial-gradient(circle at 32% 45%,color-mix(in srgb,var(--a) 26%,#10131b) 0,#10131b 62%);opacity:0;transition:opacity .5s}.kl.on .wash{opacity:1}
+.kl .dots{position:relative;z-index:3;display:flex;gap:4px;width:max-content;margin-left:auto;background:#171b24;border-radius:14px;padding:4px}
+.kl .dots button{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.kl .dots i{width:18px;height:18px;border-radius:50%;background:var(--a);transition:transform .2s}.kl .dots [aria-pressed=true] i{transform:scale(1.35);box-shadow:0 0 14px var(--a)}
+.kl .stage{position:relative;max-width:1120px;margin:auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:center;min-height:calc(100vh - 96px)}
+.kl .scene{position:relative;z-index:1;text-align:center}.kl .scene svg{display:block;width:100%;height:auto;max-height:min(68vh,560px);overflow:visible;user-select:none;-webkit-user-select:none}
+.kl .lit{opacity:0;transition:opacity .35s}.kl.on .lit{opacity:1}.kl .dim{filter:brightness(.42);transition:filter .35s}.kl.on .dim{filter:none}
+.kl .cord{cursor:grab;touch-action:none;outline:none}.kl .cord:active{cursor:grabbing}.kl .cord:focus-visible g circle{stroke:#fff;stroke-width:2}
+.kl .hint{margin:6px 0 0;padding:8px 16px;border-radius:12px;background:#1b202b;color:#fff;font-weight:600;border:0;min-height:44px;cursor:pointer}
+.kl .kcard{position:relative;z-index:2;width:100%;max-width:410px;justify-self:center;background:rgba(20,24,33,.92);border:1px solid color-mix(in srgb,var(--a) 34%,#262c39);border-radius:22px;padding:26px 24px;box-shadow:0 0 60px color-mix(in srgb,var(--a) 16%,transparent);display:grid;gap:14px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+.kl.on .kcard{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.kl .org{font-size:13px;font-weight:600;color:var(--a)}.kl h1{font:700 32px/1.05 'Baloo Bhai 2','Noto Sans Gujarati',sans-serif;margin:2px 0 4px;color:#fff}
+.kl .motv{color:#a9b0be;font-size:15px;min-height:46px}.kl .motv .t{transition:opacity .6s ease}.kl .motv .t.out{opacity:0}
+.kl label{font-size:14px;color:#a9b0be}.kl input,.kl select{height:48px;border-radius:12px;border-color:#394152;background:#1e2430;color:#fff;padding:0 14px;color-scheme:dark}
+.kl input:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:0 0 0 60px #1e2430 inset}
+.kl .pwd{position:relative;display:block}.kl .pwd input{padding-right:78px}.kl .eye{position:absolute;right:2px;top:2px;height:44px;padding:0 14px;border:0;background:none;color:var(--a);font-size:14px;font-weight:600;cursor:pointer}
+.kl .go{height:50px;border:0;border-radius:12px;background:var(--a);color:#10131a;font-weight:700;font-size:17px;cursor:pointer}.kl .go:disabled{opacity:.6}
+.kl .lgmsg{font-size:14px;color:#ff9c92}.kl .lgmsg:empty{display:none}
+.kl .foot{font-size:13px;color:#a9b0be;text-align:center;border-top:1px solid #2a3040;padding-top:12px}.kl .foot b{display:block;color:#f3f4f7;font-weight:600}
+.kl :focus-visible{outline:2px solid var(--a);outline-offset:2px}.kl .cord:focus-visible{outline:none}
+.kl.flick .lit,.kl.flick .wash{animation:klF .5s steps(2) 1}@keyframes klF{0%,40%,80%{opacity:.1}20%,60%,100%{opacity:1}}
+@media(max-width:760px){.kl .stage{grid-template-columns:minmax(0,1fr);gap:10px;min-height:0}.kl .scene svg{max-height:min(42vh,340px)}.kl .wash{background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--a) 26%,#10131b) 0,#10131b 60%)}.kl .dots{margin-right:auto}.kl .kcard{padding:20px 18px}}
+@media(prefers-reduced-motion:reduce){.kl *{transition:none!important;animation:none!important}}
 /* SDN letter: A4 page at 96 dpi */
 .lpv{overflow:hidden;border:1px solid var(--grid);flex:none}.lpage+.lpage{break-before:page}
 .ldc{display:flex;flex-wrap:wrap;gap:4px 14px;margin:4px 0 8px}.ldc label{flex-direction:row;align-items:center;gap:6px;min-height:40px;font-size:14px;color:var(--tx)}.ldc input{width:20px;height:20px}
@@ -287,36 +293,56 @@ async function boot(){
 }
 const PREP='Prepared by- Mayur Rathava (JE Tech) Bodeli Division';
 const BOLT='<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#fbb315" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
-let splashDone=false;
-function splash(){if(splashDone)return;splashDone=true;
- const d=document.createElement('div');d.className='spl';d.setAttribute('role','img');d.setAttribute('aria-label','Kutir Jyot: a village hut lit by a bulb');
- d.innerHTML=`<svg viewBox="0 0 400 300" aria-hidden="true">
- <defs><radialGradient id="sg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset=".45" stop-color="#fbb315" stop-opacity=".45"/><stop offset="1" stop-color="#fbb315" stop-opacity="0"/></radialGradient></defs>
- <g fill="#fff"><circle class="star" cx="40" cy="40" r="1.6"/><circle class="star" cx="110" cy="22" r="1.2" style="animation-delay:.4s"/><circle class="star" cx="300" cy="30" r="1.5" style="animation-delay:.8s"/><circle class="star" cx="360" cy="70" r="1.1" style="animation-delay:.2s"/><circle class="star" cx="250" cy="60" r="1" style="animation-delay:1s"/></g>
- <circle cx="330" cy="48" r="16" fill="#e9eef7" opacity=".85"/><circle cx="337" cy="43" r="14" fill="#0d1b36"/>
- <circle class="sglow" cx="200" cy="185" r="170" fill="url(#sg)"/>
- <rect x="0" y="250" width="400" height="50" fill="#1d3b1f"/>
- <path d="M80 250 Q70 230 60 250Z M330 250 q8-30 18 0z" fill="#2c5a2f"/>
- <rect x="120" y="160" width="160" height="90" fill="#8a5a33"/><rect x="120" y="160" width="160" height="90" fill="#000" opacity=".25"/>
- <path d="M100 165 L200 95 L300 165 Z" fill="#c9a24a"/><path d="M100 165 L200 95 L300 165" fill="none" stroke="#7d6123" stroke-width="5"/>
- <g stroke="#a88637" stroke-width="2"><line x1="130" y1="150" x2="150" y2="136"/><line x1="160" y1="140" x2="180" y2="126"/><line x1="270" y1="150" x2="250" y2="136"/><line x1="240" y1="140" x2="220" y2="126"/></g>
- <rect x="180" y="195" width="40" height="55" fill="#3b2412"/><rect class="swin" x="138" y="185" width="28" height="26"/><rect class="swin" x="234" y="185" width="28" height="26"/>
- <line x1="200" y1="165" x2="200" y2="176" stroke="#222" stroke-width="2"/>
- <g class="sray" stroke="#ffe27a" stroke-width="2.5" stroke-linecap="round"><line x1="200" y1="196" x2="200" y2="208"/><line x1="184" y1="190" x2="174" y2="196"/><line x1="216" y1="190" x2="226" y2="196"/><line x1="186" y1="178" x2="176" y2="172"/><line x1="214" y1="178" x2="224" y2="172"/></g>
- <circle class="sbulb" cx="200" cy="184" r="8"/><rect x="196" y="174" width="8" height="4" fill="#777"/>
- </svg><div class="stx"><b>Kutir Jyot</b><span>${LANG==='gu'?'દરેક ઘરમાં ઉજાસ':'Light to every home'}</span></div>`;
- document.body.appendChild(d);const end=()=>{d.classList.add('out');setTimeout(()=>d.remove(),650)};setTimeout(end,5000);d.onclick=end}
-function showLogin(msg){splash();
+// Light colours of the login page; the choice is kept in this browser.
+const KLC={amber:'#ffb938',blue:'#5aa5ff',pink:'#ff5c9d',green:'#35d977',white:'#dfe7ff'};
+const HUT=`<svg viewBox="0 0 400 420" role="group" aria-label="Village hut with an electric bulb">
+ <defs><radialGradient id="klG"><stop offset="0" stop-color="var(--a)" stop-opacity=".75"/><stop offset=".4" stop-color="var(--a)" stop-opacity=".25"/><stop offset="1" stop-color="var(--a)" stop-opacity="0"/></radialGradient><linearGradient id="klT" x2="0" y2="1"><stop offset="0" stop-color="#d8b05a"/><stop offset="1" stop-color="#96712c"/></linearGradient></defs>
+ <g fill="#fff"><circle cx="95" cy="30" r="1.6"/><circle cx="150" cy="62" r="1.6"/><circle cx="205" cy="28" r="1.6"/><circle cx="270" cy="45" r="1.6"/><circle cx="310" cy="90" r="1.6"/><circle cx="110" cy="85" r="1.6"/><circle cx="380" cy="120" r="1.6"/></g><path d="M345 32A18 18 0 1 0 363 54 15 15 0 0 1 345 32Z" fill="#e6ebf5"/>
+ <circle class="lit" cx="225" cy="255" r="250" fill="url(#klG)"/>
+ <g class="dim">
+ <ellipse cx="205" cy="364" rx="225" ry="30" fill="#33432b"/>
+ <path d="M42 350V80M18 98H66M22 116H62" stroke="#8d929d" stroke-width="6" fill="none"/><g fill="#d9dde6"><circle cx="20" cy="93" r="4"/><circle cx="64" cy="93" r="4"/></g>
+ <path d="M64 92Q140 140 222 100M20 92Q-20 100-60 78" stroke="#8d929d" stroke-width="1.8" fill="none"/>
+ <rect x="118" y="205" width="214" height="146" fill="#a3603a"/><rect x="118" y="334" width="214" height="17" fill="#6e3a20"/>
+ <rect x="198" y="243" width="54" height="108" fill="#3a2010"/><path d="M198 243h54v108" fill="none" stroke="#d9a066" stroke-width="3"/>
+ <rect x="138" y="246" width="38" height="36" fill="#23150c" stroke="#5d331b" stroke-width="4"/><rect x="274" y="246" width="38" height="36" fill="#23150c" stroke="#5d331b" stroke-width="4"/>
+ <g stroke="#f6ead8" stroke-width="2" fill="#f6ead8"><path d="M150 303l12 0-6 9zM156 312l6 9h-12zM156 321l-5 10M156 321l5 10M150 303l-7 8M162 303l7 8M290 303l12 0-6 9zM296 312l6 9h-12zM296 321l-5 10M296 321l5 10M290 303l-7 8M302 303l7 8"/><circle cx="156" cy="298" r="3"/><circle cx="296" cy="298" r="3"/></g>
+ <path d="M225 82 372 226Q225 240 78 226Z" fill="url(#klT)"/><g stroke="#7a5a20" stroke-width="2"><path d="M210.6 104L105 229"/><path d="M214.2 101L135 229"/><path d="M217.8 98L165 229"/><path d="M221.4 95L195 229"/><path d="M225 92L225 229"/><path d="M228.6 95L255 229"/><path d="M232.2 98L285 229"/><path d="M235.8 101L315 229"/><path d="M239.4 104L345 229"/></g>
+ <path d="M338 351c-14-8-14-28-4-32h20c10 4 10 24-4 32z" fill="#b5562d"/><rect x="333" y="314" width="22" height="6" rx="3" fill="#cf6f43"/>
+ </g>
+ <g class="lit"><rect x="140" y="248" width="34" height="32" fill="var(--a)"/><rect x="276" y="248" width="34" height="32" fill="var(--a)"/><path d="M157 248v32M140 264h34M293 248v32M276 264h34" stroke="#5d331b" stroke-width="3"/><path d="M200 350h50l44 38H156z" fill="var(--a)" opacity=".35"/></g>
+ <path d="M225 226v14" stroke="#c8ccd6" stroke-width="2.5"/><rect x="219" y="238" width="12" height="9" fill="#9aa0ad"/><circle cx="225" cy="258" r="13" fill="#5b616e"/>
+ <g class="lit"><circle cx="225" cy="258" r="60" fill="url(#klG)"/><circle cx="225" cy="258" r="13" fill="#fff"/></g>
+ <g class="cord" id="klC" role="button" tabindex="0" aria-label="Light switch cord"><rect x="199" y="277" width="52" height="82" fill="transparent"/><line x1="225" y1="271" x2="225" y2="323" stroke="#e3bd62" stroke-width="2.5"/><g transform="translate(225 323)"><circle r="15" fill="var(--a)" opacity=".28"/><circle r="7.5" fill="#e3bd62"/></g></g>
+ </svg>`;
+// Night scene: pulling the bulb cord lights the hut and shows the login form. With a message (idle logout) it opens lit.
+function showLogin(msg){
  const opts=[['DIV','Bodeli Division (all SDN)'],['BODELI','Bodeli SDN'],['CHHOTAUDEPUR','Chhotaudepur SDN'],['TEJGADH','Tejgadh SDN'],['KAWANT','Kawant SDN'],['NASWADI','Naswadi SDN'],['PAVIJETPUR','Pavi Jetpur SDN']];
- $('#app').innerHTML=`<div class="lgwrap"><div class="lghero"><div class="logo">${BOLT}</div><div class="brand2">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1><div class="lgsub">કુટીર જ્યોત યોજના · Division & SDN progress</div></div>
- <div class="motv" role="status" aria-live="polite"><span aria-hidden="true">✨</span><span class="t" id="mvT"></span></div>
- <div class="login card">
- <h2 style="font-size:18px">Login</h2>
+ $('#app').innerHTML=`<div class="kl" id="kl"><div class="wash"></div>
+ <div class="dots" role="group" aria-label="Light colour">${Object.entries(KLC).map(([k,h])=>`<button type="button" data-k="${k}" aria-label="${k} light"><i style="--a:${h}"></i></button>`).join('')}</div>
+ <div class="stage"><div class="scene">${HUT}<button type="button" class="hint" id="klH"></button></div>
+ <div class="kcard"><div><div class="org">MGVCL · BODELI DIVISION</div><h1>Kutir Jyot Dashboard</h1><div class="motv" role="status"><span class="t" id="mvT"></span></div></div>
  <label>Office<select id="lgO">${opts.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</select></label>
- <label>Password<span class="pwd"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="eye" id="lgE" aria-label="Show password" title="Show / hide password">👁</button></span></label>
- <button class="btn big" id="lgB">Login</button><div id="lgM" class="note" style="color:#b3261e">${esc(msg||'')}</div>
- <div class="prep lgprep">${PREP}</div>
- <div class="note">Forgot password? Contact Division office.</div></div></div>`;
+ <label>Password<span class="pwd"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="eye" id="lgE" aria-label="Show password">Show</button></span></label>
+ <button class="go" id="lgB">Login</button><div id="lgM" class="lgmsg" role="alert">${esc(msg||'')}</div>
+ <div class="foot"><b>${PREP}</b>Forgot password? Contact Division office.</div></div></div></div>`;
+ const kl=$('#kl'),cord=$('#klC'),ln=cord.querySelector('line'),kn=cord.querySelector('g');
+ const light=v=>{kl.classList.toggle('on',v);cord.setAttribute('aria-pressed',v);$('#klH').textContent=v?'લાઇટ બંધ કરવા દોરી ખેંચો':'દોરી ખેંચો અથવા અહીં અડો'};
+ const flip=()=>light(!kl.classList.contains('on'));
+ const flick=()=>{kl.classList.remove('flick');void kl.offsetWidth;kl.classList.add('flick')};
+ const hue=k=>{if(!KLC[k])k='amber';kl.style.setProperty('--a',KLC[k]);kl.querySelectorAll('.dots button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
+ kl.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{hue(b.dataset.k);localStorage.setItem('kj-light',b.dataset.k);light(true)});
+ let p=0,from=null,af;
+ const set=v=>{p=v;ln.setAttribute('y2',323+v);kn.setAttribute('transform',`translate(225 ${323+v})`)};
+ const back=()=>{const s=p,t0=performance.now();cancelAnimationFrame(af);const f=t=>{const k=Math.max(0,(t-t0)/600);set(k<1?s*Math.exp(-5*k)*Math.cos(k*16):0);if(k<1)af=requestAnimationFrame(f)};af=requestAnimationFrame(f)};
+ const at=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(cord.ownerSVGElement.getScreenCTM().inverse()).y;
+ cord.onpointerdown=e=>{cancelAnimationFrame(af);cord.setPointerCapture(e.pointerId);from=at(e);set(8)};
+ cord.onpointermove=e=>{if(from!==null)set(Math.min(55,Math.max(8,at(e)-from)))};
+ cord.onpointerup=()=>{if(from===null)return;from=null;flip();back()};
+ cord.onpointercancel=()=>{from=null;back()};
+ cord.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(30);flip();back()}};
+ $('#klH').onclick=()=>{if(!kl.classList.contains('on'))light(true)};
+ hue(localStorage.getItem('kj-light'));light(!!msg);
  const MV={gu:['દરેક ઘરમાં ઉજાસ, એ જ અમારો પ્રયાસ.','કુટીર જ્યોત: છેવાડાના ઘર સુધી પ્રકાશ પહોંચાડવાનો સંકલ્પ.','સમયસર કામગીરી, સંતોષકારક સેવા, એ જ અમારી ઓળખ.','એક જોડાણ, એક પરિવારના જીવનમાં નવો પ્રકાશ.','Light to Every Home, Pride in Every Work.'],
   en:['Light in every home, that is our effort.','Kutir Jyot: a resolve to reach light to the last home.','Timely work and satisfying service are our identity.','One connection, new light in a family\'s life.','Light to Every Home, Pride in Every Work.']};
  const mvL=MV[LANG==='gu'?'gu':'en'];let mi=0;$('#mvT').textContent=mvL[0];clearInterval(window.__mvI);
@@ -324,10 +350,10 @@ function showLogin(msg){splash();
  const o=localStorage.getItem('kj-last-office');if(o)$('#lgO').value=o;
  const go=async()=>{const c=$('#lgO').value;$('#lgB').disabled=true;$('#lgM').textContent='';
   const{error}=await sb.auth.signInWithPassword({email:c.toLowerCase()+LOGIN_DOMAIN,password:$('#lgP').value});
-  $('#lgB').disabled=false;if(error){$('#lgM').textContent='Wrong password for this office. Please check and try again.';return}
+  $('#lgB').disabled=false;if(error){$('#lgM').textContent='Wrong password for this office. Please check and try again.';flick();return}
   localStorage.setItem('kj-last-office',c);touchIdle(true);boot()};
  $('#lgB').onclick=go;$('#lgP').onkeydown=e=>{if(e.key==='Enter')go()};
- $('#lgE').onclick=()=>{const p=$('#lgP'),sh=p.type==='password';p.type=sh?'text':'password';$('#lgE').textContent=sh?'🙈':'👁';$('#lgE').setAttribute('aria-label',sh?'Hide password':'Show password');p.focus()};
+ $('#lgE').onclick=()=>{const p=$('#lgP'),sh=p.type==='password';p.type=sh?'text':'password';$('#lgE').textContent=sh?'Hide':'Show';$('#lgE').setAttribute('aria-label',sh?'Hide password':'Show password');p.focus()};
 }
 
 /* ---------- shell (header + side bar menu) ---------- */
