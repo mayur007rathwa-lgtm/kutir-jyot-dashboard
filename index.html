@@ -213,7 +213,7 @@ const daysSince=dd=>{const i=dToIso(dd);if(!i)return null;return Math.floor((tod
 /* ---------- language ---------- */
 let LANG=localStorage.getItem('kj-lang')||'en';
 const D={
- dash:['Dashboard FY 2025-26 & 2026-27','ડેશબોર્ડ FY 2025-26 & 2026-27'],letters:['Master Prayojana Office','માસ્ટર પ્રયોજના કચેરી'],kjl:['LIST FY 2025-26 & 2026-27','યાદી FY 2025-26 & 2026-27'],reports:['Reports','રિપોર્ટ'],admin:['Settings','સેટિંગ'],
+ dash:['Dashboard FY 2025-26 & 2026-27','ડેશબોર્ડ FY 2025-26 & 2026-27'],letters:['Master Prayojana Office','માસ્ટર પ્રયોજના કચેરી'],kjl:['LIST FY 2025-26 & 2026-27','યાદી FY 2025-26 & 2026-27'],reports:['Reports','રિપોર્ટ'],guide:['Guideline & Important notes','માર્ગદર્શિકા અને અગત્યની નોંધ'],admin:['Settings','સેટિંગ'],
  title:['Kutir Jyot Dashboard','કુટીર જ્યોત ડેશબોર્ડ'],asOn:['Data as on','માહિતી તા.'],login:['Login','લોગીન'],
  pending:['Pending release','રીલીઝ બાકી'],p30:['Pending > 30 days','૩૦ દિવસથી વધુ બાકી'],released:['Released','રીલીઝ થયેલ'],total:['Total beneficiaries','કુલ લાભાર્થી'],
  sdn:['SDN','પેટા વિભાગ'],fy:['FY','નાણાકીય વર્ષ'],status:['Status','સ્થિતિ'],month:['Release month','રીલીઝ માસ'],search:['Search SR no, name or village','SR નં., નામ કે ગામ શોધો'],
@@ -371,7 +371,7 @@ function showLogin(msg,keep){
 }
 
 /* ---------- shell (header + side bar menu) ---------- */
-const ICO={dash:'📊',kjl:'📋',letters:'🗂️',reports:'📑',admin:'⚙️'};
+const ICO={dash:'📊',kjl:'📋',letters:'🗂️',reports:'📑',guide:'📌',admin:'⚙️'};
 function shell(){
  $('#app').innerHTML=`<header class="top"><div class="hrow">
  <button class="hamb" id="mnu" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -394,11 +394,11 @@ function render(){
  $('#hT').textContent=T('title');
  $('#hS').textContent=`${T('asOn')} ${todayD} · ${T('login')}: ${isDiv()?'Division (All SDN)':me.name+' SDN'}`;
  $('#lgOut').textContent=T('logout');$('#sOutT').textContent=T('logout');
- const tabs=[['dash',T('dash')],['kjl',T('kjl')],['letters',T('letters')],['reports',T('reports')],...(isDiv()?[['admin',T('admin')]]:[])];
+ const tabs=[['dash',T('dash')],['kjl',T('kjl')],['letters',T('letters')],['reports',T('reports')],['guide',T('guide')],...(isDiv()?[['admin',T('admin')]]:[])];
  if(!tabs.some(t=>t[0]===view))view='dash';
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${view===k?'on':''}" data-v="${k}"><span class="ic">${ICO[k]}</span>${esc(l)}</button>`).join('');
  $('#pT').innerHTML=`<span class="ic">${ICO[view]}</span>${esc((tabs.find(t=>t[0]===view)||[])[1]||'')}`;
- ({dash:renderDash,letters:renderLetters,kjl:renderKjl,reports:renderReports,admin:renderAdmin})[view]();
+ ({dash:renderDash,letters:renderLetters,kjl:renderKjl,reports:renderReports,guide:renderGuide,admin:renderAdmin})[view]();
 }
 
 /* ---------- dashboard ---------- */
@@ -1211,6 +1211,75 @@ function renderReports(){
  $('#r4').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);exportRelease(l,'KJ PENDING OVER 30 DAYS')};
  $('#r5').onclick=()=>{const l=scope().filter(b=>b.dup||b.ver);exportRelease(l,'KJ DUPLICATE AND VERIFY')};
  $('#r6').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);printList(l,'Pending more than 30 days')};
+}
+
+/* ---------- guideline & important notes ---------- */
+// Division adds and deletes; SDN logins only read. The database policies enforce the same rule (db/KJ_Guidelines.sql).
+const GB='kj-guidelines',GMAX=50*1024*1024;
+const gKind=k=>k==='note'?LG('Important note','અગત્યની નોંધ'):LG('Guideline','માર્ગદર્શિકા');
+const gSize=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+const gDate=t=>{const d=new Date(t);return`${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`};
+async function renderGuide(){
+ $('#main').innerHTML=`${isDiv()?`<div class="card"><h2>${LG('Add guideline or note','માર્ગદર્શિકા કે નોંધ ઉમેરો')}</h2><p class="note">${LG('Any type of file, up to 50 MB. All SDN logins can see and download it.','કોઈ પણ પ્રકારની ફાઇલ, ૫૦ MB સુધી. તમામ પેટા વિભાગીય કચેરી તેને જોઈ અને ડાઉનલોડ કરી શકશે.')}</p>
+ <div class="fgrid" style="margin-top:10px"><label>${LG('Type','પ્રકાર')}<select id="gK"><option value="guide">${gKind('guide')}</option><option value="note">${gKind('note')}</option></select></label>
+ <label>${LG('File (optional for a note)','ફાઇલ (નોંધ માટે મરજિયાત)')}<input id="gF" type="file" style="padding-top:8px"></label>
+ <label style="grid-column:1/-1">${LG('Title','શીર્ષક')}<input id="gT" maxlength="200"></label>
+ <label style="grid-column:1/-1">${LG('Details (optional)','વિગત (મરજિયાત)')}<textarea id="gN" rows="3" maxlength="5000"></textarea></label></div>
+ <div style="margin-top:10px"><button class="btn" id="gS">${LG('Upload and save','અપલોડ કરી સેવ કરો')}</button></div><div class="note" id="gM" role="alert"></div></div>`:''}
+ <div id="gL" style="margin-top:12px"><p class="note">${LG('Loading…','લોડ થાય છે…')}</p></div>`;
+ if(isDiv()){
+  $('#gF').onchange=()=>{const f=$('#gF').files[0];if(f&&!$('#gT').value.trim())$('#gT').value=f.name.replace(/\.[^.]+$/,'').slice(0,200)};
+  $('#gS').onclick=saveGuide;
+ }
+ await listGuide();
+}
+async function listGuide(){
+ const box=$('#gL');let rows,urls={};
+ const{data,error}=await sb.from('guidelines').select('*').order('created_at',{ascending:false});
+ if(!box.isConnected)return;
+ if(error){box.innerHTML=`<div class="card">${LG('Guidelines could not be loaded','માર્ગદર્શિકા લોડ થઈ શકી નથી')}: ${esc(error.message)}</div>`;return}
+ rows=data;const paths=rows.filter(r=>r.file_path).map(r=>r.file_path);
+ // The bucket is private: links are signed when the page opens and work for one hour.
+ if(paths.length){const{data:u,error:ue}=await sb.storage.from(GB).createSignedUrls(paths,3600);
+  if(!box.isConnected)return;
+  if(ue)toast(LG('File links could not be made: ','ફાઇલની લિંક બની શકી નથી: ')+ue.message);
+  (u||[]).forEach(x=>{if(x.signedUrl)urls[x.path]=x.signedUrl})}
+ if(!rows.length){box.innerHTML=`<div class="card note">${LG('No guideline or note is added yet.','હજુ સુધી કોઈ માર્ગદર્શિકા કે નોંધ ઉમેરેલ નથી.')}</div>`;return}
+ box.innerHTML=`<div class="list">${rows.map(r=>{const u=urls[r.file_path];return`<div class="rec" style="cursor:default"><div class="top"><span class="nm" style="overflow-wrap:anywhere">${esc(r.title)}</span><span class="st ${r.kind==='note'?'w':'ok'}">${gKind(r.kind)}</span></div>
+ ${r.note?`<div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.note)}</div>`:''}
+ <div class="mt" style="overflow-wrap:anywhere">${gDate(r.created_at)}${r.file_path?` · 📎 ${esc(r.file_name)} (${gSize(r.file_size||0)})`:''}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px">${r.file_path?(u?`<a class="btn g" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="${esc(u)}">${LG('Open','ખોલો')}</a><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(u)}&amp;download=${esc(encodeURIComponent(r.file_name))}">${LG('Download','ડાઉનલોડ')}</a>`:`<span class="note">${LG('File not available','ફાઇલ ઉપલબ્ધ નથી')}</span>`):''}
+ ${isDiv()?`<button class="btn g" style="color:#b3261e;border-color:#b3261e" data-gd="${esc(r.id)}">${LG('Delete','કાઢી નાખો')}</button>`:''}</div></div>`}).join('')}</div>`;
+ box.onclick=e=>{const b=e.target.closest('[data-gd]');if(b)delGuide(rows.find(r=>r.id===b.dataset.gd))};
+}
+async function saveGuide(){
+ const say=m=>{const x=$('#gM');if(x)x.textContent=m},btn=$('#gS'),f=$('#gF').files[0],title=$('#gT').value.trim(),note=$('#gN').value.trim(),kind=$('#gK').value;
+ if(!title)return say(LG('Write the title.','શીર્ષક લખો.'));
+ if(!f&&kind==='guide')return say(LG('Choose the guideline file.','માર્ગદર્શિકાની ફાઇલ પસંદ કરો.'));
+ if(f&&!f.size)return say(LG('This file is empty. Choose another file.','આ ફાઇલ ખાલી છે. બીજી ફાઇલ પસંદ કરો.'));
+ if(f&&f.size>GMAX)return say(LG('This file is larger than 50 MB. Choose a smaller file.','આ ફાઇલ ૫૦ MB થી મોટી છે. નાની ફાઇલ પસંદ કરો.'));
+ btn.disabled=true;say(LG('Saving, please wait…','સેવ થાય છે, રાહ જુઓ…'));
+ const row={kind,title,note};let err=null;
+ if(f){
+  // Storage names must be plain letters; the real (Gujarati) file name is kept in the table.
+  const ext=(/\.([A-Za-z0-9]{1,10})$/.exec(f.name)||[])[1];row.file_path=crypto.randomUUID()+(ext?'.'+ext.toLowerCase():'');row.file_name=f.name;row.file_size=f.size;
+  err=(await sb.storage.from(GB).upload(row.file_path,f,{contentType:f.type||'application/octet-stream'})).error;
+ }
+ if(!err){err=(await sb.from('guidelines').insert(row)).error;if(err&&f)await sb.storage.from(GB).remove([row.file_path])}
+ btn.disabled=false;
+ if(err)return say(LG('Not saved: ','સેવ થયેલ નથી: ')+err.message);
+ toast(LG('Saved: ','સેવ થયેલ છે: ')+title);if(me&&view==='guide')renderGuide();
+}
+function delGuide(r){
+ const m=modal(`<h2>${LG('Delete this entry?','આ નોંધ કાઢી નાખવી છે?')}</h2><div style="overflow-wrap:anywhere"><b>${esc(r.title)}</b>${r.file_name?`<br>📎 ${esc(r.file_name)}`:''}</div><p class="note">${LG('It is removed for all SDN logins and cannot be brought back.','તમામ પેટા વિભાગીય કચેરીના લોગીનમાંથી દૂર થશે અને પાછું મેળવી શકાશે નહીં.')}</p><div class="note" id="gdM" role="alert"></div>
+ <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn g" id="gdX">${T('close')}</button><button class="btn" id="gdO" style="background:#b3261e;border-color:#b3261e">${LG('Delete','કાઢી નાખો')}</button></div>`);
+ m.querySelector('#gdX').onclick=()=>m.remove();
+ m.querySelector('#gdO').onclick=async e=>{e.target.disabled=true;
+  // File first: if it fails, the entry stays and delete can be tried again.
+  let error=null;if(r.file_path)error=(await sb.storage.from(GB).remove([r.file_path])).error;
+  if(!error)error=(await sb.from('guidelines').delete().eq('id',r.id)).error;
+  if(error){e.target.disabled=false;m.querySelector('#gdM').textContent=LG('Not deleted: ','કાઢી શકાયેલ નથી: ')+error.message;return}
+  m.remove();toast(LG('Deleted: ','કાઢી નાખેલ છે: ')+r.title);if(me&&view==='guide')listGuide()};
 }
 
 /* ---------- settings ---------- */
