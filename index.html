@@ -86,6 +86,14 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .kt tr.krel td{background:var(--okbg)}
 .khead{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}.khead div{display:flex;flex-direction:column}
 .kp5{margin-top:0}
+.kcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.kst{padding:8px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:64px;color:var(--tx)}
+.card.kst{border-left:4px solid #257de0}
+.kst .v{font-size:22px;font-weight:700;line-height:1.2}.kst .l{font-size:12px;color:var(--tx2);line-height:1.3}.kst.z .v{color:#767676;font-weight:500}
+.kst.on{background:#e3effc;outline:2px solid var(--blue)}.kst.on .l{color:#0b4f9c;font-weight:600}
+.card.kst[data-st="Released"]{border-left-color:#0aac23}.card.kst[data-st^="Survey"]{border-left-color:#f18a59}.card.kst[data-st="-"]{border-left-color:#9c9c9c}
+@media(max-width:759px){.kst{flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:6px;min-height:48px;padding:4px 10px}.kst .v{font-size:18px}}
+@media(min-width:760px){.kcards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1100px){.kcards{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:760px){.kp6{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(min-width:1100px){.kp6{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 .kf .kwide{grid-column:1/-1}
 @media(min-width:760px){.kp5{grid-template-columns:repeat(5,minmax(0,1fr))}.kf{grid-template-columns:1fr 2fr 1fr 1.5fr}.kf .kwide{grid-column:auto}}
@@ -232,6 +240,14 @@ let IMSG='',me=null,offices=[],letters=[],bens=[],LMAP={},F={sdn:'',fy:'',status
 const LX=['કોસીન્દ્રા'];
 const FILL=[['eurja','E URJA SR NO','t'],['consumer','Consumer No','t'],['rel_date','Release Date','d'],['rep_month','Div reporting month (e.g. Dec-26)','t'],['mobile','Mobile No.','t'],['doc_status','Current Status','s:|Documents OK|Documents Pending|Documents incomplete|Arrears pending (Electricity bill)|Arrears pending (Power theft bill)|Already Connection Exist|House not ready|Applicant not agree for AG Feeder|Applicant death|Other'],['doc_letter_no','Letter No.','t'],['doc_letter_date','Letter Date','d'],['arrears_amt','Arrears Amt.','n'],['gamtal','Gamtal','s:|Gamtal|Out side Gamtal'],['survey_cat','Physical survey cat','s:|A|B|C|D'],['ht','HT Line','n'],['lt','LT Line','n'],['tc','TC','t'],['ts','TS Amount','n'],['feeder','Feeder','t'],['fdr_cat','FDR Category','s:|JGY|AG'],['meter','Meter No','t'],['remark','Remark','t']];
 const MF=[['sr','SR','n'],['sdn','SDN','sdn'],['out_no','Proj. Admin outward no','t'],['out_date','Proj. Admin outward date','d'],['div_out_no','Division out no','t'],['div_out_date','Division out date','d'],['villages','Villages (count)','n'],['ben','Beneficiary (as per letter)','n'],['tdo','TDO letter no','t'],['taluka','Taluka','t'],['doc','Document','s:|ડોકયુમેંટ સાથે|ડોકયુમેંટ વગર|ડોકયુમેંટ સાથે/ડોકયુમેંટ વગર'],['vlist','Village list','w'],['remarks','Remarks','w']];
+/* Current Status set by the portal: Release Date filled -> Released; survey category filled, release pending -> Survey Completed.
+   Not in the dropdown (FILL). A status chosen by hand after the survey stays until release. */
+const ST_REL='Released',ST_SUR='Survey Completed, Release Pending',ST_AUTO=[ST_REL,ST_SUR];
+function autoSt(old,nd){const f=(d,k)=>String(d[k]??'').trim(),cat=f(nd,'survey_cat');if(f(nd,'rel_date'))return ST_REL;
+ const st=ST_AUTO.includes(nd.doc_status)?'':f(nd,'doc_status'),byHand=st!==f(old,'doc_status');
+ return cat&&(!st||(!f(old,'survey_cat')&&!byHand))?ST_SUR:st}
+/* every save of a row goes through this: automatic status first, then the letters */
+function syncRow(old,nd){const st=autoSt(old,nd);if(st!==(nd.doc_status||''))nd.doc_status=st;return ltrSync(old,nd)}
 const isDiv=()=>me&&me.is_division;
 const sdnEn=gu=>{const o=offices.find(x=>x.name_gu===gu);return o?o.name_en:gu};
 const sdnLbl=gu=>LANG==='gu'?gu:sdnEn(gu);
@@ -241,6 +257,7 @@ const vlOf=d=>(LANG==='en'&&d&&d.village_en)?d.village_en:((d&&d.village)||'');
 function derive(){
  LMAP=Object.fromEntries(letters.map(l=>[l.id,l]));for(const l of letters){l._q=null;l._v=null;l._vk=null}VEN=null;
  for(const b of bens){
+  const s0=b.data.doc_status||'';if(autoSt(b.data,b.data)!==s0)b.data=syncRow(b.data,{...b.data}); /* rows filled before the status became automatic */
   const L=LMAP[b.letter_id]||{data:{}};const d=b.data;
   b.L=L.data||{};b.fy=fyOf(b.L.out_date);
   b.rel=!!String(d.rel_date||'').trim();
@@ -290,7 +307,7 @@ async function boot(){
  if(!p)return showLogin('This login has no office assigned.');
  const off=offices.find(x=>x.code===p.office)||{};
  me={uid:session.user.id,office:p.office,is_division:!!off.is_division,sdn_gu:off.is_division?'':off.name_gu,name:off.name_en};
- F={sdn:'',fy:'',status:'',mon:'',vil:'',q:''};view='dash';shown=60;LF={q:'',sdn:'',fy:'',vil:''};LP=0;KL={sdn:'',let:'',mon:'',vil:'',q:'',page:0,cf:{}};
+ F={sdn:'',fy:'',status:'',mon:'',vil:'',q:''};view='dash';shown=60;LF={q:'',sdn:'',fy:'',vil:''};LP=0;KL={sdn:'',let:'',mon:'',vil:'',q:'',st:'',page:0,cf:{}};
  if(!isDiv()){F.sdn=me.sdn_gu;LF.sdn=me.sdn_gu;KL.sdn=me.sdn_gu}
  shell();loadData();
 }
@@ -521,7 +538,7 @@ function openBen(id){
   if(ch.mobile&&!/^\d{10}$/.test(String(ch.mobile))){m.querySelector('#bMsg').textContent='Mobile no. should have 10 digits.';return}
   if(ch.rel_date&&!ch.rep_month){const i=dToIso(ch.rel_date);ch.rep_month=monOfIso(i)}
   if(ch.doc_status==='Other'){ch.doc_status=await askOther(d.doc_status);if(!ch.doc_status)return}
-  const nd=ltrSync(d,{...d,...ch,updated:new Date().toISOString()});
+  const nd=syncRow(d,{...d,...ch,updated:new Date().toISOString()});
   m.querySelector('#bS').disabled=true;
   const{data:rw,error}=await sb.from('beneficiaries').update({data:nd}).eq('id',b.id).select('data').maybeSingle();
   m.querySelector('#bS').disabled=false;
@@ -734,8 +751,8 @@ function remarkKind(r){r=String(r||'').toLowerCase();if(!r||r.includes('ડુ�
  if(/already|હયાત|connection exist|જોડાણ છે|કનેક્શન છે/.test(r))return'exist';
  if(/ડોક|ડો\.?\s*બાકી|દસ્તાવેજ|document|doc\b/.test(r))return'doc';
  if(/arrear|લેણ|બિલ|બીલ/.test(r))return'arr';return''}
-/* letter type of the row = Current Status (Remark only when status is blank) */
-function kindOf(d){const s=d.doc_status||'',r=remarkKind(d.remark);if(!s)return r;
+/* letter type of the row = Current Status (Remark only when status is blank or survey completed) */
+function kindOf(d){const s=d.doc_status===ST_SUR?'':d.doc_status||'',r=remarkKind(d.remark);if(!s)return r;
  if(s==='Arrears pending'){const p=d.ltr||{},k=p.kind||((p.list||[]).slice(-1)[0]||{}).kind;return k==='theft'||r==='theft'?'theft':'arr'} /* old status without type */
  return STKIND[s]||''}
 const letterKind=d=>String(d.rel_date||'').trim()?'':kindOf(d);
@@ -935,9 +952,9 @@ function gpBtn(l,n){if(!gpWant(l)||!n)return'';const tot=gpNames(l.id).size,dn=g
 function openGp(lid,vil){
  const l=letters.find(x=>x.id===lid),G=gpNames(lid);if(!l||!G.size)return;const vils=[...G.keys()],get=k=>gpl.find(g=>g.id===lid+'|'+k);
  if(!G.has(vil))vil=vils.find(k=>!get(k))||vils[0];
- const sv=(get(vil)||{}).data||{},all=G.get(vil),list=all.filter(b=>!b.rel&&b.data.doc_status!=='Documents OK'),skip=all.length-list.length,lk=sv.no&&!isDiv()?'disabled':'';
+ const sv=(get(vil)||{}).data||{},all=G.get(vil),list=all.filter(b=>!b.rel&&b.data.doc_status!=='Documents OK'&&(b.data.doc_status!==ST_SUR||kindOf(b.data)==='doc')),skip=all.length-list.length,lk=sv.no&&!isDiv()?'disabled':'';
  const mod=v=>{const mk=annex=>gpLetter(l,{...v,village:vil,annex},list);const M=mk(false);return list.length<=15&&letterFits(M)?M:mk(true)};
- letterWindow({title:LG('Letter to gram panchayat','ગ્રામ પંચાયતને પત્ર'),sub:`${sdnLbl(l.sdn)} · SR ${l.data.sr} · ${list.length} ${LG('beneficiaries','લાભાર્થી')}${skip?` · ${skip} ${LG('released / documents OK left out','રીલીઝ થયેલ / દસ્તાવેજ OK બાદ')}`:''}`,hd:sdnHead(l.sdn),
+ letterWindow({title:LG('Letter to gram panchayat','ગ્રામ પંચાયતને પત્ર'),sub:`${sdnLbl(l.sdn)} · SR ${l.data.sr} · ${list.length} ${LG('beneficiaries','લાભાર્થી')}${skip?` · ${skip} ${LG('released / survey completed / documents OK left out','રીલીઝ થયેલ / સર્વે થયેલ / દસ્તાવેજ OK બાદ')}`:''}`,hd:sdnHead(l.sdn),
   fields:`<label style="grid-column:1/-1">${LG('Village','ગામ')}<select id="gpV">${vils.map(k=>`<option value="${esc(k)}" ${k===vil?'selected':''}>${esc(k)} (${G.get(k).length})${get(k)?' ✓ '+esc(get(k).data.no):''}</option>`).join('')}</select></label>
   ${lInp('no',LG('Outward no. (required)','આઉટવર્ડ નં. (ફરજિયાત)'),sv.no,lk)}<label>${LG('Letter date (required)','પત્ર તારીખ (ફરજિયાત)')}<input type="date" data-l="date" value="${esc(dToIso(sv.date))}" ${lk}></label>
   ${lInp('gp',LG('Gram panchayat name','ગ્રામ પંચાયતનું નામ'),sv.gp??vil)}${lInp('taluka',LG('Taluka','તાલુકો'),sv.taluka??l.data.taluka)}
@@ -954,14 +971,22 @@ function openGp(lid,vil){
 
 /* ---------- reports ---------- */
 /* ---------- KJ List (beneficiary-wise, like old portal) ---------- */
-let KL={sdn:'',let:'',mon:'',vil:'',q:'',page:0,cf:{}},UP=[];const KPG=100;
+let KL={sdn:'',let:'',mon:'',vil:'',q:'',st:'',page:0,cf:{}},UP=[];const KPG=100;
 const kMonIso=s=>{const k=monKey(s);return k||''};
 function klLetters(){return letters.filter(l=>['2025-26','2026-27'].includes(lFy(l))&&!LX.includes(l.sdn)&&(isDiv()||l.sdn===me.sdn_gu)&&(!KL.sdn||l.sdn===KL.sdn))}
 function klBen(){const ids=new Set(klLetters().map(l=>l.id));return benBase().filter(b=>ids.has(b.letter_id))}
 const KCOLS=()=>[['name','Name'],['village','Village'],['sdn','SDN'],['out_no','Proj. Admin out no'],['out_date','Proj. Admin out date','d'],['div_out_no','Div letter no'],['div_out_date','Div out date','d'],...FILL.map(([k,l,t])=>[k,l,t==='d'?'d':''])];
 function cVal(b,k){if(k==='name')return nmOf(b.data);if(k==='village')return vlOf(b.data);if(k==='sdn')return sdnLbl(b.sdn);if(['out_no','out_date','div_out_no','div_out_date'].includes(k))return String(b.L[k]??'').trim();return String(b.data[k]??'').trim()}
 function klPre(skip){const q=KL.q.toLowerCase();return klBen().filter(b=>(!KL.let||b.letter_id===KL.let)&&(!KL.mon||b.data.rep_month===KL.mon)&&(!KL.vil||b.data.village===KL.vil)&&(!q||qMatch(b,q))
- &&Object.entries(KL.cf).every(([k,set])=>k===skip||set.has(cVal(b,k))))}
+ &&(skip==='st'||!KL.st||stCard(b)===KL.st)&&Object.entries(KL.cf).every(([k,set])=>k===skip||set.has(cVal(b,k))))}
+/* status cards: one per Current Status; all "Other: ..." in one card; blank = '-' */
+const stCard=b=>{const s=String(b.data.doc_status||'').trim();return!s?'-':s.startsWith('Other')?'Other':s};
+function renderKCards(){const cnt={};for(const b of klPre('st')){const k=stCard(b);cnt[k]=(cnt[k]||0)+1}
+ const std=[...ST_AUTO,...FILL.find(f=>f[0]==='doc_status')[2].slice(2).split('|').filter(Boolean)];
+ const old=Object.keys(cnt).filter(k=>k!=='-'&&!std.includes(k));if(KL.st&&KL.st!=='-'&&!std.includes(KL.st)&&!old.includes(KL.st))old.push(KL.st);
+ const box=$('#kCards'),foc=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.st:null;
+ box.innerHTML=[...std,...old,'-'].map(k=>`<button type="button" class="card kst${KL.st===k?' on':''}${cnt[k]?'':' z'}" data-st="${esc(k)}" aria-pressed="${KL.st===k}"><span class="v">${fmt(cnt[k]||0)}</span><span class="l">${k==='-'?LG('Status not filled','સ્થિતિ ભરેલ નથી'):esc(k)}</span></button>`).join('');
+ if(foc!=null)[...box.children].forEach(x=>{if(x.dataset.st===foc)x.focus({preventScroll:true})})}
 function klRows(){return klPre(null)
  .sort((a,b)=>String(a.letter_id).localeCompare(String(b.letter_id))||num(a.n)-num(b.n))}
 /* SDN can always change Current Status; other filled cells are locked */
@@ -989,16 +1014,18 @@ function renderKjl(){
  <label>Search name, village, SR no<input id="kQ" type="search" value="${esc(KL.q)}"></label>
  <div class="clrw"><button class="btn clr" id="kClr" type="button">✕ Clear filters</button></div></div>
  <div class="fbar">${isDiv()?'<button class="btn g" id="kAdd">+ Add beneficiaries</button>':''}${isDiv()?'<button class="btn" id="kUpB">⬆ Release MIS Upload</button><input type="file" id="kUpF" accept=".xlsx,.xls" multiple hidden>':''}<button class="btn g" id="kXl">Export All data (Excel)</button><button class="btn" id="kXu">⬆ Update data from excel sheet</button><input type="file" id="kXuF" accept=".xlsx" hidden></div>
+ <div class="kcards" id="kCards" role="group" aria-label="${LG('Current Status','હાલની સ્થિતિ')}"></div>
  <div id="kHead"></div><div id="kUp" class="hidden"></div>
- <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey), except Current Status; contact Division for correction. 📄 When Current Status or Remark shows documents / arrears / existing connection / house not ready, a “Letter” button appears next to Letter Date: type the outward no. and letter date (both compulsory), then open it and export the PDF or Word file. The letter type follows Current Status. Earlier letters stay as “No.” buttons when the status changes.</p>
+ <p class="note">Fill the release columns in the table. Each cell is saved when you leave it. Green rows are released. 🔒 Name and village are locked for SDN login. In SDN login, a cell once filled is locked (grey), except Current Status; contact Division for correction. Current Status becomes “Released” when Release Date is filled, and “Survey Completed, Release Pending” when the survey category is filled. Click a status card to see its names; click it again to see all. 📄 When Current Status or Remark shows documents / arrears / existing connection / house not ready, a “Letter” button appears next to Letter Date: type the outward no. and letter date (both compulsory), then open it and export the PDF or Word file. The letter type follows Current Status. Earlier letters stay as “No.” buttons when the status changes.</p>
  <div class="kbox"><table class="t kt" id="kT"></table></div><div class="fbar" id="kPg"></div>`;
  if(KL.vil&&!ben.some(b=>b.data.village===KL.vil))KL.vil='';
  $('#kS').value=KL.sdn;
- $('#kClr').onclick=()=>{KL={sdn:isDiv()?'':me.sdn_gu,let:'',mon:'',vil:'',q:'',page:0,cf:{}};renderKjl()};$('#kL').value=KL.let;$('#kM').value=KL.mon;
+ $('#kClr').onclick=()=>{KL={sdn:isDiv()?'':me.sdn_gu,let:'',mon:'',vil:'',q:'',st:'',page:0,cf:{}};renderKjl()};$('#kL').value=KL.let;$('#kM').value=KL.mon;
  $('#kV').onclick=()=>pickVil(vilList(klBen().filter(b=>!KL.let||b.letter_id===KL.let)),KL.vil,v=>{KL.vil=v;KL.page=0;renderKjl()});
  $('#kS').onchange=()=>{KL.sdn=$('#kS').value;KL.let='';KL.vil='';KL.cf={};KL.page=0;renderKjl()};
  $('#kL').onchange=()=>{KL.let=$('#kL').value;KL.vil='';KL.cf={};KL.page=0;renderKjl()};
  $('#kM').onchange=()=>{KL.mon=$('#kM').value;KL.page=0;renderKjl()};
+ $('#kCards').onclick=e=>{const c=e.target.closest('[data-st]');if(!c)return;KL.st=KL.st===c.dataset.st?'':c.dataset.st;KL.page=0;renderKTable();$('.kbox').scrollTop=0};
  let tm;$('#kQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{KL.q=$('#kQ').value.trim();KL.page=0;renderKTable()},300)};
  if($('#kAdd'))$('#kAdd').onclick=()=>{if(!KL.let){toast('First select a letter');return}addNames(KL.let)};
  $('#kXl').onclick=()=>exportRelease(klRows(),'KJ LIST ALL DATA');
@@ -1028,6 +1055,7 @@ async function xlImport(e){const f=e.target.files[0];if(!f)return;
    if(dkey.has(k)&&!dToIso(v)){errs.push(`Row ${r+1}: ${fd[1]} "${v}" is not a date (DD-MM-YYYY)`);continue}
    if(k==='rep_month'&&!monKey(v)){errs.push(`Row ${r+1}: reporting month "${v}" should be like Dec-26`);continue}
    if(k==='mobile'&&!/^\d{10}$/.test(v)){errs.push(`Row ${r+1}: mobile "${v}" should have 10 digits`);continue}
+   if(k==='doc_status'&&ST_AUTO.includes(v))continue; /* set by the portal from Release Date / survey category */
    if(k==='doc_status'&&(/^Other:\s*\S/.test(v)||v===String(b.data[k]??'')));else if(k==='doc_status'&&v==='Other'){errs.push(`Row ${r+1}: write the details, like “Other: details”`);continue}
    else if(fd[2].startsWith('s:')&&!fd[2].slice(2).split('|').includes(v)){errs.push(`Row ${r+1}: ${fd[1]} "${v}" is not in the dropdown list`);continue}
    if(k==='eurja'&&srOwner[v]&&srOwner[v]!==b.id){errs.push(`Row ${r+1}: E-Urja SR ${v} already given to another name`);continue}
@@ -1047,7 +1075,7 @@ async function xlImport(e){const f=e.target.files[0];if(!f)return;
  <div id="xuMsg" class="note"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn g" id="xuX">${T('close')}</button><button class="btn" id="xuS" ${out.length?'':'disabled'}>Save ${fmt(out.length)} names to portal</button></div>`);
  m.querySelector('#xuX').onclick=()=>m.remove();
  m.querySelector('#xuS').onclick=async()=>{const btn=m.querySelector('#xuS'),msg=m.querySelector('#xuMsg');btn.disabled=true;m.querySelector('#xuX').disabled=true;let ok=0,bad=[];
-  for(let i=0;i<out.length;i+=6){await Promise.all(out.slice(i,i+6).map(async x=>{const nd=ltrSync(x.b.data,{...x.b.data,...x.ch,updated:new Date().toISOString()});
+  for(let i=0;i<out.length;i+=6){await Promise.all(out.slice(i,i+6).map(async x=>{const nd=syncRow(x.b.data,{...x.b.data,...x.ch,updated:new Date().toISOString()});
     const{error}=await sb.from('beneficiaries').update({data:nd}).eq('id',x.b.id);if(error)bad.push(`Row ${x.row}: ${error.message}`);else{x.b.data=nd;ok++}}));
    msg.textContent=`Saving… ${ok+bad.length} of ${out.length}`}
   derive();m.remove();renderKjl();
@@ -1092,14 +1120,15 @@ function colFilter(k){
  draw();
 }
 function renderKTable(){
+ renderKCards();
  const L=KL.let?LMAP[KL.let]:null;
  $('#kHead').innerHTML=L?`<div class="card khead"><div><span class="note">SDN</span><b>${esc(sdnLbl(L.sdn))}</b></div><div><span class="note">Taluka</span><b>${esc(L.data.taluka||'-')}</b></div><div><span class="note">Proj. Admin out no / date</span><b>${esc(L.data.out_no)} · ${esc(L.data.out_date||'')}</b></div><div><span class="note">Division out no / date</span><b>${L.data.div_out_no?esc(L.data.div_out_no)+' · '+esc(L.data.div_out_date||''):'<span style="color:var(--warn)">Not entered</span>'}</b></div><div><span class="note">Villages / beneficiaries</span><b>${esc(L.data.villages||'')} / ${esc(L.data.ben||'')} · ${esc(L.data.vlist||'')}</b></div></div>`:'';
  const all=klRows(),pages=Math.max(1,Math.ceil(all.length/KPG));KL.page=Math.max(0,Math.min(KL.page,pages-1));const off=KL.page*KPG,rows=all.slice(off,off+KPG);
- const ncf=Object.keys(KL.cf).length;if($('#kClr'))$('#kClr').disabled=!(ncf||KL.let||KL.mon||KL.vil||KL.q||(isDiv()&&KL.sdn));$('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${ncf?`<button class="btn g s" id="kCfX">✕ Clear column filters (${ncf})</button>`:''}${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
+ const ncf=Object.keys(KL.cf).length;if($('#kClr'))$('#kClr').disabled=!(ncf||KL.let||KL.mon||KL.vil||KL.q||KL.st||(isDiv()&&KL.sdn));$('#kPg').innerHTML=`<span class="note">${fmt(all.length)} names${pages>1?` · page ${KL.page+1} of ${pages}`:''}</span>${ncf?`<button class="btn g s" id="kCfX">✕ Clear column filters (${ncf})</button>`:''}${pages>1?`<button class="btn g s" id="kPrev" ${KL.page?'':'disabled'}>‹ Prev</button><button class="btn g s" id="kNext" ${KL.page<pages-1?'':'disabled'}>Next ›</button>`:''}`;
  const H=(k,l,c='')=>`<th class="${c}">${esc(l)}<button class="cfb${KL.cf[k]?' on':''}" data-cf="${k}" aria-label="Filter ${esc(l)}">${KL.cf[k]?'▼':'▾'}</button></th>`;
  $('#kT').innerHTML=`<thead><tr><th class="r st1">Sr</th>${H('name','Name','st2')}${H('village','Village','st3')}${L?'':H('sdn','SDN')+H('out_no','Proj. Admin out no')+H('out_date','Proj. Admin out date')+H('div_out_no','Div letter no')+H('div_out_date','Div out date')}${FILL.map(f=>H(f[0],f[1])+(f[0]==='doc_letter_date'?`<th>${LG('Letter PDF','પત્ર PDF')}</th>`:'')).join('')}<th></th></tr></thead><tbody>`+
  (rows.length?rows.map((b,i)=>`<tr class="${b.rel?'krel':''}"><td class="r st1">${off+i+1}</td><td class="st2"><b>${esc(nmOf(b.data))}</b>${b.dup?' <span class="st w">Dup</span>':''}</td><td class="st3">${esc(vlOf(b.data))}</td>${L?'':`<td>${esc(sdnLbl(b.sdn))}</td><td>${esc(b.L.out_no||'')}</td><td>${esc(b.L.out_date||'')}</td><td>${esc(b.L.div_out_no||'')}</td><td>${esc(b.L.div_out_date||'')}</td>`}${FILL.map(f=>`<td>${kCell(b,f)}</td>`+(f[0]==='doc_letter_date'?`<td data-ltc="${esc(b.id)}">${ltrBtn(b)}</td>`:'')).join('')}<td><button class="btn g s" data-ko="${esc(b.id)}" title="Open full details">✎</button></td></tr>`).join('')
- :`<tr><td colspan="${FILL.length+10}" class="note" style="padding:16px">${KL.let?'No names for this letter yet.'+(isDiv()?' Use “+ Add beneficiaries”.':''):'No names for these filters. Change SDN, letter, month or search.'}</td></tr>`)+'</tbody>';
+ :`<tr><td colspan="${FILL.length+10}" class="note" style="padding:16px">${KL.let?'No names for this letter yet.'+(isDiv()?' Use “+ Add beneficiaries”.':''):'No names for these filters. Change SDN, letter, month, status card or search.'}</td></tr>`)+'</tbody>';
 }
 let kPend=Promise.resolve(); /* cell being saved: the letter opens after it */
 async function kSaveCell(e){const el=e.target.closest('[data-kb]');if(!el)return;const b=bens.find(x=>x.id===el.dataset.kb);if(!b)return;
@@ -1107,16 +1136,19 @@ async function kSaveCell(e){const el=e.target.closest('[data-kb]');if(!el)return
  let v=t==='d'?isoToD(raw):t==='m'?monOfIso(raw?raw+'-01':''):t==='n'?(raw===''?'':Number(raw)):raw;
  if(k==='mobile'&&v&&!/^\d{10}$/.test(v)){toast('Mobile no. should have 10 digits. Not saved.');el.focus();return}
  if(k==='doc_status'&&v==='Other'){v=await askOther(b.data.doc_status);if(!v){el.value=b.data.doc_status||'';return}el.add(new Option(v,v,true,true))}
- const nd=ltrSync(b.data,{...b.data,[k]:v,updated:new Date().toISOString()});
+ const nd=syncRow(b.data,{...b.data,[k]:v,updated:new Date().toISOString()});
  if(k==='rel_date'&&v&&!nd.rep_month)nd.rep_month=monOfIso(dToIso(v));
  el.style.outline='2px solid var(--orange)';
  const{error}=await sb.from('beneficiaries').update({data:nd}).eq('id',b.id);
  if(error){el.style.outline='2px solid var(--bad)';toast('Not saved: '+error.message);if(k==='doc_status')el.value=b.data.doc_status||'';return}
  el.style.outline='2px solid var(--aqua)';setTimeout(()=>el.style.outline='',900);
  const wasRel=b.rel;b.data=nd;derive();
- if(['doc_status','remark','arrears_amt','rel_date','doc_letter_no','doc_letter_date'].includes(k)){const c=el.closest('tr').querySelector('[data-ltc]');if(c)c.innerHTML=ltrBtn(b)}
+ const sel=el.closest('tr').querySelector('[data-k="doc_status"]'),st=nd.doc_status||'';
+ if(sel&&sel.value!==st){if(![...sel.options].some(o=>o.value===st))sel.add(new Option(st,st));sel.value=st}
+ renderKCards();
+ if(['doc_status','survey_cat','remark','arrears_amt','rel_date','doc_letter_no','doc_letter_date'].includes(k)){const c=el.closest('tr').querySelector('[data-ltc]');if(c)c.innerHTML=ltrBtn(b)}
  if(wasRel!==b.rel||(k==='rel_date'&&nd.rep_month)){const tr=el.closest('tr');tr.classList.toggle('krel',b.rel);const rm=tr.querySelector('[data-k="rep_month"]');if(rm&&nd.rep_month)rm.value=kMonIso(nd.rep_month)}
- toast('Saved: '+(nd.name||b.id));}
+ toast(k==='doc_status'&&st!==v&&b.rel?LG('Release Date is filled, so the status stays “Released”.','Release Date ભરેલ હોવાથી સ્થિતિ “Released” જ રહેશે.'):'Saved: '+(nd.name||b.id));}
 
 /* ---------- Release MIS Upload (e-Urja SDO_PaidSurPen_Cat -> KJ List) ---------- */
 const GC={'ક':'k','ખ':'k','ગ':'g','ઘ':'g','ઙ':'n','ચ':'c','છ':'c','જ':'j','ઝ':'j','ઞ':'n','ટ':'t','ઠ':'t','ડ':'d','ઢ':'d','ણ':'n','ત':'t','થ':'t','દ':'d','ધ':'d','ન':'n','પ':'p','ફ':'f','બ':'b','ભ':'b','મ':'m','ય':'y','ર':'r','લ':'l','વ':'v','શ':'s','ષ':'s','સ':'s','હ':'h','ળ':'l','ં':'n','ઁ':'n','ૃ':'r','ઋ':'r'};
@@ -1186,7 +1218,8 @@ function renderUp(){const box=$('#kUp');box.classList.remove('hidden');const cnt
    if(!isDiv()&&String(b.data.eurja||'').trim()&&String(b.data.eurja).trim()!==u.sr){bad++;continue}
    const set=(k,v)=>{if(v!==''&&v!=null&&!isLocked(b.data,k))d[k]=v};set('consumer',u.cons);set('rel_date',u.rel);set('rep_month',u.mon);set('survey_cat',u.cat);
    if(u.ts!=='')set('ts',Number(u.ts));if(u.ht!=='')set('ht',Number(u.ht));if(u.lt!=='')set('lt',Number(u.lt));set('tc',u.tc);set('feeder',u.fdr);if(u.mob&&!b.data.mobile)d.mobile=u.mob;
-   const{error}=await sb.from('beneficiaries').update({data:d}).eq('id',b.id);if(error)bad++;else{b.data=d;u.status='done';ok++}}
+   const nd=syncRow(b.data,d);
+   const{error}=await sb.from('beneficiaries').update({data:nd}).eq('id',b.id);if(error)bad++;else{b.data=nd;u.status='done';ok++}}
   derive();toast(`${ok} નામ KJ List માં ભરાયા`+(bad?`, ${bad} save ન થયા`:''));renderUp();renderKTable()};
  box.scrollIntoView({behavior:'smooth',block:'start'})}
 
