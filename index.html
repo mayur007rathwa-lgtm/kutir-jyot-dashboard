@@ -501,7 +501,7 @@ function renderDashBody(){
  $('#dBody').querySelectorAll('.kpi').forEach(k=>k.onclick=()=>{F.status=F.status===k.dataset.k?'':k.dataset.k;shown=60;renderDash()});
  $('#dBody').querySelectorAll('.rec').forEach(r=>r.onclick=()=>openBen(r.dataset.b));
  if($('#dMore'))$('#dMore').onclick=()=>{shown+=60;renderDashBody()};
- $('#dXl').onclick=()=>exportRelease(list,'KJ LIST');
+ $('#dXl').onclick=()=>exportRelease(list,'KJ LIST',LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('BENEFICIARY LIST','લાભાર્થીઓની યાદી'),fltF());
  $('#dPdf').onclick=()=>printList(list);
 }
 
@@ -552,35 +552,83 @@ function openBen(id){
 }
 
 /* ---------- exports ---------- */
+/* plain sheet, only when the official report cannot be made */
 function saveXlsx(name,head,rows,sheet){
  const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=head.map((h,c)=>({wch:Math.min(45,Math.max(8,...[h,...rows.map(r=>r[c])].map(v=>String(v??'').length+2)))}));
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(sheet||'Sheet1').slice(0,31));XLSX.writeFile(wb,name);
 }
 const RH=['SR NO','SDN','E URJA SR NO','NAME','VILLAGE','TALUKA','PROJ. ADMIN OFF. OUTWARD NO','PROJ. ADMIN OFF. OUTWARD DATE','DIVISION OUT NO','DIVISION OUT DATE','CURRENT STATUS','LETTER NO.','LETTER DATE','Arrears Amt.','MOBILE NO.','GAMTAL','PHYSICAL SURVEY CAT','HT Line','LT Line','TC','TS AMOUNT','FEEDER','FDR CATEGORY (AG/JGY)','Release Date','Meter No','Consumer No','DIV REPORTING MONTH','REMARK','STATUS','PENDING DAYS','KJ ID (do not change)'];
 const RHK={'E URJA SR NO':'eurja','CURRENT STATUS':'doc_status','LETTER NO.':'doc_letter_no','LETTER DATE':'doc_letter_date','Arrears Amt.':'arrears_amt','MOBILE NO.':'mobile','GAMTAL':'gamtal','PHYSICAL SURVEY CAT':'survey_cat','HT Line':'ht','LT Line':'lt','TC':'tc','TS AMOUNT':'ts','FEEDER':'feeder','FDR CATEGORY (AG/JGY)':'fdr_cat','Release Date':'rel_date','Meter No':'meter','Consumer No':'consumer','DIV REPORTING MONTH':'rep_month','REMARK':'remark'};
-function exportRelease(list,tag){
- const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,nmOf(d),vlOf(d),L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,d.arrears_amt,d.mobile,d.gamtal,d.survey_cat,d.ht,d.lt,d.tc,d.ts,d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age,b.id].map(v=>v??'')});
- const fn=`${tag} ${isDiv()?(F.sdn?sdnEn(F.sdn):'DIVISION'):me.name} ${todayD}.xlsx`;
- saveLocked(fn,RH,rows,'RELEASE CONNECTION',isDiv()?null:[1,2,4,5,6,7,8,9,10,29,30,31]);
+/* filters in words, for the line under the report title */
+const fltF=()=>({sdn:F.sdn,x:[F.fy&&'FY '+F.fy,F.status&&{pen:T('pending'),p30:T('p30'),rel:T('released'),dup:T('dup'),ver:T('verify')}[F.status],F.mon&&T('month')+': '+F.mon,F.vil&&LG('Village: ','ગામ: ')+vlOf((bens.find(b=>b.data.village===F.vil)||{data:{village:F.vil}}).data),F.q&&LG('Search: ','શોધ: ')+F.q]});
+const fltK=()=>{const L=KL.let&&LMAP[KL.let];return{sdn:KL.sdn||(L?L.sdn:''),x:[L&&LG('Division letter no. ','વિભાગીય કચેરીના પત્ર નં. ')+(L.data.div_out_no||'-'),KL.mon&&LG('Reporting month: ','રિપોર્ટીંગ માસ: ')+KL.mon,KL.vil&&LG('Village: ','ગામ: ')+vlOf((bens.find(b=>b.data.village===KL.vil)||{data:{village:KL.vil}}).data),KL.st&&T('status')+': '+(KL.st==='-'?LG('Status not filled','સ્થિતિ ભરેલ નથી'):KL.st),KL.q&&LG('Search: ','શોધ: ')+KL.q,Object.keys(KL.cf).length&&LG('Column filters applied','કોલમ ફિલ્ટર લાગુ')]}};
+const fltL=()=>({sdn:LF.sdn,x:[LF.fy&&'FY '+LF.fy,LF.vil&&LG('Village: ','ગામ: ')+mVilLabel(LF.vil),LF.q&&LG('Search: ','શોધ: ')+LF.q]});
+function exportRelease(list,tag,title,flt){
+ const nk=new Set(FILL.filter(f=>f[2]==='n').map(f=>f[0])),nOf=(k,v)=>nk.has(k)&&typeof v==='string'&&/^\d[\d,]*(\.\d+)?$/.test(v.trim())?Number(v.replace(/,/g,'')):v;
+ const rows=list.map((b,i)=>{const d=b.data,L=b.L;return[i+1,sdnEn(b.sdn),d.eurja,nmOf(d),vlOf(d),L.taluka,L.out_no,L.out_date,L.div_out_no,L.div_out_date,d.doc_status,d.doc_letter_no,d.doc_letter_date,nOf('arrears_amt',d.arrears_amt),d.mobile,d.gamtal,d.survey_cat,nOf('ht',d.ht),nOf('lt',d.lt),d.tc,nOf('ts',d.ts),d.feeder,d.fdr_cat,d.rel_date,d.meter,d.consumer,d.rep_month,d.remark,b.rel?'Released':'Pending',b.rel?'':b.age,b.id].map(v=>v??'')});
+ saveReport({name:`${tag} ${isDiv()?(flt.sdn?sdnEn(flt.sdn):'DIVISION'):me.name} ${todayD}.xlsx`,title,flt,head:RH,rows,sheet:'RELEASE CONNECTION',freeze:5,count:'NAME',sum:['Arrears Amt.','HT Line','LT Line','TS AMOUNT'],lockCols:isDiv()?null:[1,2,4,5,6,7,8,9,10,29,30,31]});
 }
 const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+u));document.head.appendChild(s)});
-async function saveLocked(name,head,rows,sheet,lockCols){const LK=new Set(lockCols||[]),lockOn=!!lockCols;
+/* ----- official Excel report: company + office + title + filter line on rows 1-4, column heads on row 5, data from row 6, total row last -----
+   {name:file, title, flt:{sdn,x:[texts]}, head, rows, sheet, freeze:columns kept on screen, sum:[heads to total], count:head whose names are counted, rowSum:last column = sum of the row, lockCols:SDN sheet} */
+const XHR=5,XF='Nirmala UI',XC={navy:'FF1F3864',blue:'FF2F5597',pale:'FFDDE7F5',zebra:'FFF5F8FC',line:'FFB4C1D6',lock:'FFE7E7E7',filled:'FFF2F2F2'};
+const XINR='[>=10000000]##\\,##\\,##\\,##0.##;[>=100000]##\\,##\\,##0.##;#,##0.##',XINT=XINR.replace(/\.##/g,'');
+async function saveReport(o){const{name,title,head,rows,sheet}=o,flt=o.flt||{x:[]},LK=new Set(o.lockCols||[]),lockOn=!!o.lockCols,sum=new Set(o.sum||[]);
  try{if(!window.ExcelJS)await loadJs('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
- const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(String(sheet).slice(0,31),{views:[{state:'frozen',xSplit:5,ySplit:1}]});
- ws.addRow(head);rows.forEach(r=>ws.addRow(r));
- ws.columns.forEach((c,ci)=>{c.width=Math.min(45,Math.max(8,...[head[ci],...rows.map(r=>r[ci])].map(v=>String(v??'').length+2)))});
- const grey={type:'pattern',pattern:'solid',fgColor:{argb:'FFE7E7E7'}};
- ws.getRow(1).eachCell(c=>{c.font={bold:true};c.fill=grey});
- const filled={type:'pattern',pattern:'solid',fgColor:{argb:'FFF2F2F2'}};
- const kOf=head.map(h=>RHK[h]||null);
- for(let r=2;r<=rows.length+1;r++){const row=ws.getRow(r);for(let c=1;c<=head.length;c++){const cell=row.getCell(c);const k=kOf[c-1];
+ const n=head.length,last=XHR+rows.length,col=c=>ws.getColumn(c).letter;
+ const wb=new ExcelJS.Workbook();wb.creator='MGVCL Bodeli Division';wb.title=title;
+ const ws=wb.addWorksheet(String(sheet).slice(0,31),{views:[{state:'frozen',xSplit:o.freeze||0,ySplit:XHR,showGridLines:false}]});
+ const fill=argb=>({type:'pattern',pattern:'solid',fgColor:{argb}}),edge={style:'thin',color:{argb:XC.line}},box={top:edge,left:edge,bottom:edge,right:edge};
+ const kOf=head.map(h=>RHK[h]||null),isN=head.map((h,c)=>sum.has(h)||(rows.some(r=>typeof r[c]==='number')&&!/^SR|NO\.?$/i.test(h)));
+ /* column widths: longest value, or longest word of the head (heads wrap) */
+ const W=head.map((h,c)=>Math.min(45,Math.max(7,...String(h).split(' ').map(w=>w.length*1.25+4),...rows.map(r=>String(r[c]??'').length*1.1+2))));
+ const all=W.reduce((a,b)=>a+b,0);if(all<92)W.forEach((w,c)=>W[c]=w*92/all);
+ if(o.freeze){const fw=W.slice(0,o.freeze).reduce((a,b)=>a+b,0);if(fw<84)W[head.indexOf('NAME')]+=84-fw}
+ W.forEach((w,c)=>ws.getColumn(c+1).width=w);
+ /* titles stay over the first columns when the sheet is wide, so that they are seen on opening */
+ let span=n;if(o.freeze)span=o.freeze;else if(all>130){let t=0;span=W.findIndex(w=>(t+=w)>=100)+1}
+ const sdns=flt.sdn?LG(sdnEn(flt.sdn)+' SDN',sdnLbl(flt.sdn)+' પેટા વિભાગીય કચેરી'):LG('All SDN','તમામ પેટા વિભાગીય કચેરી');
+ const band=(r,text,h,font,bg)=>{ws.getRow(r).height=h;for(let c=1;c<=n;c++)ws.getCell(r,c).fill=fill(bg);const at=r===3?1:2;ws.mergeCells(r,at,r,span);const x=ws.getCell(r,at);x.value=text;x.font={name:XF,...font};x.alignment={horizontal:'center',vertical:'middle',wrapText:r===4}};
+ band(1,LG('MADHYA GUJARAT VIJ COMPANY LIMITED','મધ્ય ગુજરાત વીજ કંપની લિમિટેડ'),28,{size:16,bold:true,color:{argb:XC.navy}},'FFFFFFFF');
+ band(2,isDiv()?LG('DIVISION OFFICE, BODELI','વિભાગીય કચેરી, બોડેલી'):LG(`${me.name.toUpperCase()} SUB DIVISION OFFICE`,`${me.sdn_gu} પેટા વિભાગીય કચેરી`),22,{size:12,bold:true,color:{argb:'FF404040'}},'FFFFFFFF');
+ band(3,title,26,{size:13,bold:true,color:{argb:'FFFFFFFF'}},XC.navy);ws.getCell(3,1).alignment={horizontal:'center',vertical:'middle',shrinkToFit:true};
+ const info=[sdns,...flt.x.filter(Boolean),`${T('asOn')} ${todayD}`,LG('Total records: ','કુલ નોંધ: ')+fmt(rows.length),...(lockOn?[LG('Grey cells are locked, fill the white cells','રાખોડી ખાના લૉક છે, સફેદ ખાનામાં વિગત ભરવી')]:[])].join('   |   ');
+ band(4,info,18*Math.ceil(info.length*1.15/W.slice(1,span).reduce((a,b)=>a+b,0)),{size:10,bold:true,color:{argb:XC.navy}},XC.pale);ws.getCell(4,1).fill=fill(XC.pale);
+ ws.addImage(wb.addImage({base64:LOGO,extension:'png'}),{tl:{col:.12,row:.12},ext:{width:50,height:53}});
+ const hr=ws.getRow(XHR);hr.values=head;hr.height=15*Math.max(2,...head.map((h,c)=>{let l=1,w=0;for(const t of String(h).split(' ')){const x=t.length*1.25+1;if(w&&w+x>W[c]-3){l++;w=0}w+=x}return l}))+4;
+ for(let c=1;c<=n;c++){const x=hr.getCell(c);x.font={name:XF,size:10,bold:true,color:{argb:'FFFFFFFF'}};x.fill=fill(XC.blue);x.border=box;x.alignment={horizontal:'center',vertical:'middle',wrapText:true}}
+ const numF=head.map((h,c)=>isN[c]?(rows.every(r=>typeof r[c]!=='number'||Number.isInteger(r[c]))?XINT:/^(HT|LT) /.test(h)?'0.###':XINR.replace(/\.##/g,'.00')):null);
+ const midC=head.map((h,c)=>!isN[c]&&!/NAME|VILLAGE|TALUKA|REMARK|FILE|SDN$|^CURRENT STATUS$/i.test(h));
+ rows.forEach((v,i)=>{const r=XHR+1+i,row=ws.getRow(r);row.values=v;row.height=18*Math.max(1,...v.map((x,c)=>W[c]>=45?Math.ceil(String(x??'').length*1.1/42):1));if(o.rowSum)row.getCell(n).value={formula:`SUM(${col(2)}${r}:${col(n-1)}${r})`,result:v[n-1]};
+  for(let c=1;c<=n;c++){const cell=row.getCell(c),k=kOf[c-1],h=head[c-1];
+   cell.font={name:XF,size:10};cell.border=box;cell.alignment={vertical:'middle',horizontal:isN[c-1]?'right':midC[c-1]?'center':'left',indent:isN[c-1]||!midC[c-1]?1:0,wrapText:W[c-1]>=45};
+   if(numF[c-1])cell.numFmt=numF[c-1];
    if(k==='rep_month'||k==='mobile'||k==='eurja'||k==='consumer')cell.numFmt='@';
-   if(LK.has(c))cell.fill=grey;else if(lockOn&&k&&k!=='doc_status'&&String(rows[r-2][c-1]??'').trim()!==''){cell.fill=filled}else cell.protection={locked:false};
-   const opt=k&&(FILL.find(f=>f[0]===k)||[])[2];
-   if(opt&&opt.startsWith('s:')&&cell.protection&&cell.protection.locked===false)cell.dataValidation={type:'list',allowBlank:true,showErrorMessage:true,...(k==='doc_status'?{errorStyle:'warning',errorTitle:'Other status',error:'For another status write: Other: details'}:{errorTitle:'Select from list',error:'Please select a value from the dropdown.'}),formulae:['"'+opt.slice(2).split('|').filter(Boolean).join(',')+'"']}}}
+   if(LK.has(c))cell.fill=fill(XC.lock);else if(lockOn&&k&&k!=='doc_status'&&String(v[c-1]??'').trim()!=='')cell.fill=fill(XC.filled);else{cell.protection={locked:false};if(!lockOn&&i%2)cell.fill=fill(XC.zebra)}
+   if(h==='STATUS'&&(v[c-1]==='Released'||v[c-1]==='Pending'))cell.font={name:XF,size:10,bold:true,color:{argb:v[c-1]==='Released'?'FF0A7A1A':'FFB3261E'}};
+   if(h==='KJ ID (do not change)')cell.font={name:XF,size:9,color:{argb:'FF7F7F7F'}};
+   if(o.rowSum&&c===n)cell.font={name:XF,size:10,bold:true};}});
+ /* dropdowns: one range for the whole column (a locked cell stays locked) */
+ if(rows.length)kOf.forEach((k,c)=>{const opt=k&&(FILL.find(f=>f[0]===k)||[])[2];if(!opt||!opt.startsWith('s:'))return;
+  ws.dataValidations.add(`${col(c+1)}${XHR+1}:${col(c+1)}${last}`,{type:'list',allowBlank:true,showErrorMessage:true,...(k==='doc_status'?{errorStyle:'warning',errorTitle:'Other status',error:'For another status write: Other: details'}:{errorTitle:'Select from list',error:'Please select a value from the dropdown.'}),formulae:['"'+opt.slice(2).split('|').filter(Boolean).join(',')+'"']})});
+ /* total row: SUBTOTAL follows the filter chosen in Excel */
+ if(rows.length&&(sum.size||o.count)){const row=ws.getRow(last+1);row.height=22;const tc=Math.max(1,head.indexOf('SDN')+1);
+  for(let c=1;c<=n;c++){const x=row.getCell(c),h=head[c-1],rg=`${col(c)}${XHR+1}:${col(c)}${last}`;
+   if(sum.has(h)){x.value={formula:`SUBTOTAL(109,${rg})`,result:rows.reduce((a,r)=>a+(typeof r[c-1]==='number'?r[c-1]:0),0)};x.numFmt=numF[c-1]}
+   else if(h===o.count){x.value={formula:`SUBTOTAL(103,${rg})`,result:rows.filter(r=>r[c-1]!=='').length};x.numFmt='#,##0'}
+   else if(c===tc)x.value=LG('TOTAL','કુલ');
+   x.font={name:XF,size:10,bold:true,color:{argb:XC.navy}};x.fill=fill(XC.pale);x.border={...box,top:{style:'medium',color:{argb:XC.navy}},bottom:{style:'medium',color:{argb:XC.navy}}};x.alignment={vertical:'middle',horizontal:sum.has(h)?'right':h===o.count||c===tc?'left':'center',indent:sum.has(h)||h===o.count||c===tc?1:0}}}
  if(lockOn)await ws.protect('kjBodeli#lock',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true});
- ws.autoFilter={from:{row:1,column:1},to:{row:1,column:head.length}};
- const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ if(rows.length)ws.autoFilter={from:{row:XHR,column:1},to:{row:last,column:n}};
+ /* print: A4 landscape, heads on every page; a very wide sheet goes on two pages side by side */
+ Object.assign(ws.pageSetup,{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:o.freeze?2:1,fitToHeight:0,horizontalCentered:!o.freeze,printTitlesRow:o.freeze?`${XHR}:${XHR}`:`1:${XHR}`,margins:{left:.3,right:.3,top:.4,bottom:.55,header:.2,footer:.25}});
+ if(o.freeze)ws.pageSetup.printTitlesColumn=`A:${col(o.freeze)}`;
+ ws.headerFooter.oddFooter=`&L&9MGVCL Bodeli Division - Kutir Jyot Portal&C&9Page &P of &N&R&9Data as on ${todayD}`;
+ let buf=await wb.xlsx.writeBuffer();
+ /* SR, consumer and mobile numbers are kept as text: no green "number stored as text" mark on them */
+ const z=await JSZip.loadAsync(buf),sp='xl/worksheets/sheet1.xml',sx=await z.file(sp).async('string');
+ z.file(sp,sx.replace('<drawing ',`<ignoredErrors><ignoredError sqref="A${XHR+1}:${col(n)}${last+1}" numberStoredAsText="1"/></ignoredErrors><drawing `));buf=await z.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
  toast(lockOn?'Downloaded. Grey cells are locked; fill the white cells and use “Update data from excel sheet”.':'Downloaded.')}catch(e){if(!lockOn&&window.XLSX){saveXlsx(name,head,rows,sheet)}else toast('Excel not made: '+e.message)}
 }
 function printList(list,title){
@@ -694,7 +742,7 @@ function renderLetters(){
  if($('#lClr'))$('#lClr').onclick=()=>{LF={q:'',sdn:isDiv()?'':me.sdn_gu,fy:'',vil:''};LP=0;renderLetters()};
  $('#lV').onclick=()=>pickVil(mVilList(),LF.vil,v=>{LF.vil=v;LP=0;renderLetters()});
  let tm;$('#lQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const el=$('#lQ'),pos=el.selectionStart;LF.q=el.value;LP=0;renderLetters();const n=$('#lQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}},400)};
- $('#lXl').onclick=()=>saveXlsx(`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),'MASTER PRAYOJANA');
+ $('#lXl').onclick=()=>saveReport({name:`MASTER PRAYOJANA OFFICE ${todayD}.xlsx`,title:LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('LETTER REGISTER, PRAYOJANA OFFICE, CHHOTAUDEPUR','પ્રાયોજના કચેરી, છોટાઉદેપુરના પત્રોનું રજિસ્ટર'),flt:fltL(),head:['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED','TALUKA','VILLAGE LIST','REMARKS'],rows:rows.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,d.villages,d.ben,c.n,c.r,d.taluka,d.vlist,d.remarks].map(v=>v??'')}),sheet:'MASTER PRAYOJANA',sum:['VILLAGES','BENEFICIARY (LETTER)','NAMES ENTERED','RELEASED']});
  if($('#lAdd'))$('#lAdd').onclick=()=>editLetter(null);
  $('#main').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editLetter(b.dataset.e));
  $('#main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>addNames(b.dataset.a));
@@ -1028,7 +1076,7 @@ function renderKjl(){
  $('#kCards').onclick=e=>{const c=e.target.closest('[data-st]');if(!c)return;KL.st=KL.st===c.dataset.st?'':c.dataset.st;KL.page=0;renderKTable();$('.kbox').scrollTop=0};
  let tm;$('#kQ').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{KL.q=$('#kQ').value.trim();KL.page=0;renderKTable()},300)};
  if($('#kAdd'))$('#kAdd').onclick=()=>{if(!KL.let){toast('First select a letter');return}addNames(KL.let)};
- $('#kXl').onclick=()=>exportRelease(klRows(),'KJ LIST ALL DATA');
+ $('#kXl').onclick=()=>exportRelease(klRows(),'KJ LIST ALL DATA',LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('BENEFICIARY-WISE PROGRESS REGISTER','લાભાર્થીવાર પ્રગતિ પત્રક'),fltK());
  if($('#kUpB')){$('#kUpB').onclick=()=>{if(!klBen().length){toast('No names in KJ List yet');return}$('#kUpF').value='';$('#kUpF').click()};
  $('#kUpF').onchange=kUpload;}
  $('#kXu').onclick=()=>{$('#kXuF').value='';$('#kXuF').click()};$('#kXuF').onchange=xlImport;
@@ -1042,12 +1090,14 @@ function xCell(v,k){if(v==null)return'';if(v instanceof Date){const d=new Date(v
  if(typeof v==='object'&&v.text!=null)v=v.text;let s=String(v).trim();if(k==='doc_letter_date'||k==='rel_date'){const iso=dToIso(s);if(iso)return isoToD(iso)}return s}
 async function xlImport(e){const f=e.target.files[0];if(!f)return;
  let aoa;try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets['RELEASE CONNECTION']||wb.Sheets[wb.SheetNames[0]];aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''})}catch(er){toast('Could not read file: '+er.message);return}
- const H=(aoa[0]||[]).map(h=>String(h).trim());const ci=H.indexOf('KJ ID (do not change)');
+ /* column heads: row 5 in the official format, row 1 in older downloads */
+ const h0=Math.max(0,aoa.slice(0,15).findIndex(r=>r.some(h=>String(h).trim()==='KJ ID (do not change)')));
+ const H=(aoa[h0]||[]).map(h=>String(h).trim());const ci=H.indexOf('KJ ID (do not change)');
  if(ci<0){toast('This is not a sheet from “Export All data (Excel)”. Please download it again from the portal.');return}
  const cols=H.map((h,i)=>[i,RHK[h]]).filter(x=>x[1]);const dkey=new Set(['doc_letter_date','rel_date']),nkey=new Set(['arrears_amt','ht','lt','ts']);
  const srOwner={};for(const b of bens)if(b.data.eurja)srOwner[String(b.data.eurja).trim()]=b.id;
  const out=[];let skipLock=0,notFound=0,errs=[];
- for(let r=1;r<aoa.length;r++){const row=aoa[r];const id=String(row[ci]||'').trim();if(!id)continue;const b=bens.find(x=>x.id===id&&!x.deleted);if(!b||(!isDiv()&&b.sdn!==me.sdn_gu)){notFound++;continue}
+ for(let r=h0+1;r<aoa.length;r++){const row=aoa[r];const id=String(row[ci]||'').trim();if(!id)continue;const b=bens.find(x=>x.id===id&&!x.deleted);if(!b||(!isDiv()&&b.sdn!==me.sdn_gu)){notFound++;continue}
   const ch={};
   for(const[i,k]of cols){let v=xCell(row[i],k);if(v==='')continue;
    const fd=FILL.find(x=>x[0]===k);if(!fd)continue;
@@ -1059,7 +1109,7 @@ async function xlImport(e){const f=e.target.files[0];if(!f)return;
    if(k==='doc_status'&&(/^Other:\s*\S/.test(v)||v===String(b.data[k]??'')));else if(k==='doc_status'&&v==='Other'){errs.push(`Row ${r+1}: write the details, like “Other: details”`);continue}
    else if(fd[2].startsWith('s:')&&!fd[2].slice(2).split('|').includes(v)){errs.push(`Row ${r+1}: ${fd[1]} "${v}" is not in the dropdown list`);continue}
    if(k==='eurja'&&srOwner[v]&&srOwner[v]!==b.id){errs.push(`Row ${r+1}: E-Urja SR ${v} already given to another name`);continue}
-   const old=b.data[k];if(String(old??'').trim()===String(v))continue;
+   const old=b.data[k];if(String(old??'').trim()===String(v)||(nkey.has(k)&&String(old??'').trim()&&Number(String(old).replace(/,/g,''))===v))continue;
    if(isLocked(b.data,k)){skipLock++;continue}
    ch[k]=v}
   if(ch.rel_date&&!ch.rep_month&&!b.data.rep_month)ch.rep_month=monOfIso(dToIso(ch.rel_date));
@@ -1207,7 +1257,7 @@ function renderUp(){const box=$('#kUp');box.classList.remove('hidden');const cnt
   if(e.target.id==='upAll')box.querySelectorAll('[data-uc]:not(:disabled)').forEach(c=>{c.checked=e.target.checked&&!!UP[+c.dataset.uc].pick})};
  box.onclick=async e=>{const id=e.target.id;
   if(id==='upC'){box.classList.add('hidden');return}
-  if(id==='upX'){saveXlsx(`RELEASE MIS MATCH ${todayD}.xlsx`,['Sr','FILE','STATUS','SR NUMBER','CONSUMER NO','NAME (e-Urja)','VILLAGE (e-Urja)','RELEASE DATE','KJ LIST NAME','KJ LIST VILLAGE','KJ LIST ROW','SCORE %'],UP.map((u,i)=>{const b=(bens.find(x=>x.id===u.pick)||{data:{}}).data;const x=u.cands.find(c=>c.id===u.pick);return[i+1,u.file,UPST[u.status][0],u.sr,u.cons,u.name,u.village,u.rel,nmOf(b),vlOf(b),u.pick||'',x?Math.round(x.t*100):'']}),'MATCH');return}
+  if(id==='upX'){saveReport({name:`RELEASE MIS MATCH ${todayD}.xlsx`,title:LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('E-URJA RELEASE MIS MATCHING REPORT','ઈ-ઊર્જા રીલીઝ MIS મેળવણી અહેવાલ'),flt:{x:[]},head:['Sr','FILE','STATUS','SR NUMBER','CONSUMER NO','NAME (e-Urja)','VILLAGE (e-Urja)','RELEASE DATE','KJ LIST NAME','KJ LIST VILLAGE','KJ LIST ROW','SCORE %'],rows:UP.map((u,i)=>{const b=(bens.find(x=>x.id===u.pick)||{data:{}}).data;const x=u.cands.find(c=>c.id===u.pick);return[i+1,u.file,UPST[u.status][0],u.sr,u.cons,u.name,u.village,u.rel,nmOf(b),vlOf(b),u.pick||'',x?Math.round(x.t*100):'']}),sheet:'MATCH'});return}
   if(id==='upOk')box.querySelectorAll('[data-uc]:not(:disabled)').forEach(c=>{const u=UP[+c.dataset.uc];c.checked=u.status==='ok'&&!!u.pick});
   if(id!=='upSave'&&id!=='upOk')return;
   const sel=[...box.querySelectorAll('[data-uc]:checked')].map(c=>UP[+c.dataset.uc]).filter(u=>u.pick&&u.status!=='done');
@@ -1234,16 +1284,16 @@ function renderReports(){
  <button class="btn g" id="r5">Duplicate + ખરાઈ બાકી list · Excel</button>
  <button class="btn g" id="r6">Pending &gt; 30 days · PDF</button></div>
  <label style="margin-top:12px">Month for monthly release list<input id="rM" placeholder="e.g. Nov-26" value="${esc(F.mon||monOfIso(new Date(today.getFullYear(),today.getMonth()-1,15).toISOString().slice(0,10)))}"></label></div>`;
+ const fltS=()=>({sdn:F.sdn,x:[F.fy&&'FY '+F.fy]}); /* reports use only the SDN and FY filters */
  const sdnOK=l=>(isDiv()||l.sdn===me.sdn_gu)&&(!F.sdn||l.sdn===F.sdn);
  $('#r1').onclick=()=>{const L=letters.filter(sdnOK);const sd=[...new Set(L.map(l=>l.sdn))].sort();
   const rows=sd.map(s=>[sdnEn(s),...fys.map(f=>L.filter(l=>l.sdn===s&&fyOf(l.data.out_date)===f).reduce((a,l)=>a+num(l.data.ben),0))]);rows.forEach(r=>r.push(r.slice(1).reduce((a,b)=>a+b,0)));
-  rows.push(['TOTAL',...fys.map((f,i)=>rows.reduce((a,r)=>a+r[i+1],0)),rows.reduce((a,r)=>a+r[r.length-1],0)]);
-  saveXlsx(`KJ SDN x FY PIVOT ${todayD}.xlsx`,['SDN',...fys,'TOTAL'],rows,'PIVOT')};
- $('#r2').onclick=()=>{const rs=letterRows();saveXlsx(`KJ LETTER-WISE STATUS ${todayD}.xlsx`,['SR','SDN','FY','PROJ. ADMIN OUT NO','DATE','DIVISION OUT NO','DATE','BEN (LETTER)','NAMES ENTERED','RELEASED','PENDING','DIFFERENCE'],rs.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,num(d.ben),c.n,c.r,c.n-c.r,c.n?num(d.ben)-c.n:''].map(v=>v??'')}),'LETTER STATUS')};
+  saveReport({name:`KJ SDN x FY PIVOT ${todayD}.xlsx`,title:LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('SDN-WISE AND YEAR-WISE BENEFICIARIES AS PER LETTERS','પત્ર મુજબ પેટા વિભાગીય કચેરીવાર તથા વર્ષવાર લાભાર્થી પત્રક'),flt:{sdn:F.sdn,x:[]},head:['SDN',...fys,'TOTAL'],rows,sheet:'PIVOT',sum:[...fys,'TOTAL'],rowSum:true})};
+ $('#r2').onclick=()=>{const rs=letterRows();saveReport({name:`KJ LETTER-WISE STATUS ${todayD}.xlsx`,title:LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('LETTER-WISE PROGRESS STATEMENT','પત્રવાર પ્રગતિ પત્રક'),flt:fltL(),head:['SR','SDN','FY','PROJ. ADMIN OUT NO','PROJ. ADMIN OUT DATE','DIVISION OUT NO','DIVISION OUT DATE','BEN (LETTER)','NAMES ENTERED','RELEASED','PENDING','DIFFERENCE'],rows:rs.map(({l,c})=>{const d=l.data;return[d.sr,sdnEn(l.sdn),lFy(l),d.out_no,d.out_date,d.div_out_no,d.div_out_date,num(d.ben),c.n,c.r,c.n-c.r,c.n?num(d.ben)-c.n:''].map(v=>v??'')}),sheet:'LETTER STATUS',sum:['BEN (LETTER)','NAMES ENTERED','RELEASED','PENDING','DIFFERENCE']})};
  const scope=()=>benBase().filter(b=>(isDiv()||b.sdn===me.sdn_gu)&&(!F.sdn||b.sdn===F.sdn)&&(!F.fy||b.fy===F.fy));
- $('#r3').onclick=()=>{const m=$('#rM').value.trim();const l=scope().filter(b=>b.rel&&b.data.rep_month===m);if(!l.length){toast('No release found for '+m);return}exportRelease(l,'KJ RELEASE '+m)};
- $('#r4').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);exportRelease(l,'KJ PENDING OVER 30 DAYS')};
- $('#r5').onclick=()=>{const l=scope().filter(b=>b.dup||b.ver);exportRelease(l,'KJ DUPLICATE AND VERIFY')};
+ $('#r3').onclick=()=>{const m=$('#rM').value.trim();const l=scope().filter(b=>b.rel&&b.data.rep_month===m);if(!l.length){toast('No release found for '+m);return}exportRelease(l,'KJ RELEASE '+m,LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('MONTHLY RELEASE CONNECTION REPORT, ','માસિક વીજ જોડાણ રીલીઝ અહેવાલ, માસ: ')+m,fltS())};
+ $('#r4').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);exportRelease(l,'KJ PENDING OVER 30 DAYS',LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('APPLICATIONS PENDING FOR MORE THAN 30 DAYS','૩૦ દિવસથી વધુ સમયથી બાકી અરજીઓની યાદી'),fltS())};
+ $('#r5').onclick=()=>{const l=scope().filter(b=>b.dup||b.ver);exportRelease(l,'KJ DUPLICATE AND VERIFY',LG('KUTIR JYOT YOJANA – ','કુટીર જ્યોત યોજના – ')+LG('DUPLICATE AND TO BE VERIFIED NAMES','ડુપ્લીકેટ તથા ખરાઈ બાકી નામોની યાદી'),fltS())};
  $('#r6').onclick=()=>{const l=scope().filter(b=>b.st==='p30').sort((a,b)=>b.age-a.age);printList(l,'Pending more than 30 days')};
 }
 
