@@ -93,7 +93,8 @@ table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .kst.on{background:#e3effc;outline:2px solid var(--blue)}.kst.on .l{color:#0b4f9c;font-weight:600}
 .card.kst[data-st="Released"]{border-left-color:#0aac23}.card.kst[data-st^="Survey"]{border-left-color:#f18a59}.card.kst[data-st="-"]{border-left-color:#9c9c9c}
 @media(max-width:759px){.kst{flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:6px;min-height:48px;padding:4px 10px}.kst .v{font-size:18px}}
-@media(min-width:760px){.kcards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1100px){.kcards{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.kst.tot{grid-column:1/-1}.card.kst.tot{border-left-color:#0b4f9c}.kst.tot .l{color:#0b4f9c;font-weight:600}
+@media(min-width:760px){.kst.tot{grid-column:auto}.kcards{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1100px){.kcards{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(min-width:760px){.kp6{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(min-width:1100px){.kp6{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 .kf .kwide{grid-column:1/-1}
 @media(min-width:760px){.kp5{grid-template-columns:repeat(5,minmax(0,1fr))}.kf{grid-template-columns:1fr 2fr 1fr 1.5fr}.kf .kwide{grid-column:auto}}
@@ -1035,13 +1036,14 @@ const KCOLS=()=>[['name','Name'],['village','Village'],['sdn','SDN'],['out_no','
 function cVal(b,k){if(k==='name')return nmOf(b.data);if(k==='village')return vlOf(b.data);if(k==='sdn')return sdnLbl(b.sdn);if(['out_no','out_date','div_out_no','div_out_date'].includes(k))return String(b.L[k]??'').trim();return String(b.data[k]??'').trim()}
 function klPre(skip){const q=KL.q.toLowerCase();return klBen().filter(b=>(!KL.let||b.letter_id===KL.let)&&(!KL.mon||b.data.rep_month===KL.mon)&&(!KL.vil||b.data.village===KL.vil)&&(!q||qMatch(b,q))
  &&(skip==='st'||!KL.st||stCard(b)===KL.st)&&Object.entries(KL.cf).every(([k,set])=>k===skip||set.has(cVal(b,k))))}
-/* status cards: one per Current Status; all "Other: ..." in one card; blank = '-' */
+/* status cards: total first (click = all names), then one per Current Status; all "Other: ..." in one card; blank = '-' */
 const stCard=b=>{const s=String(b.data.doc_status||'').trim();return!s?'-':s.startsWith('Other')?'Other':s};
 function renderKCards(){const cnt={};for(const b of klPre('st')){const k=stCard(b);cnt[k]=(cnt[k]||0)+1}
  const std=[...ST_AUTO,...FILL.find(f=>f[0]==='doc_status')[2].slice(2).split('|').filter(Boolean)];
  const old=Object.keys(cnt).filter(k=>k!=='-'&&!std.includes(k));if(KL.st&&KL.st!=='-'&&!std.includes(KL.st)&&!old.includes(KL.st))old.push(KL.st);
  const box=$('#kCards'),foc=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.st:null;
- box.innerHTML=[...std,...old,'-'].map(k=>`<button type="button" class="card kst${KL.st===k?' on':''}${cnt[k]?'':' z'}" data-st="${esc(k)}" aria-pressed="${KL.st===k}"><span class="v">${fmt(cnt[k]||0)}</span><span class="l">${k==='-'?LG('Status not filled','સ્થિતિ ભરેલ નથી'):esc(k)}</span></button>`).join('');
+ const tot=Object.values(cnt).reduce((s,n)=>s+n,0);
+ box.innerHTML=`<button type="button" class="card kst tot" data-st=""><span class="v">${fmt(tot)}</span><span class="l">${LG('Total Application','કુલ અરજી')}</span></button>`+[...std,...old,'-'].map(k=>`<button type="button" class="card kst${KL.st===k?' on':''}${cnt[k]?'':' z'}" data-st="${esc(k)}" aria-pressed="${KL.st===k}"><span class="v">${fmt(cnt[k]||0)}</span><span class="l">${k==='-'?LG('Status not filled','સ્થિતિ ભરેલ નથી'):esc(k)}</span></button>`).join('');
  if(foc!=null)[...box.children].forEach(x=>{if(x.dataset.st===foc)x.focus({preventScroll:true})})}
 function klRows(){return klPre(null)
  .sort((a,b)=>String(a.letter_id).localeCompare(String(b.letter_id))||num(a.n)-num(b.n))}
